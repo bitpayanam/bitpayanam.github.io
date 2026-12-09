@@ -29,9 +29,8 @@ const giscus = config.comments?.giscus;
 ---
 
 <Base title={post.data.title} description={post.data.description} type="article">
-  <div class="wrap page">
-    <div class="with-rail">
-      <article lang={post.data.lang} data-pagefind-body>
+  <div class="post-layout page">
+      <article class="post-main" lang={post.data.lang} data-pagefind-body>
         <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>
           <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href('/posts/')}>Posts</a>
         </nav>
@@ -101,7 +100,6 @@ const giscus = config.comments?.giscus;
             {toc.map((h) => <a class={`depth-${h.depth}`} href={`#${h.slug}`}>{h.text}</a>)}
           </nav>
         </aside>
-      ) : <div />}
-    </div>
+      ) : null}
   </div>
 </Base>
