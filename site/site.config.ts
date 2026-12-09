@@ -23,7 +23,7 @@ const config: PayanamConfig = {
   ],
   licenseNote: 'Code MIT · Words CC BY 4.0 · Views are my own',
   footerNote: 'Independent personal site. Names mentioned belong to their owners.',
-  editBaseUrl: 'https://github.com/bitpayanam/bitpayanam.github.io/edit/main/site/',
+  editBaseUrl: 'https://github.com/bitpayanam/bitpayanam.github.io/edit/site/site/',
   customCss: ['./src/styles/kolam.css'],
   // Turn these on when the accounts exist:
   // newsletter: { action: 'https://…', title: 'One stop a month from the SDV journey', pitch: '…' },
