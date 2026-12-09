@@ -111,10 +111,12 @@ Device Drivers  --->
     [*]   Automount devtmpfs at /dev
 ```
 
-This configuration eliminates the need for manual creation of essential device nodes:
+With devtmpfs, the kernel creates device nodes itself, so we never need `mknod` for essentials such as:
 * `/dev/null`
 * `/dev/tty`
 * `/dev/console`
+
+> **Note:** The automount option does not apply when booting from an initramfs, as in this guide. Our `/init` script therefore mounts devtmpfs itself (step 6). Without that line, `/dev` holds only `console`, and nodes such as `/dev/null` are missing.
 
 ### Compiling the Kernel Image and Device Trees
 
@@ -161,6 +163,8 @@ CONFIG_STATIC=y
 CONFIG_TC=n
 ```
 
+If the build stops with `'sha1_process_block64_shaNI' undeclared`, also set `CONFIG_SHA1_HWACCEL=n` and `CONFIG_SHA256_HWACCEL=n`: those options use x86-only instructions.
+
 ### Build & Install Userland
 
 Compile the BusyBox binary and populate the installation directory:
@@ -193,7 +197,7 @@ mkdir -p \
   bin sbin usr/bin usr/sbin
 ```
 
-> *Tip: Notice that we don't need to populate the `/dev` folder with manual hardware nodes because we explicitly configured the kernel to handle this via `devtmpfs`.*
+> *Tip: Notice that we don't need to populate the `/dev` folder with manual hardware nodes: the kernel provides them through `devtmpfs`, which our `/init` script mounts in step 6.*
 
 ---
 
@@ -216,6 +220,7 @@ echo "Booted into ARM64 initramfs"
 
 mount -t proc none /proc
 mount -t sysfs none /sys
+mount -t devtmpfs devtmpfs /dev
 
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
 
@@ -377,7 +382,7 @@ If you are ever troubleshooting your bring-up sequence, make sure you meet these
 | Feature | Status | Notes |
 | :--- | :--- | :--- |
 | **BusyBox (static)** | Required | `CONFIG_STATIC=y` is crucial for missing library avoidance. |
-| **devtmpfs** | Required | Automates `/dev` console generation. |
+| **devtmpfs** | Required | Provides the `/dev` nodes; `/init` mounts it when booting from an initramfs. |
 | **`/init`** | Required | The first script spawned by the kernel. |
 | **`/etc/inittab`** | Optional | Only needed if running the `/sbin/init` daemon. |
 | **systemd** | Advanced | Requires comprehensive userland library support. |
