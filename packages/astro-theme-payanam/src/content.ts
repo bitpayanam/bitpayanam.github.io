@@ -5,7 +5,8 @@ import { z } from 'astro/zod';
 /** Frontmatter for files in src/content/posts. */
 export const postSchema = z.object({
   title: z.string(),
-  description: z.string(),
+  /** One sentence for lists and search engines. Left out, the post's opening words are used. */
+  description: z.string().optional(),
   date: z.coerce.date(),
   updated: z.coerce.date().optional(),
   tags: z.array(z.string()).default([]),

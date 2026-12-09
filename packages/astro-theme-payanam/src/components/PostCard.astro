@@ -16,7 +16,7 @@ const { post } = Astro.props;
     </span>
   )}
   <span class="card-title">{post.data.title}</span>
-  <span class="muted" style="font-size:0.95rem;line-height:1.55">{post.data.description}</span>
+  {post.data.description && <span class="muted" style="font-size:0.95rem;line-height:1.55">{post.data.description}</span>}
   <span class="meta" style="margin-top:auto">
     <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
     <span>{readingMinutes(post.body)} min read</span>
