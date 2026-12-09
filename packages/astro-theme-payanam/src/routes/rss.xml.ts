@@ -2,7 +2,7 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import config from 'virtual:payanam/config';
-import { getPosts } from '../utils.ts';
+import { getPosts, excerpt } from '../utils.ts';
 
 export async function GET(context: APIContext) {
   const posts = await getPosts();
@@ -13,7 +13,7 @@ export async function GET(context: APIContext) {
     site: context.site ?? 'https://example.com',
     items: posts.map((post) => ({
       title: post.data.title,
-      description: post.data.description,
+      description: post.data.description ?? excerpt(post.body),
       pubDate: post.data.date,
       link: `${base}/posts/${post.id}/`,
       categories: post.data.tags,

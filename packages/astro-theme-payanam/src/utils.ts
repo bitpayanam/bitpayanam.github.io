@@ -25,6 +25,20 @@ export function tagSlug(tag: string): string {
     .replace(/^-|-$/g, '');
 }
 
+/** Plain-text opening of a Markdown body, for meta descriptions and feeds. */
+export function excerpt(body = '', max = 160): string {
+  const text = body
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/^#{1,6}\s.*$/gm, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`>#|\\-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text.length <= max) return text;
+  return text.slice(0, text.lastIndexOf(' ', max - 1)).replace(/[,.;:]$/, '') + '…';
+}
+
 export function readingMinutes(body = ''): number {
   const words = body.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 220));

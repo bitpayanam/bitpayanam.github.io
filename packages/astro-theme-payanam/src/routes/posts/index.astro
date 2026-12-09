@@ -29,7 +29,7 @@ const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
       <a class="card" href={href(`/posts/${p.id}/`)} style="margin-bottom:2rem">
         <span class="eyebrow" style="color:var(--accent)">Pinned</span>
         <span class="card-title">{p.data.title}</span>
-        <span class="muted">{p.data.description}</span>
+        {p.data.description && <span class="muted">{p.data.description}</span>}
       </a>
     ))}
     {posts.length === 0 && <p class="muted">No posts yet.</p>}
