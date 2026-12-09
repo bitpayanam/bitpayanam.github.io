@@ -11,6 +11,7 @@ const config: PayanamConfig = {
   nav: [
     { label: 'Posts', href: '/posts/' },
     { label: 'Tags', href: '/tags/' },
+    { label: 'Skills', href: '/skills/' },
     { label: 'About', href: '/about/' },
     { label: 'Now', href: '/now/' },
   ],

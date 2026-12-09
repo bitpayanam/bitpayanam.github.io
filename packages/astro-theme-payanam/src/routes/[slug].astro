@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import { formatDate } from '../utils.ts';
 
 export async function getStaticPaths() {
-  const pages = await getCollection('pages');
+  const pages = await getCollection('pages', ({ data }) => import.meta.env.DEV || !data.draft);
   return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
 }
 

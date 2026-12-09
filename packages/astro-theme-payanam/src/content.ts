@@ -23,6 +23,8 @@ export const pageSchema = z.object({
   title: z.string(),
   description: z.string().optional(),
   updated: z.coerce.date().optional(),
+  /** Hidden pages are built only in `astro dev`, never published. */
+  draft: z.boolean().default(false),
 });
 
 export const postsLoader = (base = './src/content/posts') =>
