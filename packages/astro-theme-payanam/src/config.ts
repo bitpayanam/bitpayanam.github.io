@@ -48,6 +48,8 @@ export interface PayanamConfig {
     pitch?: string;
     note?: string;
   };
+  /** Google Search Console HTML-tag verification: the `content` value of the tag Search Console gives. Off when left out. */
+  googleSiteVerification?: string;
   /** Cookieless analytics. Off when left out. */
   analytics?: {
     goatcounter?: string;

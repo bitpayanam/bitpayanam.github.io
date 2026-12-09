@@ -29,4 +29,4 @@ What is still to build, in the order it pays off. Each item is one pull request 
 ## After about three months live
 
 - Publish the theme and starter (`docs/theme-and-template.md`).
-- Custom domain, if wanted (`site` in `site/astro.config.ts`).
+- Custom domain, if wanted: follow `docs/custom-domain.md`.
