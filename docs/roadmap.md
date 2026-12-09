@@ -4,10 +4,9 @@ What is still to build, in the order it pays off. Each item is one pull request 
 
 ## Next
 
-1. **Redirects from the old blogs**: turn `rakurame96.github.io` into redirect pages (meta refresh + canonical link) for `/`, `/posts/why-rust/`, `/posts/autosar-resources/`, `/posts/cybersecurity-resources/`, and `/posts/jekyll-site-setup/` (to the home page). codepilgrimage.github.io cannot be redirected once that account is deleted.
-2. **Analytics**: GoatCounter, switched on with `analytics.goatcounter` in `site.config.ts`, plus a `/privacy` page.
-3. **Newsletter**: Kit (free plan) form, switched on with `newsletter` in `site.config.ts`.
-4. **Useful links**: weekly Action that reads GitHub stars and renders `/links`, with owner notes from a YAML file.
+1. **Analytics**: GoatCounter (cookieless, no consent banner), switched on with `analytics.goatcounter` in `site.config.ts`, plus a `/privacy` page.
+2. **Newsletter**: Kit (free plan) form, switched on with `newsletter` in `site.config.ts`.
+3. **Useful links**: weekly Action that reads GitHub stars and renders `/links`, with owner notes from a YAML file.
 
 ## Later: content features
 
@@ -30,4 +29,4 @@ What is still to build, in the order it pays off. Each item is one pull request 
 ## After about three months live
 
 - Publish the theme and starter (`docs/theme-and-template.md`).
-- Custom domain, if wanted (`site` in `site/astro.config.ts`).
+- Custom domain, if wanted: follow `docs/custom-domain.md`.

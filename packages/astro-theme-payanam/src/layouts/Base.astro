@@ -29,6 +29,7 @@ const lang = config.lang ?? 'en';
     <meta name="description" content={description} />
     <meta name="author" content={config.author} />
     {canonical && <link rel="canonical" href={canonical} />}
+    {config.googleSiteVerification && <meta name="google-site-verification" content={config.googleSiteVerification} />}
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={title ?? config.title} />
     <meta property="og:description" content={description} />
