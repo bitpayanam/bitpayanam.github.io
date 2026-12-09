@@ -179,6 +179,10 @@
     details.toc-mobile { display: block; }
   }
 
+  /* KaTeX maths: display formulas scroll sideways instead of overflowing on phones */
+  .math-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+  .math-error { color: var(--accent); }
+
   /* Diagrams drawn at build time (Mermaid in two colour sets, WaveDrom in theme colours) */
   .diagram { margin: 1.5em 0; display: flex; flex-direction: column; gap: 0.5rem; }
   .diagram-frame { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow-x: auto; text-align: center; color: var(--text); }

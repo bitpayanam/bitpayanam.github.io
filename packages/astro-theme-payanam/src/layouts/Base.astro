@@ -14,9 +14,11 @@ interface Props {
   noindex?: boolean;
   /** Leave the analytics script out of this page. */
   noAnalytics?: boolean;
+  /** The page shows KaTeX maths: load its stylesheet. */
+  math?: boolean;
 }
 
-const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false } = Astro.props;
+const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false, math = false } = Astro.props;
 const pageTitle = title ? `${title} · ${config.title}` : config.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const lang = config.lang ?? 'en';
@@ -41,6 +43,7 @@ const lang = config.lang ?? 'en';
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={config.title} href={href('/rss.xml')} />
     <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    {math && config.markdown?.math && <link rel="stylesheet" href={href('/_payanam/katex/katex.css')} />}
     <script is:inline>
       try {
         const t = localStorage.getItem('theme');

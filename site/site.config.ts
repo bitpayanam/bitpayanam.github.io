@@ -35,6 +35,7 @@ const config: PayanamConfig = {
       dark: { background: '#15231f', primaryColor: '#1e2e29', primaryBorderColor: '#b3ac9f', primaryTextColor: '#ece7dc', secondaryColor: '#0e1a17', tertiaryColor: '#15231f', lineColor: '#b3ac9f', edgeLabelBackground: '#15231f' },
     },
     wavedrom: true,
+    math: true,
   },
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
   // links: { githubUser: 'rakurame96', title: 'Useful links' },

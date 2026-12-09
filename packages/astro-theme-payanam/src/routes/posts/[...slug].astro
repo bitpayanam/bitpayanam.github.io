@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { post, all } = Astro.props;
-const { Content, headings } = await render(post);
+const { Content, headings, remarkPluginFrontmatter } = await render(post);
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const series = seriesOf(post, all);
 const idx = series.findIndex((p) => p.id === post.id);
@@ -28,7 +28,7 @@ const editUrl = config.editBaseUrl && post.filePath ? `${config.editBaseUrl.repl
 const giscus = config.comments?.giscus;
 ---
 
-<Base title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article">
+<Base title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <div class="post-layout page">
       <article class="post-main" lang={post.data.lang} data-pagefind-body>
         <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>

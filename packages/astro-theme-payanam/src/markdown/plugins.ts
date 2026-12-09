@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import type { PayanamConfig } from '../config.ts';
 import { renderMermaid } from './mermaid.ts';
 import { renderWavedrom } from './wavedrom.ts';
+import katex from 'katex';
 
 export interface PluginEnv {
   /** Project root, as a file path. */
@@ -77,11 +78,43 @@ function diagramsPlugin(config: PayanamConfig, env: PluginEnv) {
   };
 }
 
+function mathPlugin(env: PluginEnv) {
+  return () => {
+    const mark = (ctx: any) => {
+      // Read by the theme's pages to load KaTeX's stylesheet only where maths appears.
+      if (ctx.data?.astro?.frontmatter) ctx.data.astro.frontmatter.hasMath = true;
+    };
+    const render = (tex: string, displayMode: boolean) => {
+      try {
+        return katex.renderToString(tex, { displayMode, output: 'htmlAndMathml', throwOnError: true, strict: 'ignore' });
+      } catch (err) {
+        if (env.strict) throw new Error(`KaTeX: ${(err as Error).message}`);
+        return `<code class="math-error" title="${esc((err as Error).message)}">${esc(tex)}</code>`;
+      }
+    };
+    return {
+      name: 'payanam-math',
+      math(node: { value: string }, ctx: any) {
+        mark(ctx);
+        return { type: 'html', value: `<div class="math-display">${render(node.value, true)}</div>` };
+      },
+      inlineMath(node: { value: string }, ctx: any) {
+        mark(ctx);
+        return { type: 'html', value: render(node.value, false) };
+      },
+    };
+  };
+}
+
 /** Sätteri plugins and parser features for the switched-on extras. */
 export function markdownExtras(config: PayanamConfig, env: PluginEnv): { plugins: unknown[]; features: Record<string, boolean> } {
   const md = config.markdown ?? {};
   const plugins: unknown[] = [];
   const features: Record<string, boolean> = {};
   if (md.mermaid || md.wavedrom) plugins.push(diagramsPlugin(config, env));
+  if (md.math) {
+    features.math = true;
+    plugins.push(mathPlugin(env));
+  }
   return { plugins, features };
 }
