@@ -1,0 +1,27 @@
+---
+// SPDX-License-Identifier: MIT
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatDate } from '../utils.ts';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Base title={page.data.title} description={page.data.description}>
+  <article class="prose-wrap page" data-pagefind-body>
+    <h1>{page.data.title}</h1>
+    {page.data.updated && <p class="meta" style="margin-top:0.5rem">Updated {formatDate(page.data.updated)}</p>}
+    <div class="prose" style="margin-top:1.75rem">
+      <Content />
+    </div>
+  </article>
+</Base>

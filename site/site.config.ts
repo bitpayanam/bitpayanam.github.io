@@ -1,0 +1,33 @@
+import type { PayanamConfig } from 'astro-theme-payanam';
+import logoSvg from './src/assets/logo.svg?raw';
+
+const config: PayanamConfig = {
+  title: 'A Bit Payanam',
+  tagline: 'பயணங்கள் · journeys',
+  description: 'Learning in public on the road from automotive diagnostics to software-defined vehicles.',
+  author: 'Rakuram E',
+  lang: 'en',
+  logoSvg,
+  nav: [
+    { label: 'Posts', href: '/posts/' },
+    { label: 'Tags', href: '/tags/' },
+    { label: 'About', href: '/about/' },
+    { label: 'Now', href: '/now/' },
+  ],
+  // hero: { title: '…', text: '…' },  // empty until you write it
+  // currentStop: { text: 'What you are working on now', href: '/now/' },
+  social: [
+    { label: 'GitHub', href: 'https://github.com/bitpayanam' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' },
+  ],
+  licenseNote: 'Code MIT · Words CC BY 4.0 · Views are my own',
+  footerNote: 'Independent personal site. Names mentioned belong to their owners.',
+  editBaseUrl: 'https://github.com/bitpayanam/bitpayanam.github.io/edit/main/site/',
+  customCss: ['./src/styles/kolam.css'],
+  // Turn these on when the accounts exist:
+  // newsletter: { action: 'https://…', title: 'One stop a month from the SDV journey', pitch: '…' },
+  // analytics: { goatcounter: 'bitpayanam' },
+  // comments: { giscus: { repo: 'bitpayanam/bitpayanam.github.io', repoId: '…', category: 'Comments', categoryId: '…' } },
+};
+
+export default config;

@@ -1,0 +1,49 @@
+---
+// SPDX-License-Identifier: MIT
+import config from 'virtual:payanam/config';
+import ThemeToggle from './ThemeToggle.astro';
+import { href } from '../utils.ts';
+
+const path = Astro.url.pathname;
+const isCurrent = (target: string) => {
+  const t = href(target).replace(/\/$/, '');
+  return t !== '' && (path === t || path.startsWith(`${t}/`));
+};
+const neutralMark =
+  '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="3.5" fill="var(--accent)"/></svg>';
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href={href('/')}>
+      <Fragment set:html={config.logoSvg ?? neutralMark} />
+      <span>
+        <span class="brand-name">{config.title}</span>
+        {config.tagline && <span class="brand-tagline">{config.tagline}</span>}
+      </span>
+    </a>
+    <nav class="nav-inline" aria-label="Main">
+      {config.nav.map((item) => (
+        <a href={href(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+    <a class="icon-btn" href={href('/search/')}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span class="search-label">Search</span>
+      <span class="visually-hidden">Search the site</span>
+    </a>
+    <ThemeToggle />
+    <button class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+    </button>
+  </div>
+  <nav id="site-menu" class="nav-sheet" popover aria-label="Menu">
+    <div style="display:flex;justify-content:flex-end">
+      <button class="icon-btn" popovertarget="site-menu" popovertargetaction="hide" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <a href={href('/')}>Home</a>
+    {config.nav.map((item) => <a href={href(item.href)}>{item.label}</a>)}
+  </nav>
+</header>

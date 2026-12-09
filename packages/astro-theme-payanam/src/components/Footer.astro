@@ -1,0 +1,19 @@
+---
+// SPDX-License-Identifier: MIT
+import config from 'virtual:payanam/config';
+import { href } from '../utils.ts';
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="stack" style="--gap:0.35rem">
+      <strong>{config.title}</strong>
+      {config.licenseNote && <span class="muted">{config.licenseNote}</span>}
+      {config.footerNote && <span class="muted">{config.footerNote}</span>}
+    </div>
+    <nav aria-label="Footer">
+      <a href={href('/rss.xml')}>RSS</a>
+      {(config.social ?? []).map((s) => <a href={href(s.href)}>{s.label}</a>)}
+    </nav>
+  </div>
+</footer>

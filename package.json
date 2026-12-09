@@ -1,0 +1,20 @@
+{
+  "name": "bitpayanam-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "site",
+    "starter"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w site",
+    "build": "npm run build -w site",
+    "build:starter": "npm run build -w starter",
+    "check": "node scripts/check-links.mjs site/dist && node scripts/check-budget.mjs site/dist && node scripts/check-starter-clean.mjs",
+    "licenses": "node scripts/check-licenses.mjs"
+  }
+}

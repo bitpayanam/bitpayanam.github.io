@@ -1,0 +1,38 @@
+{
+  "name": "astro-theme-payanam",
+  "version": "0.1.0",
+  "description": "A light, fast theme for Astro: posts, series, tags, search and dark mode for learning-journey blogs.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "astro-theme",
+    "astro-integration",
+    "blog",
+    "digital-garden",
+    "learning-in-public"
+  ],
+  "exports": {
+    ".": "./index.ts",
+    "./content": "./src/content.ts",
+    "./config": "./src/config.ts",
+    "./routes/*": "./src/routes/*",
+    "./components/*": "./src/components/*",
+    "./layouts/*": "./src/layouts/*",
+    "./styles/*": "./src/styles/*"
+  },
+  "files": [
+    "index.ts",
+    "src",
+    "virtual.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "astro-expressive-code": "^0.44.4"
+  }
+}

@@ -1,0 +1,51 @@
+---
+// SPDX-License-Identifier: MIT
+import config from 'virtual:payanam/config';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import Newsletter from '../components/Newsletter.astro';
+import { getPosts, href } from '../utils.ts';
+
+const posts = await getPosts();
+const latest = posts.slice(0, config.homePosts ?? 3);
+const hero = config.hero;
+---
+
+<Base>
+  <div class="wrap page stack" style="--gap:3.5rem">
+    {hero && (
+      <section class="stack" style="--gap:1.25rem;max-width:46rem">
+        {hero.kicker && <span class="eyebrow">{hero.kicker}</span>}
+        <h1>{hero.title}</h1>
+        {hero.text && <p class="lead">{hero.text}</p>}
+        {(hero.primary || hero.secondary) && (
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem">
+            {hero.primary && <a class="btn btn-primary" href={href(hero.primary.href)}>{hero.primary.label}</a>}
+            {hero.secondary && <a class="btn" href={href(hero.secondary.href)}>{hero.secondary.label}</a>}
+          </div>
+        )}
+        {config.currentStop && (
+          <p style="display:inline-flex;align-items:center;gap:0.6rem;align-self:flex-start;padding:0.55rem 1rem;border-radius:999px;background:color-mix(in oklab, var(--ok) 12%, transparent);font-size:0.95rem">
+            <span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:var(--ok)"></span>
+            <strong>Current stop</strong>
+            {config.currentStop.href ? <a href={href(config.currentStop.href)}>{config.currentStop.text}</a> : <span>{config.currentStop.text}</span>}
+          </p>
+        )}
+      </section>
+    )}
+
+    <section class="stack" aria-labelledby="latest">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem">
+        <h2 id="latest" style="font-size:var(--step-1)">Latest posts</h2>
+        {posts.length > 0 && <a href={href('/posts/')} style="font-weight:600;text-decoration:none">All posts →</a>}
+      </div>
+      {latest.length > 0 ? (
+        <div class="cards">{latest.map((post) => <PostCard post={post} />)}</div>
+      ) : (
+        <p class="muted">The first posts are on their way.</p>
+      )}
+    </section>
+
+    <Newsletter />
+  </div>
+</Base>
