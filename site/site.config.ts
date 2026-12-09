@@ -28,6 +28,14 @@ const config: PayanamConfig = {
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],
   search: { dialog: true },
+  markdown: {
+    // Drawn when the site is built; Chrome starts only for pages with a ```mermaid block.
+    mermaid: {
+      light: { background: '#fffdf8', primaryColor: '#efe8da', primaryBorderColor: '#5e584e', primaryTextColor: '#1c1b19', secondaryColor: '#f7f3ea', tertiaryColor: '#fffdf8', lineColor: '#5e584e', edgeLabelBackground: '#fffdf8' },
+      dark: { background: '#15231f', primaryColor: '#1e2e29', primaryBorderColor: '#b3ac9f', primaryTextColor: '#ece7dc', secondaryColor: '#0e1a17', tertiaryColor: '#15231f', lineColor: '#b3ac9f', edgeLabelBackground: '#15231f' },
+    },
+    wavedrom: true,
+  },
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
   // links: { githubUser: 'rakurame96', title: 'Useful links' },
   // Turn these on when the accounts exist:

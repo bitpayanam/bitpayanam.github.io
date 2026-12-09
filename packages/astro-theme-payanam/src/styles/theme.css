@@ -179,6 +179,26 @@
     details.toc-mobile { display: block; }
   }
 
+  /* Diagrams drawn at build time (Mermaid in two colour sets, WaveDrom in theme colours) */
+  .diagram { margin: 1.5em 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .diagram-frame { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow-x: auto; text-align: center; color: var(--text); }
+  .diagram-frame svg { display: inline-block; max-width: 100%; height: auto; }
+  .diagram-dark { display: none; }
+  :root[data-theme='dark'] .diagram-light { display: none; }
+  :root[data-theme='dark'] .diagram-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .diagram-light { display: none; }
+    :root:not([data-theme='light']) .diagram-dark { display: block; }
+  }
+  @media (max-width: 40rem) {
+    .diagram-frame { text-align: left; }
+    .diagram-frame [style*='--w'] > svg { width: var(--w) !important; max-width: none !important; }
+  }
+  .diagram figcaption { font-size: 0.85rem; color: var(--muted); }
+  .diagram-source summary { display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; font-size: 0.85rem; color: var(--muted); }
+  .diagram-source pre, .diagram-error pre { margin: 0; padding: 0.75rem 1rem; border-radius: 10px; background: var(--chip); font-size: 0.85rem; overflow-x: auto; text-align: left; }
+  .diagram-error .diagram-frame { border-color: var(--accent); text-align: left; }
+
   .series-badge { display: inline-flex; padding: 0.2rem 0.75rem; border-radius: 999px; background: color-mix(in oklab, var(--ok) 9%, transparent); color: var(--ok); font-size: 0.8rem; font-weight: 600; text-decoration: none; }
   .series-nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
   .series-nav a { flex: 1 1 14rem; }

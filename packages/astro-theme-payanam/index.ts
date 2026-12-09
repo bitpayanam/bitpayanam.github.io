@@ -5,6 +5,8 @@ import sitemap from '@astrojs/sitemap';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import type { PayanamConfig } from './src/config.ts';
+import { markdownExtras } from './src/markdown/plugins.ts';
+import { closeMermaid } from './src/markdown/mermaid.ts';
 
 export type { PayanamConfig } from './src/config.ts';
 
@@ -36,7 +38,7 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
   return {
     name: 'astro-theme-payanam',
     hooks: {
-      'astro:config:setup': ({ config: astroConfig, injectRoute, updateConfig, logger }) => {
+      'astro:config:setup': ({ config: astroConfig, injectRoute, updateConfig, logger, command }) => {
         const disabled = new Set(config.disableRoutes ?? []);
         for (const [pattern, file] of Object.entries({ ...ROUTES, ...featureRoutes(config) })) {
           if (disabled.has(pattern)) continue;
@@ -47,6 +49,20 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
         }
 
         const root = fileURLToPath(astroConfig.root);
+
+        // Markdown extras run inside Astro's Sätteri processor (the default since Astro 7).
+        const extras = markdownExtras(config, { root, base: astroConfig.base.replace(/\/$/, ''), strict: command === 'build' });
+        if (extras.plugins.length || Object.keys(extras.features).length) {
+          const processor = astroConfig.markdown?.processor as
+            | { name?: string; options?: { mdastPlugins: unknown[]; features: Record<string, boolean> } }
+            | undefined;
+          if (processor?.name === 'satteri' && processor.options) {
+            processor.options.mdastPlugins.push(...extras.plugins);
+            Object.assign(processor.options.features, extras.features);
+          } else {
+            logger.warn('Diagrams, maths and wikilinks need the Sätteri Markdown processor (Astro’s default); they are off.');
+          }
+        }
         const cssImports = (config.customCss ?? [])
           .map((css) => `import ${JSON.stringify(resolve(root, css))};`)
           .join('\n');
@@ -85,6 +101,9 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
         if (!astroConfig.site) {
           logger.warn('Set `site` in astro.config so RSS, sitemap and canonical URLs are absolute.');
         }
+      },
+      'astro:build:done': async () => {
+        await closeMermaid();
       },
     },
   };
