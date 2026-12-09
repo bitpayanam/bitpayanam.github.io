@@ -11,10 +11,11 @@ Here's a breakdown of key reasons to learn and use Rust:
 1.  **Memory Safety (without Garbage Collection):**
     * **The Problem in C/C++:** Manual memory management leads to common bugs like dangling pointers, use-after-free, buffer overflows, and data races. These are major sources of crashes and security vulnerabilities.
     * **Rust's Solution:** Rust employs a unique **Ownership and Borrowing** system enforced by the compiler at compile time. This system guarantees memory safety *without* needing a runtime garbage collector (like in Java or Go). This means you get C-like performance and control *with* strong safety guarantees. No null pointer exceptions in safe Rust (using `Option<T>`), no data races in safe Rust.
+    * **The Caveat:** These guarantees cover *safe* Rust. Code inside `unsafe` blocks (needed for hardware registers, FFI and some low-level optimisations) is checked by the programmer, not the compiler, so keep it small, isolated and reviewed.
 
 2.  **Concurrency (Fearless Concurrency):**
     * **The Problem in C/C++:** Writing correct concurrent code is notoriously difficult. Data races (multiple threads accessing shared data without proper synchronization) are easy to introduce and hard to debug.
-    * **Rust's Solution:** The same ownership and borrowing rules that ensure memory safety also prevent data races at compile time. Rust makes it much harder to write incorrect concurrent code, allowing you to write multi-threaded applications with greater confidence. It provides excellent standard library primitives (`Arc`, `Mutex`, channels) and a thriving async ecosystem (`async`/`await`, `tokio`, `async-std`).
+    * **Rust's Solution:** The same ownership and borrowing rules that ensure memory safety also prevent data races at compile time. Rust makes it much harder to write incorrect concurrent code, allowing you to write multi-threaded applications with greater confidence. It provides excellent standard library primitives (`Arc`, `Mutex`, channels) and a thriving async ecosystem (`async`/`await`, `tokio`, `smol`).
 
 3.  **Performance:**
     * **Rust's Goal:** Rust aims to provide performance comparable to C and C++.

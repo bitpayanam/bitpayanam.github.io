@@ -4,7 +4,7 @@ date: 2024-10-19
 tags: [cybersecurity, cryptography, embedded-systems, automotive-security, useful-links]
 ---
 
-Learning **cybersecurity**, especially cryptography, is key for anyone interested in **automotive and embedded systems**. If you're eager to dive deeper into cryptography, here are three **free, must-have resources** that I highly recommend. These are gold mines of knowledge!
+Learning **cybersecurity**, especially cryptography, is key for anyone interested in **automotive and embedded systems**. If you're eager to dive deeper into cryptography, here are four **free, must-have resources** that I highly recommend. These are gold mines of knowledge!
 
 ## 1. Introduction to Cryptography by Christof Paar
 This is a series of 24 lectures on cryptography. If you have questions about cryptography and how it works, these lectures bundle everything together in a simple, structured manner. It covers **most of the mechanisms used in embedded systems**.
@@ -19,8 +19,8 @@ YouTube Playlist: [Introduction to Cryptography by Christof Paar](https://www.yo
 ## 2. [Computerphile](https://www.youtube.com/user/Computerphile)
 This YouTube channel breaks down complicated cybersecurity concepts into **easy-to-understand** terms. They take complex ideas and explain them in simple, relatable ways. Perfect for anyone trying to understand tough cybersecurity topics!
 
-## 3. [Practical Network - Practical TLS](https://www.youtube.com/watch?v=HMoFvRK4HUo&list=PLIFyRwBY_4bTwRX__Zn4-letrtpSj1mzY&ab_channel=PracticalNetworking)
-For those who want to dive deeper into **computer science topics**, this channel offers a wide range of in-depth discussions. Practical TLS is just one example of the valuable content they produce to simplify complex concepts.
+## 3. [Practical Networking - Practical TLS](https://www.youtube.com/watch?v=HMoFvRK4HUo&list=PLIFyRwBY_4bTwRX__Zn4-letrtpSj1mzY&ab_channel=PracticalNetworking)
+For those who want to dive deeper into **networking and security topics**, this channel offers a wide range of in-depth discussions. Practical TLS is just one example of the valuable content they produce to simplify complex concepts.
 
 ## 4. [Cryptography 101 with Alfred Menezes](https://cryptography101.ca/)
 This site contains the courses which covers the fundamental cryptographic primitives, Error-Correcting Codes and much more.

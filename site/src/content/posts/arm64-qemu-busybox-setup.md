@@ -19,7 +19,7 @@ Let's begin by ensuring our host machine has `git` installed, and then fetch the
 
 ```bash
 sudo apt update
-sudo apt install -y git-all
+sudo apt install -y git
 ```
 
 ```bash
@@ -41,7 +41,7 @@ sudo apt install -y \
   git make gcc flex bison bc file \
   ca-certificates curl \
   libssl-dev \
-  libncurses-dev libncurses5-dev libncursesw5-dev \
+  libncurses-dev \
   libelf-dev dwarves \
   build-essential
 ```
@@ -61,10 +61,11 @@ QEMU will allow us to emulate an ARM64 hardware platform (`virt` machine) direct
 
 ```bash
 sudo apt install -y \
-  qemu-system-aarch64 \
   qemu-system-arm \
-  qemu-user qemu-user-static
+  qemu-user
 ```
+
+On Ubuntu 24.04, `qemu-system-arm` provides the `qemu-system-aarch64` command.
 
 ### Filing and Packaging Utilities
 These tools are necessary for packaging our `initramfs` filesystem archive later in the guide.
@@ -88,11 +89,7 @@ make ARCH=arm64 defconfig
 
 # OR
 # To build with CLANG Compiler, add LLVM=1
-ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- LLVM=1 make olddefconfig
-
-# OR
-# To build with CLANG Compiler, add LLVM=1
-ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- LLVM=1 make defconfig
+make ARCH=arm64 LLVM=1 defconfig
 ```
 
 ### Enabling `devtmpfs` (CRITICAL STEP)
@@ -132,8 +129,9 @@ make -j$(nproc) \
 # OR
 # To build with CLANG Compiler, add LLVM=1
 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 make -j$(nproc) Image dtbs
-
 ```
+
+QEMU's `virt` machine generates its own device tree, so the DTBs are not used in this guide; you will need them when you move to a real board.
 
 ---
 
@@ -150,10 +148,10 @@ cd busybox
 
 ### Configure for a Static ARM64 Build
 
-Generate the default configuration:
+Generate the default configuration (BusyBox has its own configuration system, so no `ARCH` is needed here):
 
 ```bash
-make ARCH=arm64 defconfig
+make defconfig
 ```
 
 Using a static binary means the BusyBox executable won't rely on shared C libraries at runtime. Edit the hidden `.config` file within the `busybox` directory to ensure dynamic linking is disabled:
@@ -234,23 +232,25 @@ chmod +x init
 
 ## 7. Packaging the Initramfs Archive
 
-The kernel expects the initramfs to be bundled as a compressed `cpio` archive. Run the following command from within the `_install` directory to neatly package the filesystem structure up into a single file named `initramfs.cpio` in your build root.
+The kernel expects the initramfs to be bundled as a compressed `cpio` archive. Run the following command from within the `_install` directory to neatly package the filesystem structure up into a single file named `initramfs.cpio` in your home directory.
 
 ```bash
-find . -print0 | cpio --null -ov --format=newc > ../../initramfs.cpio
+find . -print0 | cpio --null -ov --format=newc > "$HOME/initramfs.cpio"
 ```
 
 (Optional) You can gzip the archive to save space:
 
 ```bash
-gzip ../../initramfs.cpio
+gzip "$HOME/initramfs.cpio"
 ```
+
+If you compress it, use `initramfs.cpio.gz` in the QEMU commands below.
 
 ---
 
 ## 8. Booting the System in QEMU
 
-We now have our kernel (`Image`) and our root filesystem (`initramfs.cpio`). It's time to bring the system to life using QEMU. 
+We now have our kernel (`Image`) and our root filesystem (`initramfs.cpio`). It's time to bring the system to life using QEMU. Run the commands below from the `linux` directory, where `arch/arm64/boot/Image` was built.
 
 The following command launches a headless (`-nographic`) ARM64 virtual machine, simulating a Cortex-A57 processor with 1GB of RAM, and tells the kernel to output logs directly to the serial console (`ttyAMA0`).
 
@@ -261,11 +261,13 @@ qemu-system-aarch64 \
   -m 1024M \
   -nographic \
   -kernel arch/arm64/boot/Image \
-  -initrd initramfs.cpio \
+  -initrd "$HOME/initramfs.cpio" \
   -append "console=ttyAMA0"
 ```
 
 If everything was built correctly, you should see the Linux kernel boot log fly by, followed by the `"Booted into ARM64 initramfs"` echo statement and an active root shell prompt!
+
+To leave QEMU, press `Ctrl-A`, then `X`.
 
 ---
 
@@ -284,7 +286,7 @@ qemu-system-aarch64 \
   -m 1024M \
   -nographic \
   -kernel arch/arm64/boot/Image \
-  -initrd initramfs.cpio \
+  -initrd "$HOME/initramfs.cpio" \
   -append "console=ttyAMA0" \
   -S -s
 ```
@@ -316,6 +318,8 @@ Want to write your own custom applications for your new OS? The following comman
 aarch64-linux-gnu-gcc -static -O2 repro.c -o repro
 ```
 
+To run it inside QEMU, copy `repro` into the initramfs (for example `busybox/_install/usr/bin/`), then repeat step 7 and boot again.
+
 ---
 
 ## Optional Architectural Deep Dives
@@ -343,10 +347,10 @@ dir /sys 0755 0 0
 file /init init 0755 0 0
 ```
 
-Build the kernel and pass the text file source:
+Point the kernel at the text file (in `menuconfig`: **General setup → Initial RAM filesystem and RAM disk (initramfs/initrd) support → Initramfs source file(s)**, which sets `CONFIG_INITRAMFS_SOURCE`), then rebuild the kernel:
 
 ```bash
-make ARCH=arm64 INITRAMFS_SOURCE=initramfs_list.txt
+make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image
 ```
 
 ### 13. Initramfs + systemd

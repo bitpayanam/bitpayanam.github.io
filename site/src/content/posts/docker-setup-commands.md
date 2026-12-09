@@ -16,7 +16,7 @@ This guide provides a comprehensive `Dockerfile` to set up all necessary cross-c
 Below is the complete `Dockerfile` used to rapidly provision an Ubuntu 24.04 environment containing all the necessary dependencies to compile an ARM64 Linux kernel and BusyBox. 
 
 ```dockerfile title="Dockerfile"
-# Use an official Linux base image (Ubuntu here, but you can swap with debian/alpine/etc.)
+# Use an official Linux base image (Ubuntu here; a Debian base also works with these apt commands)
 FROM ubuntu:24.04
 
 # Prevents interactive prompts during package installation
@@ -35,18 +35,14 @@ RUN apt-get update && apt-get install -y \
     libc6-dev-arm64-cross \
     bc \
     file \
-    qemu-system-aarch64 \
     qemu-user \
-    qemu-user-static \
     libssl-dev \
     libncurses-dev \
-    git-all \
+    git \
     build-essential \
-    libncurses5-dev \
     libelf-dev \
     dwarves \
     qemu-system-arm \
-    qemu-system-misc \
     && rm -rf /var/lib/apt/lists/*
 
 # Create user 'rakuram' with home directory and sudo access
@@ -60,6 +56,8 @@ WORKDIR /home/rakuram
 # Default command
 CMD [ "bash" ]
 ```
+
+> **Note:** On Ubuntu 24.04, `qemu-system-arm` also installs `qemu-system-aarch64`, and `libncurses-dev` covers the older `libncurses5-dev` name.
 
 ## 2. Docker Execution Commands
 
@@ -87,9 +85,23 @@ Below are different methods to start your first instance of the built image. The
   docker run -it --name linux-rakuram --user root linux-rakuram
   ```
 
+- **Start the Same Container Again Later:** `--name` can be used only once, so re-enter the existing container with:
+  ```bash
+  docker start -ai linux-rakuram
+  ```
+
+### Checking the Tools
+
+Inside the container, confirm the cross-compiler and QEMU are installed; both commands should print a version:
+
+```bash
+aarch64-linux-gnu-gcc --version
+qemu-system-aarch64 --version
+```
+
 ### Mounting the Host Filesystem
 
-You can seamlessly mount a host directory directly into your container. This allows you to compile code within the container but save it permanently on your host machine.
+You can seamlessly mount a host directory directly into your container. This allows you to compile code within the container but save it permanently on your host machine. The host paths below are Windows paths (Docker Desktop); on Linux or macOS use a path such as `"$HOME/linux_share"`.
 
 - **Standard Mount:**
   ```bash
@@ -101,7 +113,7 @@ You can seamlessly mount a host directory directly into your container. This all
   docker run -it --user root -v "C:\Users\admin\linux_share":/home/rakuram/linux_share linux-rakuram
   ```
 
-### Terminal Multiplexing
+### Opening More Shells in the Same Container
 
 To open multiple active terminal windows connected to the same running instance:
 
@@ -116,9 +128,9 @@ docker exec -it <container_id> bash
   docker ps -a
   ```
 
-- **Commit Container Changes:** Save modifications directly into the image payload:
+- **Commit Container Changes:** Save the container's changes as a new image tag, keeping the base `linux-rakuram` image unchanged:
   ```bash
-  docker commit <Commit-ID> linux-rakuram
+  docker commit <container_id> linux-rakuram:snapshot
   ```
 
 ### Volume & Image Cleanup
