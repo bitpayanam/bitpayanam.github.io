@@ -1,0 +1,13 @@
+# Notes for /links/. Demo content (CC0): replace with your own.
+# With links.githubUser set in site.config.ts, your public GitHub stars are listed too;
+# an entry with the same repo adds your note or group to that star, or hides it.
+- repo: withastro/astro
+  group: Tools
+  note: The framework this site is built with.
+- repo: pagefind/pagefind
+  group: Tools
+  note: Search that runs in the browser from a static index.
+- url: https://developer.mozilla.org/en-US/docs/Web/HTML
+  title: MDN Web Docs, HTML reference
+  group: Learning
+  note: Where I check what an element is for.

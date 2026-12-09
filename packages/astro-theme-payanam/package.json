@@ -41,7 +41,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "astro-expressive-code": "^0.44.4",
     "katex": "^0.19.1",
-    "wavedrom": "^3.11.1"
+    "wavedrom": "^3.11.1",
+    "yaml": "^2.9.1"
   },
   "peerDependenciesMeta": {
     "mermaid": {

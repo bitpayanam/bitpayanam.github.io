@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: MIT
-import { glob } from 'astro/loaders';
+import { glob, file } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { parse as parseYaml } from 'yaml';
+
+/** Reads a YAML list into a collection; each entry's id comes from `idOf`. */
+const yamlList = (path: string, idOf: (e: Record<string, unknown>, i: number) => string) =>
+  file(path, {
+    parser: (text) => {
+      const list = (parseYaml(text) ?? []) as Record<string, unknown>[];
+      if (!Array.isArray(list)) throw new Error(`${path} must hold a YAML list`);
+      return list.map((e, i) => ({ ...e, id: String(e.id ?? idOf(e, i)), position: i }));
+    },
+  });
 
 /** Frontmatter for files in src/content/posts. */
 export const postSchema = z.object({
@@ -33,3 +44,22 @@ export const postsLoader = (base = './src/content/posts') =>
 
 export const pagesLoader = (base = './src/content/pages') =>
   glob({ pattern: '**/[^_]*.{md,mdx}', base });
+
+/** One entry in links.yaml: a note on a starred repository (repo), or a link of its own (url + title). */
+export const linkSchema = z.object({
+  /** GitHub repository as owner/name. */
+  repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/).optional(),
+  url: z.string().url().optional(),
+  title: z.string().optional(),
+  /** Your note, shown under the link. */
+  note: z.string().optional(),
+  /** Group heading on /links/. Links without a group go under "More". */
+  group: z.string().optional(),
+  /** Hide a starred repository from /links/. */
+  hide: z.boolean().default(false),
+  /** Set by the loader: the entry's place in the file. */
+  position: z.number().default(0),
+});
+
+export const linksLoader = (path = './src/content/links.yaml') =>
+  yamlList(path, (e, i) => String(e.repo ?? e.url ?? i));

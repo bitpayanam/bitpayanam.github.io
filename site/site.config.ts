@@ -28,6 +28,8 @@ const config: PayanamConfig = {
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],
   search: { dialog: true },
+  // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
+  // links: { githubUser: 'rakurame96', title: 'Useful links' },
   // Turn these on when the accounts exist:
   // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.
   // Optionally let the form redirect after signing up to https://bitpayanam.github.io/newsletter/thanks/

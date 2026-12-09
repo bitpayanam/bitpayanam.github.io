@@ -10,6 +10,7 @@ const config: PayanamConfig = {
   nav: [
     { label: 'Posts', href: '/posts/' },
     { label: 'Tags', href: '/tags/' },
+    { label: 'Links', href: '/links/' },
     { label: 'About', href: '/about/' },
     { label: 'Now', href: '/now/' },
   ],
@@ -24,6 +25,8 @@ const config: PayanamConfig = {
   social: [{ label: 'GitHub', href: 'https://github.com/' }],
   licenseNote: 'Code MIT · Words CC BY 4.0',
   search: { dialog: true },
+  // Add githubUser to list your public GitHub stars as well.
+  links: { title: 'Useful links', intro: 'Tools and references I keep coming back to.' },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
   // newsletter: { action: 'https://app.kit.com/forms/123/subscriptions', pitch: 'One email a month.', provider: { label: 'Kit', href: 'https://kit.com/privacy' } },
   // analytics: { goatcounter: 'your-code' },
