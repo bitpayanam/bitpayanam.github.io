@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: MIT
+// /privacy/: the owner's own words from pages/privacy.md (optional), then the services this site switches on, from config.
+import { getCollection, render } from 'astro:content';
+import config from 'virtual:payanam/config';
+import Base from '../layouts/Base.astro';
+
+const page = (await getCollection('pages', ({ id }) => id === 'privacy'))[0];
+const Content = page ? (await render(page)).Content : undefined;
+
+const rows: { name: string; href?: string; what: string; cookies: string }[] = [];
+if (config.analytics?.goatcounter) {
+  rows.push({
+    name: 'GoatCounter (page views)',
+    href: 'https://www.goatcounter.com/help/privacy',
+    what: 'Counts visits: page path, referring site, browser, operating system, language, screen width and country. The country is worked out from the IP address, which is not stored.',
+    cookies: 'None, and nothing else stored in your browser',
+  });
+}
+if (config.analytics?.cloudflareToken) {
+  rows.push({
+    name: 'Cloudflare Web Analytics (page views)',
+    href: 'https://www.cloudflare.com/privacypolicy/',
+    what: 'Counts visits to each page.',
+    cookies: 'None',
+  });
+}
+if (config.newsletter) {
+  const p = config.newsletter.provider;
+  rows.push({
+    name: `${p?.label ?? 'Newsletter provider'} (newsletter)`,
+    href: p?.href,
+    what: 'Your email address, only if you subscribe. Every email has an unsubscribe link.',
+    cookies: 'None on this site',
+  });
+}
+if (config.comments?.giscus) {
+  rows.push({
+    name: 'giscus and GitHub (comments)',
+    href: 'https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md',
+    what: 'Comments are GitHub Discussions. The comment box loads from giscus.app; posting needs a GitHub account.',
+    cookies: 'None; signing in keeps a token in the comment box’s own browser storage',
+  });
+}
+---
+
+<Base title={page?.data.title ?? 'Privacy'} description={page?.data.description ?? 'What this site records about visits.'}>
+  <article class="prose-wrap page" data-pagefind-body>
+    <h1>{page?.data.title ?? 'Privacy'}</h1>
+    {Content && <div class="prose" style="margin-top:1.5rem"><Content /></div>}
+    <div class="prose" style="margin-top:1.5rem">
+      <h2>What this site uses</h2>
+      {rows.length === 0 ? (
+        <p>No analytics, newsletter or comment services are switched on.</p>
+      ) : (
+        <table>
+          <thead><tr><th>Service</th><th>What it records</th><th>Cookies</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr><td>{r.href ? <a href={r.href}>{r.name}</a> : r.name}</td><td>{r.what}</td><td>{r.cookies}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {config.privacy?.contact && <p>Questions: <a href={config.privacy.contact.href}>{config.privacy.contact.label}</a></p>}
+    </div>
+  </article>
+</Base>

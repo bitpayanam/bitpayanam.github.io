@@ -27,6 +27,7 @@ const config: PayanamConfig = {
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
   // newsletter: { action: 'https://your-provider/forms/123/subscriptions', pitch: 'One email a month.' },
   // analytics: { goatcounter: 'your-code' },
+  // privacy: { contact: { label: 'Email me', href: 'mailto:you@example.com' } },  // lists the services above at /privacy/
   // comments: { giscus: { repo: 'you/repo', repoId: '…', category: 'Comments', categoryId: '…' } },
   // customCss: ['./src/styles/custom.css'],
 };

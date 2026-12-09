@@ -31,6 +31,7 @@ const config: PayanamConfig = {
   // Turn these on when the accounts exist:
   // newsletter: { action: 'https://…', title: 'One stop a month from the SDV journey', pitch: '…' },
   // analytics: { goatcounter: 'bitpayanam' },
+  // privacy: { contact: { label: '…', href: 'mailto:…' } },  // switch on together with analytics; write your own words in src/content/pages/privacy.md
   // comments: { giscus: { repo: 'bitpayanam/bitpayanam.github.io', repoId: '…', category: 'Comments', categoryId: '…' } },
 };
 

@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: MIT
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { formatDate } from '../utils.ts';
+import { formatDate, reservedPageIds } from '../utils.ts';
 
 export async function getStaticPaths() {
-  const pages = await getCollection('pages', ({ data }) => import.meta.env.DEV || !data.draft);
+  // Pages whose name a theme route already uses (e.g. privacy) are rendered by that route instead.
+  const reserved = reservedPageIds();
+  const pages = await getCollection('pages', ({ id, data }) => (import.meta.env.DEV || !data.draft) && !reserved.has(id));
   return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
 }
 

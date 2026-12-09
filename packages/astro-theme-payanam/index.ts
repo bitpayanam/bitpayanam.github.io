@@ -20,6 +20,13 @@ const ROUTES: Record<string, string> = {
   '/rss.xml': 'rss.xml.ts',
 };
 
+/** Routes that exist only when their feature is switched on. */
+function featureRoutes(config: PayanamConfig): Record<string, string> {
+  const r: Record<string, string> = {};
+  if (config.privacy) r['/privacy'] = 'privacy.astro';
+  return r;
+}
+
 const VIRTUAL_ID = 'virtual:payanam/config';
 const CSS_ID = 'virtual:payanam/user-css';
 
@@ -29,7 +36,7 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
     hooks: {
       'astro:config:setup': ({ config: astroConfig, injectRoute, updateConfig, logger }) => {
         const disabled = new Set(config.disableRoutes ?? []);
-        for (const [pattern, file] of Object.entries(ROUTES)) {
+        for (const [pattern, file] of Object.entries({ ...ROUTES, ...featureRoutes(config) })) {
           if (disabled.has(pattern)) continue;
           injectRoute({
             pattern,

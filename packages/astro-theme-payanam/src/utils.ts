@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { getCollection, type CollectionEntry } from 'astro:content';
+import config from 'virtual:payanam/config';
 
 export type Post = CollectionEntry<'posts'>;
 
@@ -59,4 +60,19 @@ export function seriesOf(post: Post, all: Post[]): Post[] {
   return all
     .filter((p) => p.data.series === post.data.series)
     .sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+}
+
+/** Page names that a switched-on theme route renders itself, so /[slug] must skip them. */
+export function reservedPageIds(): Set<string> {
+  const ids = new Set<string>();
+  if (config.privacy) ids.add('privacy');
+  if (config.links) ids.add('links');
+  if (config.paths) ids.add('paths');
+  if (config.projects) ids.add(config.projects.slug ?? 'projects');
+  if (config.notes) ids.add('notes');
+  if (config.til) ids.add('til');
+  if (config.journey) ids.add('journey');
+  if (config.glossary) ids.add('glossary');
+  for (const code of Object.keys(config.locales ?? {})) ids.add(code);
+  return ids;
 }
