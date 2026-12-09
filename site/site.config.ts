@@ -11,10 +11,9 @@ const config: PayanamConfig = {
   nav: [
     { label: 'Posts', href: '/posts/' },
     { label: 'Tags', href: '/tags/' },
-    // Add each page back here, and remove `draft: true` from its file, once it is written:
-    // { label: 'Skills', href: '/skills/' },
-    // { label: 'About', href: '/about/' },
-    // { label: 'Now', href: '/now/' },
+    { label: 'Skills', href: '/skills/' },
+    { label: 'About', href: '/about/' },
+    { label: 'Now', href: '/now/' },
   ],
   // hero: { title: '…', text: '…' },  // empty until you write it
   // currentStop: { text: 'What you are working on now', href: '/now/' },
