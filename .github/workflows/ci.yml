@@ -1,0 +1,39 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [site, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Build site
+        run: npm run build -w site
+      - name: Build starter (the template must always build)
+        run: npm run build -w starter
+
+      - name: Broken local links
+        run: |
+          node scripts/check-links.mjs site/dist
+          node scripts/check-links.mjs starter/dist
+      - name: Page-weight budget
+        run: |
+          node scripts/check-budget.mjs site/dist
+          node scripts/check-budget.mjs starter/dist
+      - name: No personal content in theme or starter
+        run: node scripts/check-starter-clean.mjs
+      - name: Licence allow-list
+        run: node scripts/check-licenses.mjs

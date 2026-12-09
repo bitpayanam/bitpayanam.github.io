@@ -1,0 +1,21 @@
+---
+// SPDX-License-Identifier: MIT
+import config from 'virtual:payanam/config';
+
+const n = config.newsletter;
+---
+
+{n && (
+  <section class="newsletter no-print" aria-labelledby="newsletter-title">
+    <div class="stack" style="--gap:0.4rem">
+      <h2 id="newsletter-title" style="font-size:var(--step-1)">{n.title ?? 'Get new posts by email'}</h2>
+      {n.pitch && <p class="muted">{n.pitch}</p>}
+    </div>
+    <form action={n.action} method="post">
+      <label class="visually-hidden" for="newsletter-email">Email address</label>
+      <input id="newsletter-email" type="email" name={n.emailField ?? 'email_address'} placeholder="you@example.com" required autocomplete="email" />
+      <button class="btn btn-primary" type="submit">Subscribe</button>
+      {n.note && <p class="muted" style="flex-basis:100%;font-size:0.8rem">{n.note}</p>}
+    </form>
+  </section>
+)}

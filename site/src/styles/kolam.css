@@ -1,0 +1,15 @@
+/* A Bit Payanam's own palette ("Kolam Circuit"). Loaded after the theme, overrides its tokens. */
+@layer tokens {
+  :root {
+    --bg: light-dark(#f7f3ea, #0e1a17);
+    --surface: light-dark(#fffdf8, #15231f);
+    --text: light-dark(#1c1b19, #ece7dc);
+    --muted: light-dark(#5e584e, #b3ac9f);
+    --line: light-dark(#ddd5c5, #2a3a35);
+    --chip: light-dark(#efe8da, #1e2e29);
+    --accent: light-dark(#a8441f, #f08a5d);
+    --accent-strong: light-dark(#7e3216, #f6a882);
+    --on-accent: light-dark(#fffdf8, #1c1b19);
+    --ok: light-dark(#1f6f5c, #4fb39a);
+  }
+}

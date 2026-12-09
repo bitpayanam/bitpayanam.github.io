@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: MIT
+import rss from '@astrojs/rss';
+import type { APIContext } from 'astro';
+import config from 'virtual:payanam/config';
+import { getPosts } from '../utils.ts';
+
+export async function GET(context: APIContext) {
+  const posts = await getPosts();
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return rss({
+    title: config.title,
+    description: config.description,
+    site: context.site ?? 'https://example.com',
+    items: posts.map((post) => ({
+      title: post.data.title,
+      description: post.data.description,
+      pubDate: post.data.date,
+      link: `${base}/posts/${post.id}/`,
+      categories: post.data.tags,
+    })),
+    customData: `<language>${config.lang ?? 'en'}</language>`,
+  });
+}

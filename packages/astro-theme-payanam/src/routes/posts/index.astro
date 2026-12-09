@@ -1,0 +1,53 @@
+---
+// SPDX-License-Identifier: MIT
+import Base from '../../layouts/Base.astro';
+import PostRow from '../../components/PostRow.astro';
+import { getPosts, href, tagSlug } from '../../utils.ts';
+
+const posts = await getPosts();
+const pinned = posts.filter((p) => p.data.pinned);
+const byYear = new Map<number, typeof posts>();
+for (const p of posts) {
+  const y = p.data.date.getUTCFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), p]);
+}
+const tagCounts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
+const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+---
+
+<Base title="Posts" description="All posts, newest first.">
+  <div class="wrap page">
+    <h1>Posts</h1>
+    <p class="lead" style="margin:0.6rem 0 2rem">Long-form write-ups, newest first.</p>
+    <div class="with-rail">
+      <div>
+        {pinned.map((p) => (
+          <a class="card" href={href(`/posts/${p.id}/`)} style="margin-bottom:2rem">
+            <span class="eyebrow" style="color:var(--accent)">Pinned</span>
+            <span class="card-title">{p.data.title}</span>
+            <span class="muted">{p.data.description}</span>
+          </a>
+        ))}
+        {posts.length === 0 && <p class="muted">No posts yet.</p>}
+        {[...byYear.entries()].map(([year, list]) => (
+          <section aria-labelledby={`y${year}`} style="margin-bottom:2.5rem">
+            <h2 id={`y${year}`} class="muted" style="font-size:0.95rem;padding-bottom:0.5rem;border-bottom:1px solid var(--line)">{year}</h2>
+            {list.map((post) => <PostRow post={post} />)}
+          </section>
+        ))}
+      </div>
+      <aside class="stack" style="--gap:0.75rem">
+        {tags.length > 0 && (
+          <>
+            <h2 class="eyebrow" style="color:var(--muted)">Tags</h2>
+            <ul class="chips">
+              {tags.map(([t, n]) => <li><a class="chip" href={href(`/tags/${tagSlug(t)}/`)}>{t} {n}</a></li>)}
+            </ul>
+          </>
+        )}
+        <a href={href('/rss.xml')} style="font-weight:600">RSS feed</a>
+      </aside>
+    </div>
+  </div>
+</Base>

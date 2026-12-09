@@ -1,0 +1,33 @@
+import type { PayanamConfig } from 'astro-theme-payanam';
+
+// Everything personal lives in this one file. Change it, then replace the demo content in src/content.
+const config: PayanamConfig = {
+  title: "Jane's Journey",
+  tagline: 'notes from the road',
+  description: 'A learning-in-public blog built with the Payanam theme.',
+  author: 'Jane Doe',
+  lang: 'en',
+  nav: [
+    { label: 'Posts', href: '/posts/' },
+    { label: 'Tags', href: '/tags/' },
+    { label: 'About', href: '/about/' },
+    { label: 'Now', href: '/now/' },
+  ],
+  hero: {
+    kicker: 'Learning in public',
+    title: 'Small steps, written down.',
+    text: 'Notes from learning embedded programming one project at a time.',
+    primary: { label: 'Read the posts', href: '/posts/' },
+    secondary: { label: 'About me', href: '/about/' },
+  },
+  currentStop: { text: 'Reading sensor data over I2C', href: '/now/' },
+  social: [{ label: 'GitHub', href: 'https://github.com/' }],
+  licenseNote: 'Code MIT · Words CC BY 4.0',
+  // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
+  // newsletter: { action: 'https://your-provider/forms/123/subscriptions', pitch: 'One email a month.' },
+  // analytics: { goatcounter: 'your-code' },
+  // comments: { giscus: { repo: 'you/repo', repoId: '…', category: 'Comments', categoryId: '…' } },
+  // customCss: ['./src/styles/custom.css'],
+};
+
+export default config;

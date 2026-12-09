@@ -1,0 +1,40 @@
+---
+// SPDX-License-Identifier: MIT
+import Base from '../layouts/Base.astro';
+import { href } from '../utils.ts';
+
+const bundle = href('/pagefind/');
+---
+
+<Base title="Search" description="Search posts and pages." noindex>
+  <link slot="head" rel="stylesheet" href={`${bundle}pagefind-ui.css`} />
+  <div class="prose-wrap page">
+    <h1 style="margin-bottom:1.5rem">Search</h1>
+    <div id="search" data-bundle={bundle}></div>
+    <noscript><p class="muted">Search needs JavaScript. Browse <a href={href('/posts/')}>all posts</a> or <a href={href('/tags/')}>tags</a> instead.</p></noscript>
+  </div>
+  <script is:inline type="module">
+    const el = document.getElementById('search');
+    const base = el.dataset.bundle;
+    const s = document.createElement('script');
+    s.src = `${base}pagefind-ui.js`;
+    s.onload = () => {
+      // eslint-disable-next-line no-undef
+      new PagefindUI({ element: '#search', bundlePath: base, showSubResults: true, resetStyles: false });
+      el.querySelector('input')?.focus();
+    };
+    s.onerror = () => { el.textContent = 'Search index not built yet. Run the production build to create it.'; };
+    document.head.append(s);
+  </script>
+  <style is:global>
+    #search {
+      --pagefind-ui-primary: var(--accent);
+      --pagefind-ui-text: var(--text);
+      --pagefind-ui-background: var(--bg);
+      --pagefind-ui-border: var(--line);
+      --pagefind-ui-tag: var(--chip);
+      --pagefind-ui-font: var(--font);
+      --pagefind-ui-border-radius: 12px;
+    }
+  </style>
+</Base>

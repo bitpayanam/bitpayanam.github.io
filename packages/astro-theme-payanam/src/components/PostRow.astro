@@ -1,0 +1,18 @@
+---
+// SPDX-License-Identifier: MIT
+import type { Post } from '../utils.ts';
+import { href, readingMinutes } from '../utils.ts';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const d = post.data.date;
+const short = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<a class="row" href={href(`/posts/${post.id}/`)}>
+  <time class="row-date" datetime={d.toISOString()}>{short}</time>
+  <span class="row-title">{post.data.title}</span>
+  <span class="meta">{post.data.tags.slice(0, 3).join(' · ')}{post.data.tags.length ? ' · ' : ''}{readingMinutes(post.body)} min</span>
+</a>

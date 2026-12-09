@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: MIT
+import type { AstroIntegration } from 'astro';
+import expressiveCode from 'astro-expressive-code';
+import sitemap from '@astrojs/sitemap';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import type { PayanamConfig } from './src/config.ts';
+
+export type { PayanamConfig } from './src/config.ts';
+
+const ROUTES: Record<string, string> = {
+  '/': 'index.astro',
+  '/posts': 'posts/index.astro',
+  '/posts/[...slug]': 'posts/[...slug].astro',
+  '/tags': 'tags/index.astro',
+  '/tags/[tag]': 'tags/[tag].astro',
+  '/[slug]': '[slug].astro',
+  '/search': 'search.astro',
+  '/404': '404.astro',
+  '/rss.xml': 'rss.xml.ts',
+};
+
+const VIRTUAL_ID = 'virtual:payanam/config';
+const CSS_ID = 'virtual:payanam/user-css';
+
+export default function payanam(config: PayanamConfig): AstroIntegration {
+  return {
+    name: 'astro-theme-payanam',
+    hooks: {
+      'astro:config:setup': ({ config: astroConfig, injectRoute, updateConfig, logger }) => {
+        const disabled = new Set(config.disableRoutes ?? []);
+        for (const [pattern, file] of Object.entries(ROUTES)) {
+          if (disabled.has(pattern)) continue;
+          injectRoute({
+            pattern,
+            entrypoint: fileURLToPath(new URL(`./src/routes/${file}`, import.meta.url)),
+          });
+        }
+
+        const root = fileURLToPath(astroConfig.root);
+        const cssImports = (config.customCss ?? [])
+          .map((css) => `import ${JSON.stringify(resolve(root, css))};`)
+          .join('\n');
+
+        updateConfig({
+          integrations: [
+            expressiveCode({
+              themes: ['github-light', 'github-dark'],
+              useDarkModeMediaQuery: true,
+              themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
+              styleOverrides: {
+                borderRadius: '12px',
+                codeFontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                codeFontSize: '0.875rem',
+                uiFontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+              },
+            }),
+            sitemap(),
+          ],
+          vite: {
+            plugins: [
+              {
+                name: 'payanam-config',
+                resolveId(id: string) {
+                  if (id === VIRTUAL_ID || id === CSS_ID) return '\0' + id;
+                },
+                load(id: string) {
+                  if (id === '\0' + VIRTUAL_ID) return `export default ${JSON.stringify(config)};`;
+                  if (id === '\0' + CSS_ID) return cssImports || 'export {};';
+                },
+              },
+            ],
+          },
+        });
+
+        if (!astroConfig.site) {
+          logger.warn('Set `site` in astro.config so RSS, sitemap and canonical URLs are absolute.');
+        }
+      },
+    },
+  };
+}
