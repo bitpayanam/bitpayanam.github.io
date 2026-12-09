@@ -9,6 +9,8 @@ const isCurrent = (target: string) => {
   const t = href(target).replace(/\/$/, '');
   return t !== '' && (path === t || path.startsWith(`${t}/`));
 };
+const searchDialog = Boolean(config.search?.dialog);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const neutralMark =
   '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="3.5" fill="var(--accent)"/></svg>';
 ---
@@ -27,9 +29,10 @@ const neutralMark =
         <a href={href(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
     </nav>
-    <a class="icon-btn" href={href('/search/')}>
+    <a class="icon-btn" href={href('/search/')} id="search-link" data-base={searchDialog ? base : undefined} aria-keyshortcuts={searchDialog ? 'Control+K Meta+K' : undefined}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
       <span class="search-label">Search</span>
+      {searchDialog && <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>}
       <span class="visually-hidden">Search the site</span>
     </a>
     <ThemeToggle />
@@ -47,3 +50,51 @@ const neutralMark =
     {config.nav.map((item) => <a href={href(item.href)}>{item.label}</a>)}
   </nav>
 </header>
+
+{searchDialog && (
+  <script is:inline>
+    (() => {
+      // Opens Pagefind's search dialog in place. Its files load on first use only; without JavaScript the link goes to /search/.
+      const link = document.getElementById('search-link');
+      if (!link) return;
+      const base = link.dataset.base || '';
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+      const kbd = link.querySelector('.search-kbd');
+      if (kbd && mac) kbd.textContent = '⌘K';
+      let modal;
+      const load = () => {
+        if (modal) return modal;
+        modal = new Promise((resolve, reject) => {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = base + '/pagefind/pagefind-component-ui.css';
+          document.head.append(css);
+          const cfg = document.createElement('pagefind-config');
+          cfg.setAttribute('bundle-path', base + '/pagefind/');
+          cfg.setAttribute('base-url', base + '/');
+          const m = document.createElement('pagefind-modal');
+          m.setAttribute('reset-on-close', '');
+          document.body.append(cfg, m);
+          import(base + '/pagefind/pagefind-component-ui.js')
+            .then(() => customElements.whenDefined('pagefind-modal'))
+            .then(() => resolve(m), reject);
+        });
+        return modal;
+      };
+      const open = (e) => {
+        e.preventDefault();
+        load().then((m) => { if (!m.isOpen) m.open(); }).catch(() => { location.href = link.href; });
+      };
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        open(e);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        open(e);
+      });
+    })();
+  </script>
+)}

@@ -136,6 +136,25 @@
     .brand-name, .brand-tagline { white-space: nowrap; }
   }
 
+  .search-kbd { font: 0.72rem/1 var(--mono); padding: 0.2rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--chip); color: var(--muted); }
+  @media (max-width: 760px) { .search-kbd { display: none; } }
+  /* Search dialog (Pagefind Component UI) uses the site's colours, light and dark. */
+  pagefind-modal, pagefind-modal-trigger, pagefind-config {
+    --pf-text: var(--text);
+    --pf-text-secondary: var(--muted);
+    --pf-text-muted: var(--muted);
+    --pf-background: var(--bg);
+    --pf-border: var(--line);
+    --pf-border-focus: var(--accent);
+    --pf-outline-focus: var(--accent);
+    --pf-hover: var(--chip);
+    --pf-mark: var(--accent);
+    --pf-skeleton: var(--chip);
+    --pf-font: var(--font);
+    --pf-border-radius: var(--radius);
+    --pf-modal-backdrop: rgb(0 0 0 / 0.45);
+  }
+
   /* Footer */
   .site-footer { margin-top: 3rem; border-top: 1px solid var(--line); background: var(--surface); font-size: 0.9rem; }
   .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 2rem; }

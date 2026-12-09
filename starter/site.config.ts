@@ -23,6 +23,7 @@ const config: PayanamConfig = {
   currentStop: { text: 'Reading sensor data over I2C', href: '/now/' },
   social: [{ label: 'GitHub', href: 'https://github.com/' }],
   licenseNote: 'Code MIT · Words CC BY 4.0',
+  search: { dialog: true },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
   // newsletter: { action: 'https://your-provider/forms/123/subscriptions', pitch: 'One email a month.' },
   // analytics: { goatcounter: 'your-code' },

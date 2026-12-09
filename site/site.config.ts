@@ -27,6 +27,7 @@ const config: PayanamConfig = {
   // Google Search Console ownership check (public value, safe to commit).
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],
+  search: { dialog: true },
   // Turn these on when the accounts exist:
   // newsletter: { action: 'https://…', title: 'One stop a month from the SDV journey', pitch: '…' },
   // analytics: { goatcounter: 'bitpayanam' },
