@@ -70,7 +70,9 @@
 
 @layer layout {
   .wrap { width: min(100% - 2.5rem, var(--wide)); margin-inline: auto; }
-  .prose-wrap { width: min(100% - 2.5rem, var(--measure)); margin-inline: auto; }
+  /* Same left edge as the header and the wide pages; text keeps a readable line length. */
+  .prose-wrap { width: min(100% - 2.5rem, var(--wide)); margin-inline: auto; }
+  .prose-wrap > * { max-width: var(--measure); }
   .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 4.5rem; }
   .with-rail { display: flex; flex-wrap: wrap; gap: 3rem; }
   .with-rail > :first-child { flex: 999 1 34rem; min-width: 0; }

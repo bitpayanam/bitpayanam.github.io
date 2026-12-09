@@ -26,9 +26,9 @@ const { name, posts } = Astro.props;
 ---
 
 <Base title={`Tag: ${name}`} description={`Posts tagged ${name}.`}>
-  <div class="wrap page" style="max-width:56rem">
+  <div class="wrap page"><div style="max-width:56rem">
     <p class="meta"><a href={href('/tags/')}>All tags</a></p>
     <h1 style="margin:0.5rem 0 1.5rem">{name}</h1>
     <div>{posts.map((post) => <PostRow post={post} />)}</div>
-  </div>
+  </div></div>
 </Base>
