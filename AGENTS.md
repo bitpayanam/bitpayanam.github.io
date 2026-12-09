@@ -15,7 +15,7 @@ Everything under `site/src/content/` is the owner's writing. Touch it only when 
 ## Design rules
 
 - **Lean**: zero JavaScript by default; a script loads only on the page that uses it. Native CSS and system fonts. Every page stays inside `scripts/check-budget.mjs`.
-- **One left edge**: every page starts at the header's left edge (`.wrap`, `.prose-wrap`); running text stays within 68ch. Layouts are fluid from 320 px phones to ultrawide screens.
+- **One centred column**: header, pages, lists and footer share one centred column (`.wrap`, `--column`); post pages put the contents list in the right margin (`.post-layout`). Layouts are fluid from 320 px phones to ultrawide screens.
 - **Accessible** (WCAG 2.2 AA): real links and buttons, 44 px touch targets, 4.5:1 text contrast, visible focus.
 - **Own assets**: icons and drawings are original or permissively licensed with a notice; third-party brands appear as text links. Standards (ISO, AUTOSAR) are paraphrased and cited.
 

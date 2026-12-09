@@ -31,8 +31,8 @@
     --radius: 12px;
     --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
     --step-1: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
-    --step-2: clamp(1.6rem, 1.3rem + 1.2vw, 2.2rem);
-    --step-3: clamp(2rem, 1.4rem + 2.2vw, 3.2rem);
+    --step-2: clamp(1.4rem, 1.25rem + 0.6vw, 1.75rem);
+    --step-3: clamp(1.75rem, 1.45rem + 1vw, 2.3rem);
   }
   :root[data-theme='light'] { color-scheme: light; }
   :root[data-theme='dark'] { color-scheme: dark; }
