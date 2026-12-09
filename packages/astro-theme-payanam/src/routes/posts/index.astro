@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
-import { getPosts, href, tagSlug } from '../../utils.ts';
+import { getPosts, href } from '../../utils.ts';
 
 const posts = await getPosts();
 const pinned = posts.filter((p) => p.data.pinned);
@@ -11,20 +11,12 @@ for (const p of posts) {
   const y = p.data.date.getUTCFullYear();
   byYear.set(y, [...(byYear.get(y) ?? []), p]);
 }
-const tagCounts = new Map<string, number>();
-for (const p of posts) for (const t of p.data.tags) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
-const tags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
 ---
 
 <Base title="Posts" description="All posts, newest first.">
   <div class="wrap page">
     <h1>Posts</h1>
-    <p class="lead" style="margin:0.6rem 0 1.25rem">Long-form write-ups, newest first. <a href={href('/rss.xml')}>RSS</a></p>
-    {tags.length > 0 && (
-      <ul class="chips" aria-label="Tags" style="margin-bottom:2.25rem">
-        {tags.map(([t, n]) => <li><a class="chip" href={href(`/tags/${tagSlug(t)}/`)}>{t} <span class="muted" style="margin-left:0.35rem">{n}</span></a></li>)}
-      </ul>
-    )}
+    <p class="lead" style="margin:0.6rem 0 2rem">Long-form write-ups, newest first.</p>
     {pinned.map((p) => (
       <a class="card" href={href(`/posts/${p.id}/`)} style="margin-bottom:2rem">
         <span class="eyebrow" style="color:var(--accent)">Pinned</span>
