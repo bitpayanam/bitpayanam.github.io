@@ -25,7 +25,7 @@ const config: PayanamConfig = {
   licenseNote: 'Code MIT · Words CC BY 4.0',
   search: { dialog: true },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
-  // newsletter: { action: 'https://your-provider/forms/123/subscriptions', pitch: 'One email a month.' },
+  // newsletter: { action: 'https://app.kit.com/forms/123/subscriptions', pitch: 'One email a month.', provider: { label: 'Kit', href: 'https://kit.com/privacy' } },
   // analytics: { goatcounter: 'your-code' },
   // privacy: { contact: { label: 'Email me', href: 'mailto:you@example.com' } },  // lists the services above at /privacy/
   // comments: { giscus: { repo: 'you/repo', repoId: '…', category: 'Comments', categoryId: '…' } },

@@ -1,0 +1,14 @@
+---
+// SPDX-License-Identifier: MIT
+// Where the newsletter provider can send people after they subscribe. No analytics here: some providers add the email address to this URL.
+import Base from '../../layouts/Base.astro';
+import { href } from '../../utils.ts';
+---
+
+<Base title="Thanks for subscribing" noindex noAnalytics>
+  <div class="prose-wrap page stack" style="--gap:1.25rem">
+    <h1>Thanks for subscribing</h1>
+    <p class="lead">If a confirmation email arrives, open the link in it to finish.</p>
+    <p><a class="btn" href={href('/')}>Back to the home page</a></p>
+  </div>
+</Base>

@@ -12,9 +12,11 @@ interface Props {
   description?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** Leave the analytics script out of this page. */
+  noAnalytics?: boolean;
 }
 
-const { title, description = config.description, type = 'website', noindex = false } = Astro.props;
+const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false } = Astro.props;
 const pageTitle = title ? `${title} · ${config.title}` : config.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const lang = config.lang ?? 'en';
@@ -45,10 +47,10 @@ const lang = config.lang ?? 'en';
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch {}
     </script>
-    {config.analytics?.goatcounter && (
+    {!noAnalytics && config.analytics?.goatcounter && (
       <script is:inline async data-goatcounter={`https://${config.analytics.goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />
     )}
-    {config.analytics?.cloudflareToken && (
+    {!noAnalytics && config.analytics?.cloudflareToken && (
       <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: config.analytics.cloudflareToken })} />
     )}
     <slot name="head" />

@@ -29,7 +29,14 @@ const config: PayanamConfig = {
   customCss: ['./src/styles/kolam.css'],
   search: { dialog: true },
   // Turn these on when the accounts exist:
-  // newsletter: { action: 'https://…', title: 'One stop a month from the SDV journey', pitch: '…' },
+  // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.
+  // Optionally let the form redirect after signing up to https://bitpayanam.github.io/newsletter/thanks/
+  // newsletter: {
+  //   action: 'https://app.kit.com/forms/<form-id>/subscriptions',
+  //   title: '…',
+  //   pitch: '…',
+  //   provider: { label: 'Kit', href: 'https://kit.com/privacy' },
+  // },
   // analytics: { goatcounter: 'bitpayanam' },
   // privacy: { contact: { label: '…', href: 'mailto:…' } },  // switch on together with analytics; write your own words in src/content/pages/privacy.md
   // comments: { giscus: { repo: 'bitpayanam/bitpayanam.github.io', repoId: '…', category: 'Comments', categoryId: '…' } },
