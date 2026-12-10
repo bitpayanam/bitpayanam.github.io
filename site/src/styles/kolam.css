@@ -83,3 +83,7 @@
 @media (max-width: 30rem) {
   .journey-stop::before { left: calc(4.125rem + 0.625rem - 2px); }
 }
+
+/* Home page side columns: loops in the logo's green round clay pulli dots, as on the learning paths. */
+.rail .ring { stroke: var(--ok); }
+.rail .dot { fill: var(--accent); }

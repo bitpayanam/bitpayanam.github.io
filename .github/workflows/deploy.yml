@@ -9,6 +9,10 @@ on:
       - 'package-lock.json'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
+  # Mondays 00:23 IST: the home page's year of writing (and anything else dated by the build) moves on a week even
+  # when nothing was pushed. GitHub runs schedules only from the default branch, so this starts once `site` is it.
+  schedule:
+    - cron: '53 18 * * 0'
 
 permissions:
   contents: read

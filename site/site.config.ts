@@ -64,6 +64,8 @@ const config: PayanamConfig = {
   // A Share button on posts: under the title and at the end.
   share: true,
   tocRail: 'centre',
+  // Side columns on the home page: Now (first list on pages/now.md), the path I am on, and a year of writing.
+  homeRails: { now: true, path: true, year: true, mark: 'diamond' },
   structuredData: { authorUrl: '/about/' },
   // A 1200×630 share image per page, in the Kolam palette: text in the middle (it survives the crops chat apps make),
   // framed by the Kolam drawing in two corners.

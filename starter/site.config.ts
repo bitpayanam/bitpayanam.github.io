@@ -38,6 +38,8 @@ const config: PayanamConfig = {
   // A Share button on posts: under the title and at the end.
   share: true,
   tocRail: 'centre',
+  // Side columns on the home page: Now (first list on pages/now.md), the path you are on, and a year of writing.
+  homeRails: { now: true, path: true, year: true },
   structuredData: { authorUrl: '/about/' },
   ogImage: { pattern: true, layout: 'centre' },
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.
