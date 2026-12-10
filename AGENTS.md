@@ -28,7 +28,7 @@ When moving or editing a post: keep its old slug as the file name, change format
 - **One centred column**: header, pages, lists and footer share one centred column (`.wrap`, `--column`); post pages put the contents list in the right margin (`.post-layout`). Layouts are fluid from 320 px phones to ultrawide screens.
 - **Type scale**: `--step-0` to `--step-3` in `theme.css` (body 17 px on wide screens, 16 px on phones). Size changes are chosen by rendering the alternatives side by side first.
 - **Code blocks**: use a language the highlighter knows; otherwise `text` with a `title`.
-- **Accessible** (WCAG 2.2 AA): real links and buttons, 44 px touch targets, 4.5:1 text contrast, visible focus.
+- **Accessible** (WCAG 2.2 AA): real links and buttons, 44 px touch targets (sub-entries of a contents list: 32 px), 4.5:1 text contrast, visible focus.
 - **Own assets**: icons and drawings are original or permissively licensed with a notice; third-party brands appear as text links. Standards (ISO, AUTOSAR) are paraphrased and cited.
 - **The site's own look**: theme features stay neutral; `site/` gives them the Kolam identity (palette, the logo's rounded loop and pulli dots in `src/styles/kolam.css` and `src/assets/`). Other sites may be studied for ideas, but they are not named in code, comments or commits.
 

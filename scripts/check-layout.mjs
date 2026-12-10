@@ -98,7 +98,9 @@ const inspect = async (mobile) => {
   if (folded) folded.open = true;
   if (mobile) for (const b of document.querySelectorAll('header button, header a, .nav-sheet a, .share-button, .site-footer a, .toc-mobile summary, .toc-mobile a')) {
     const r = b.getBoundingClientRect();
-    if (visible(b) && (r.height < 43.5 || r.width < 24)) out.push(`tap target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(b)}`);
+    // Sub-entries of the contents list may be 32 px tall (WCAG 2.2 AA asks 24); everything else 44 px.
+    const min = b.closest('.toc-mobile .depth-3') ? 31.5 : 43.5;
+    if (visible(b) && (r.height < min || r.width < 24)) out.push(`tap target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(b)}`);
   }
   if (folded) folded.open = false;
   // 6. The menu, once open, fits the window or scrolls inside it, so every link can be reached.

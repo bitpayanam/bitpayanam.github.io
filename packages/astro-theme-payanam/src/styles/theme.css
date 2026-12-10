@@ -262,10 +262,16 @@
   details.toc-mobile summary::after { content: ''; margin-left: auto; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }
   details.toc-mobile[open] summary::after { transform: translateY(2px) rotate(-135deg); }
   details.toc-mobile ul { margin: 0; padding: 0.4rem 1rem 0.75rem; list-style: none; border-top: 1px solid var(--line); }
-  .toc-mobile a { display: flex; align-items: center; min-height: 44px; padding: 0.4rem 0 0.4rem 0.85rem; border-left: 2px solid var(--line); color: var(--text); font-size: 0.95rem; line-height: 1.3; text-decoration: none; }
+  /* Compact rows with a mouse or trackpad; on touch screens main rows are 44 px and sub-rows 32 px (WCAG 2.2 AA asks 24). */
+  .toc-mobile a { display: flex; align-items: center; padding: 0.32rem 0 0.32rem 0.85rem; border-left: 2px solid var(--line); color: var(--text); font-size: 0.93rem; line-height: 1.3; text-decoration: none; }
   .toc-mobile a:hover { color: var(--accent); border-left-color: var(--accent); }
-  .toc-mobile .depth-3 a { padding-left: 1.8rem; padding-block: 0.3rem; font-size: 0.87rem; color: var(--muted); }
-  .toc-mobile.main-only .depth-3 { display: none; }
+  .toc-mobile .depth-2:not(:first-child) a { margin-top: 0.25rem; }
+  .toc-mobile .depth-3 a { padding: 0.22rem 0 0.22rem 1.8rem; font-size: 0.85rem; color: var(--muted); }
+  @media (pointer: coarse) {
+    .toc-mobile a { min-height: 44px; }
+    .toc-mobile .depth-3 a { min-height: 32px; }
+    .toc-mobile .depth-2:not(:first-child) a { margin-top: 0; }
+  }
   /* A section reached from a contents list keeps a little room above its heading. */
   .prose :is(h2, h3, h4)[id] { scroll-margin-top: 1rem; }
   @media (max-width: 1279px) {
