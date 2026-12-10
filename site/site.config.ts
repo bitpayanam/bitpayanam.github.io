@@ -47,6 +47,8 @@ const config: PayanamConfig = {
     },
     wavedrom: true,
     math: true,
+    // A YouTube address alone on its line becomes a video; nothing loads from YouTube until it is played.
+    youtube: true,
   },
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
   // links: { githubUser: 'rakurame96', title: 'Useful links' },

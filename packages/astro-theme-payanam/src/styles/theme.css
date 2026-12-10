@@ -394,6 +394,14 @@
   .pay-bytes > span { padding: 0.05rem 0.2rem; border-radius: 4px; }
   .pay-bytes > span + span { margin-left: 0.35rem; }
   .pay-step-note { font-size: 0.82rem; color: var(--muted); }
+  /* YouTube videos: a still and a play button until pressed, then the player in the same 16:9 box. */
+  .pay-video { margin: 1.5em 0; }
+  .pay-video-play, .pay-video-frame { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--chip); color: var(--text); text-decoration: none; }
+  .pay-video-play img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pay-video-name { max-width: 80%; margin-top: 6rem; font-weight: 600; text-align: center; }
+  .pay-video-button { position: absolute; display: grid; place-items: center; width: 4.25rem; height: 3rem; border-radius: 14px; background: rgb(0 0 0 / 0.72); color: #fff; transition: background 0.15s; }
+  .pay-video-play:hover .pay-video-button, .pay-video-play:focus-visible .pay-video-button { background: var(--accent); }
+  .pay-video figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: var(--muted); }
   .pay-hexdump figcaption, .pay-bitfield figcaption, .pay-frame figcaption, .pay-exchange figcaption { font-size: 0.85rem; color: var(--muted); }
 
   /* KaTeX maths: display formulas scroll sideways instead of overflowing on phones */

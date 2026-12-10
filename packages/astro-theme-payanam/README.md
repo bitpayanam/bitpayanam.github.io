@@ -86,6 +86,7 @@ Each is off until its option is set. Features that read a collection also need t
 | `markdown.mermaid` | ```` ```mermaid ```` blocks as SVG, light and dark. Needs `mermaid@11`, `playwright-core` and Chrome when building (`CHROME_PATH`) | |
 | `markdown.wavedrom` | ```` ```wavedrom ```` timing diagrams as SVG | |
 | `markdown.math` | `$…$` and `$$…$$` with KaTeX; the stylesheet loads only where maths appears | |
+| `markdown.youtube` | A YouTube address alone on its line (or `<YouTube>` in MDX) shows the video's still, stored with the site (about 15–30 KB, lazy), and a play button; the player loads from youtube-nocookie.com only when pressed. Listed on /privacy/ | |
 | `markdown.wikilinks` | `[[note-id]]` and `[[note-id\|label]]` links to notes | |
 | `paths: {}` | `/paths/`: learning paths with progress and a trail of stops | `paths` |
 | `projects: { slug }` | Projects grouped by status, one page each | `projects` |
@@ -98,7 +99,7 @@ Each is off until its option is set. Features that read a collection also need t
 | `navMore` | Extra links that live only in the menu | |
 | `menuStyle` | How the menu opens: `card` under the menu button (default), `panel` under the header, `sheet` from the bottom | |
 
-MDX components, imported in `.mdx` posts: `HexDump`, `BitField`, `FrameFields` and `Exchange` from
+MDX components, imported in `.mdx` posts: `HexDump`, `BitField`, `FrameFields`, `Exchange` and `YouTube` from
 `astro-theme-payanam/components/<Name>.astro`. They render to plain HTML; wide ones scroll sideways, with a hint, on any screen they don't fit.
 
 ### Colours

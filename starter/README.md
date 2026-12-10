@@ -58,6 +58,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | Search (Ctrl/⌘ K) | `search` | built from every page |
 | Code blocks: language name, wrap on phones, copy button | `code` | ```` ```rust ```` fences |
 | Diagrams and maths | `markdown` (`mermaid`, `wavedrom`, `math`) | ```` ```mermaid ````, `$x^2$` |
+| YouTube videos that load nothing until played | `markdown.youtube` | a YouTube address on its own line |
 | Learning paths | `paths` | `src/content/paths/` |
 | Projects | `projects` | `src/content/projects/` |
 | Linked notes with `[[wikilinks]]` | `notes`, `markdown.wikilinks` | `src/content/notes/` |

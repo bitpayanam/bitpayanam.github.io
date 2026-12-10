@@ -98,6 +98,11 @@ export interface PayanamConfig {
   markdown?: {
     /** ```mermaid blocks to inline SVG. Needs the optional `mermaid` and `playwright-core` packages and Chrome at build time. */
     mermaid?: boolean | MermaidOptions;
+    /**
+     * YouTube videos: an address alone on its line (or <YouTube> in MDX) shows the video's still, stored with the site,
+     * and loads the player from youtube-nocookie.com only when it is pressed. Listed on /privacy/.
+     */
+    youtube?: boolean;
     /** ```wavedrom blocks to inline SVG timing diagrams. */
     wavedrom?: boolean;
     /** $inline$ and $$display$$ maths with KaTeX; its stylesheet loads only on pages with maths. */

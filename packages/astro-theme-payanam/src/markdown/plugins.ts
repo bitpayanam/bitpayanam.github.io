@@ -8,6 +8,7 @@ import katex from 'katex';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { parseYouTube, videoHtml } from '../video.ts';
 
 export interface PluginEnv {
   /** Project root, as a file path. */
@@ -122,6 +123,23 @@ function mathPlugin(env: PluginEnv) {
   };
 }
 
+/** A YouTube address alone on its line becomes a video that loads nothing from YouTube until it is played. */
+function youtubePlugin(env: PluginEnv) {
+  type Node = { type: string; value?: string; url?: string; children?: Node[] };
+  const textOf = (n: Node): string => n.value ?? (n.children ?? []).map(textOf).join('');
+  return () => ({
+    name: 'payanam-youtube',
+    async paragraph(node: Node, ctx: { sourceFormat?: string }) {
+      const kids = (node.children ?? []).filter((c) => !(c.type === 'text' && !c.value?.trim()));
+      if (kids.length !== 1) return undefined;
+      const only = kids[0];
+      const address = only.type === 'link' && textOf(only).trim() === only.url ? only.url! : only.type === 'text' ? only.value!.trim() : undefined;
+      const v = address && /^https?:/.test(address) ? parseYouTube(address) : undefined;
+      return v ? htmlNode(ctx, await videoHtml(v, env.base)) : undefined;
+    },
+  });
+}
+
 /** Same rule as the content loader's ids: lower case, spaces to dashes, other punctuation dropped. */
 export const noteSlug = (s: string) =>
   s
@@ -195,6 +213,7 @@ export function markdownExtras(config: PayanamConfig, env: PluginEnv): { plugins
   const features: Record<string, boolean> = {};
   if (md.mermaid || md.wavedrom) plugins.push(diagramsPlugin(config, env));
   if (md.wikilinks) plugins.push(wikilinkPlugin(env));
+  if (md.youtube) plugins.push(youtubePlugin(env));
   if (md.math) {
     features.math = true;
     plugins.push(mathPlugin(env));

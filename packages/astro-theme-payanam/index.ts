@@ -55,6 +55,10 @@ function featureRoutes(config: PayanamConfig): Record<string, string> {
     r['/paths'] = 'paths/index.astro';
     r['/paths/[id]'] = 'paths/[id].astro';
   }
+  if (config.markdown?.youtube) {
+    r['/_payanam/youtube.js'] = 'youtube/script.ts';
+    r['/_payanam/youtube/[id].jpg'] = 'youtube/poster.ts';
+  }
   if (config.markdown?.math) {
     r['/_payanam/katex/katex.css'] = 'katex/katex.css.ts';
     r['/_payanam/katex/fonts/[file]'] = 'katex/font.ts';

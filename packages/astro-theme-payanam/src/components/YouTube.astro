@@ -1,0 +1,23 @@
+---
+// SPDX-License-Identifier: MIT
+// A YouTube video in an .mdx post: <YouTube id="…" /> or <YouTube url="https://youtu.be/…" title="…" />.
+// Needs markdown.youtube in the site's config. Nothing loads from YouTube until the reader presses play.
+import { parseYouTube, videoHtml } from '../video.ts';
+
+interface Props {
+  /** The 11-character video id. */
+  id?: string;
+  /** Or the video's address; a ?t= start time is kept. */
+  url?: string;
+  /** Shown under the video and read out by screen readers. Default: the video's own title. */
+  title?: string;
+  /** Start time in seconds. */
+  start?: number;
+}
+const { id, url, title, start } = Astro.props;
+const v = parseYouTube(id ?? url ?? '');
+if (!v) throw new Error(`YouTube: not a video id or address: ${id ?? url}`);
+const html = await videoHtml({ ...v, start: start ?? v.start, title }, import.meta.env.BASE_URL.replace(/\/$/, ''));
+---
+
+<Fragment set:html={html} />

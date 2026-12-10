@@ -34,6 +34,14 @@ if (config.newsletter) {
     cookies: 'None on this site',
   });
 }
+if (config.markdown?.youtube) {
+  rows.push({
+    name: 'YouTube (videos in posts)',
+    href: 'https://policies.google.com/privacy',
+    what: 'A video shows as a still image stored on this site; nothing loads from YouTube until you press play. The player then comes from youtube-nocookie.com, and YouTube’s privacy policy applies to it.',
+    cookies: 'None before you press play; after that, the player may store data in your browser',
+  });
+}
 if (config.comments?.giscus) {
   rows.push({
     name: 'giscus and GitHub (comments)',
