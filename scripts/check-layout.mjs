@@ -1,0 +1,148 @@
+// Loads every page of a built site in Chrome at phone, tablet, laptop and wide-screen sizes and checks the layout.
+// Usage: node scripts/check-layout.mjs <dist> [base] [--quick] [--shots <dir>]
+//   base     the site's base path, e.g. /My-Blog (default none)
+//   --quick  five sizes instead of all of them
+//   --shots  also save a screenshot of each page type at each size
+//   --only   check only the pages whose path contains this text, e.g. --only /posts/
+// Needs Chrome: CHROME_PATH, else /usr/bin/google-chrome, else the installed "chrome" channel.
+import { createServer } from 'node:http';
+import { createReadStream, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
+import { join, extname, relative, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+
+const args = process.argv.slice(2);
+const dist = resolve(args.find((a, i) => !a.startsWith('--') && !a.startsWith('/') && !['--shots', '--only'].includes(args[i - 1])) ?? 'site/dist');
+const flagValues = new Set(['--shots', '--only'].map((f) => args[args.indexOf(f) + 1]).filter((v, i) => args.includes(['--shots', '--only'][i])));
+const base = (args.find((a) => a.startsWith('/') && !flagValues.has(a)) ?? '').replace(/\/$/, '');
+const quick = args.includes('--quick');
+const shotsAt = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : undefined;
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined;
+
+// Device sizes in CSS pixels (width × height), from the smallest phones in use to ultrawide monitors.
+const SIZES = [
+  ['phone-small', 320, 568, true], ['phone-android', 360, 780, true], ['phone-375', 375, 667, true],
+  ['phone-390', 390, 844, true], ['phone-412', 412, 915, true], ['phone-large', 430, 932, true],
+  ['tablet-portrait', 768, 1024, true], ['tablet-820', 820, 1180, true], ['tablet-landscape', 1024, 768, true],
+  ['tablet-large', 1024, 1366, true], ['laptop-720', 1280, 720, false], ['laptop-1366', 1366, 768, false],
+  ['laptop-1440', 1440, 900, false], ['laptop-scaled', 1536, 730, false], ['desktop-1680', 1680, 1050, false],
+  ['desktop-1920', 1920, 1080, false], ['desktop-2560', 2560, 1440, false], ['ultrawide', 3440, 1440, false],
+];
+const QUICK = new Set(['phone-small', 'phone-390', 'tablet-portrait', 'laptop-scaled', 'desktop-1920']);
+const sizes = quick ? SIZES.filter(([n]) => QUICK.has(n)) : SIZES;
+
+// Every built page, as a URL path.
+const pages = [];
+const walk = (d) => {
+  for (const n of readdirSync(d)) {
+    const f = join(d, n);
+    if (statSync(f).isDirectory()) { if (!['_astro', 'pagefind', 'og', '_payanam'].includes(n)) walk(f); }
+    else if (n === 'index.html') pages.push(`${base}/${relative(dist, d).split('\\').join('/')}${d === dist ? '' : '/'}`.replace(/\/+/g, '/'));
+  }
+};
+walk(dist);
+pages.sort();
+if (only) pages.splice(0, pages.length, ...pages.filter((p) => p.includes(only)));
+
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.xml': 'application/xml', '.wasm': 'application/wasm' };
+const server = createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (base && p.startsWith(base)) p = p.slice(base.length) || '/';
+  let f = join(dist, p);
+  if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
+  if (!existsSync(f)) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[extname(f)] ?? 'application/octet-stream' });
+  createReadStream(f).pipe(res);
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+const require = createRequire(join(process.cwd(), 'package.json'));
+const { chromium } = require('playwright-core');
+const chromePath = process.env.CHROME_PATH ?? (existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
+const browser = await chromium.launch(chromePath ? { executablePath: chromePath } : { channel: 'chrome' });
+
+// Runs in the page; returns a list of problems.
+const inspect = async (mobile) => {
+  const vw = innerWidth, vh = innerHeight, out = [];
+  const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const scrolls = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o !== 'visible') return true; } return false; };
+  const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : ''} "${(el.textContent ?? '').trim().slice(0, 30)}"`;
+  // 1. The page itself never scrolls sideways.
+  if (document.documentElement.scrollWidth > vw + 1) out.push(`page is ${document.documentElement.scrollWidth}px wide`);
+  // 2. Nothing sticks out of the screen unless it sits in its own scrolling frame.
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('.visually-hidden, .sr-only, [popover]:not(:popover-open), dialog:not([open])')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width && (r.right > vw + 1 || r.left < -1) && !scrolls(el) && visible(el)) { out.push(`sticks out (${Math.round(r.left)}–${Math.round(r.right)}): ${name(el)}`); break; }
+  }
+  // 3. Headings and the header keep their text inside their box.
+  for (const el of document.querySelectorAll('h1, h2, h3, .site-header .wrap, .row-title')) {
+    if (visible(el) && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible') out.push(`text wider than its box: ${name(el)}`);
+  }
+  // The site's name and tagline are never cut short from 320 px up.
+  for (const el of document.querySelectorAll('.brand-name, .brand-tagline')) {
+    if (vw >= 320 && visible(el) && el.scrollWidth > el.clientWidth + 1) out.push(`site name cut short: ${name(el)}`);
+  }
+  const header = document.querySelector('.site-header');
+  if (header && header.getBoundingClientRect().height > 140) out.push(`header is ${Math.round(header.getBoundingClientRect().height)}px tall`);
+  // 4. Pictures fit their column.
+  for (const img of document.querySelectorAll('main img')) {
+    const p = img.parentElement.getBoundingClientRect(), r = img.getBoundingClientRect();
+    if (visible(img) && r.width > p.width + 1 && !scrolls(img)) out.push(`picture wider than its column: ${img.alt.slice(0, 30)}`);
+  }
+  // 5. Buttons are big enough to tap on touch screens.
+  if (mobile) for (const b of document.querySelectorAll('header button, header a, .nav-sheet a, .share-button, .site-footer a')) {
+    const r = b.getBoundingClientRect();
+    if (visible(b) && (r.height < 43.5 || r.width < 24)) out.push(`tap target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(b)}`);
+  }
+  // 6. The contents list beside a post fits the screen and shows where the reader is.
+  const toc = document.querySelector('.toc');
+  if (toc && visible(toc)) {
+    const max = document.documentElement.scrollHeight - vh;
+    for (const y of [0, max / 3, (2 * max) / 3, max]) {
+      scrollTo(0, y);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const t = toc.getBoundingClientRect();
+      if (t.bottom > vh + 1) out.push(`contents list runs ${Math.round(t.bottom - vh)}px below the screen at y=${Math.round(y)}`);
+      if (vh >= 700 && toc.scrollHeight > toc.clientHeight + 1) out.push(`contents list needs its own scrollbar at y=${Math.round(y)} (${toc.scrollHeight}/${toc.clientHeight}px)`);
+      const cur = toc.querySelector('[aria-current]');
+      if (!cur) out.push(`contents list marks no section at y=${Math.round(y)}`);
+      else { const c = cur.getBoundingClientRect(); if (c.top < t.top - 1 || c.bottom > t.bottom + 1) out.push(`current section hidden in the contents list at y=${Math.round(y)}`); }
+    }
+    scrollTo(0, 0);
+  }
+  return out;
+};
+
+const problems = [];
+const typeOf = (p) => p.replace(base, '').split('/').filter(Boolean)[0] ?? 'home';
+const shot = new Set();
+let n = 0;
+const t0 = Date.now();
+for (const [label, w, h, mobile] of sizes) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile && w < 800, hasTouch: mobile });
+  const page = await ctx.newPage();
+  for (const p of pages) {
+    await page.goto(origin + p, { waitUntil: 'load' });
+    await page.waitForTimeout(60);
+    for (const msg of await page.evaluate(inspect, mobile)) problems.push(`${label} ${w}×${h}  ${p}  ${msg}`);
+    n++;
+    const key = `${label}:${typeOf(p)}`;
+    if (shotsAt && !shot.has(key)) {
+      shot.add(key);
+      mkdirSync(shotsAt, { recursive: true });
+      await page.screenshot({ path: join(shotsAt, `${label}-${typeOf(p)}.png`) });
+    }
+  }
+  await ctx.close();
+}
+await browser.close();
+server.close();
+
+const secs = Math.round((Date.now() - t0) / 1000);
+if (problems.length) {
+  console.error(`Layout: ${problems.length} problem(s) in ${n} page loads (${pages.length} pages × ${sizes.length} sizes, ${secs}s):`);
+  for (const p of problems) console.error('  ' + p);
+  process.exit(1);
+}
+console.log(`Layout OK: ${pages.length} pages × ${sizes.length} sizes in ${relative(process.cwd(), dist)} (${secs}s).`);

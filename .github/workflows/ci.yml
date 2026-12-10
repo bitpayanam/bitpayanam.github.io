@@ -47,6 +47,12 @@ jobs:
         run: |
           node scripts/check-budget.mjs site/dist
           node scripts/check-budget.mjs starter/dist
+      - name: Layout on 18 screen sizes, from 320 px phones to ultrawide
+        run: |
+          node scripts/check-layout.mjs site/dist
+          node scripts/check-layout.mjs starter/dist
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - name: No personal content in theme or starter
         run: node scripts/check-starter-clean.mjs
       - name: Licence allow-list
