@@ -1,0 +1,10 @@
+# Demo glossary (CC0). Link to a term from a post with /glossary/#<term-in-lower-case-with-dashes>.
+- term: Baud rate
+  definition: Symbols per second on a serial line; on a simple serial line, bits per second.
+  see: [UART]
+- term: UART
+  abbr: universal asynchronous receiver-transmitter
+  definition: The hardware block that sends and receives bytes one bit at a time without a shared clock.
+  see: [Baud rate]
+- term: Firmware
+  definition: The program stored on a device that runs when it powers up.

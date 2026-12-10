@@ -12,16 +12,57 @@ interface Props {
   description?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** Leave the analytics script out of this page. */
+  noAnalytics?: boolean;
+  /** The page shows KaTeX maths: load its stylesheet. */
+  math?: boolean;
+  /** Which share image to use, e.g. "posts/my-post" for /og/posts/my-post.png. Default: the home page's. */
+  og?: string;
+  /** A share image of the page's own (path or URL); wins over the drawn one. */
+  image?: string;
+  /** Structured data for this page (with structuredData on). The home page describes the site and its author by default. */
+  jsonLd?: Record<string, unknown>;
+  /** The page's extra locale (e.g. "ta"); left out for the default language. */
+  locale?: string;
+  /** The same page in other languages, for hreflang links and the language switch. */
+  alternates?: { lang: string; href: string }[];
 }
 
-const { title, description = config.description, type = 'website', noindex = false } = Astro.props;
+const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false, math = false, og = 'index' } = Astro.props;
+const ogOpts = typeof config.ogImage === 'object' ? config.ogImage : {};
+const ownImage = Astro.props.image ?? ogOpts.image;
+const toAbs = (p: string) => (/^https?:\/\//.test(p) ? p : new URL(href(p), Astro.site ?? Astro.url).href);
+const ogImage = ownImage ? toAbs(ownImage) : config.ogImage ? toAbs(`/og/${og}.png`) : undefined;
+const abs = (p: string) => new URL(href(p), Astro.site ?? Astro.url).href;
+const sd = config.structuredData;
+const person = sd && {
+  '@type': 'Person',
+  name: config.author,
+  ...(sd.authorUrl ? { url: abs(sd.authorUrl) } : {}),
+  ...((sd.sameAs ?? config.social?.map((s) => s.href))?.length ? { sameAs: sd.sameAs ?? config.social!.map((s) => s.href) } : {}),
+};
+const isHome = Astro.url.pathname === href('/') || Astro.url.pathname === href('/').replace(/\/$/, '');
+const jsonLd = !sd
+  ? undefined
+  : Astro.props.jsonLd
+    ? { '@context': 'https://schema.org', ...Astro.props.jsonLd, author: Astro.props.jsonLd.author ?? person, ...(ogImage ? { image: ogImage } : {}) }
+    : isHome
+      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, url: abs('/'), description: config.description, inLanguage: config.lang ?? 'en', publisher: person, author: person }
+      : undefined;
 const pageTitle = title ? `${title} · ${config.title}` : config.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const lang = config.lang ?? 'en';
+const { locale, alternates = [] } = Astro.props;
+const lang = locale ?? config.lang ?? 'en';
+// Language switch: to this page in the other language if it exists, else to that language's home page.
+const codes = Object.keys(config.locales ?? {});
+const switchLang = codes.length === 0 ? undefined : locale ? (config.lang ?? 'en') : codes[0];
+const switchHref = switchLang
+  ? (alternates.find((a) => a.lang === switchLang)?.href ?? href(locale ? '/' : `/${switchLang}/`))
+  : undefined;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-code-wrap={config.code?.wrap === 'phones' ? 'phones' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,27 +76,44 @@ const lang = config.lang ?? 'en';
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {alternates.length > 0 && (
+      <>
+        <link rel="alternate" hreflang={lang} href={new URL(Astro.url.pathname, Astro.site ?? Astro.url).href} />
+        {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site ?? Astro.url).href} />)}
+      </>
+    )}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    {ogImage && (
+      <>
+        <meta property="og:image" content={ogImage} />
+        {!ownImage && <meta property="og:image:width" content="1200" />}
+        {!ownImage && <meta property="og:image:height" content="630" />}
+        <meta property="og:image:alt" content={title ?? config.title} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={config.title} href={href('/rss.xml')} />
     <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    {math && config.markdown?.math && <link rel="stylesheet" href={href('/_payanam/katex/katex.css')} />}
     <script is:inline>
       try {
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch {}
     </script>
-    {config.analytics?.goatcounter && (
+    {!noAnalytics && config.analytics?.goatcounter && (
       <script is:inline async data-goatcounter={`https://${config.analytics.goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />
     )}
-    {config.analytics?.cloudflareToken && (
+    {!noAnalytics && config.analytics?.cloudflareToken && (
       <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: config.analytics.cloudflareToken })} />
     )}
     <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <Header locale={locale} switchLang={switchLang} switchHref={switchHref} />
     <main id="main">
       <slot />
     </main>

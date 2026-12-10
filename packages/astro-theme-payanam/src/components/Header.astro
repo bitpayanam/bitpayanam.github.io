@@ -3,47 +3,122 @@
 import config from 'virtual:payanam/config';
 import ThemeToggle from './ThemeToggle.astro';
 import { href } from '../utils.ts';
+import { t, languageName } from '../i18n.ts';
+
+interface Props {
+  /** The page's extra locale, if any. */
+  locale?: string;
+  /** The language the switch goes to, and where. */
+  switchLang?: string;
+  switchHref?: string;
+}
+const { locale, switchLang, switchHref } = Astro.props;
+const lc = locale ? config.locales?.[locale] : undefined;
+const nav = locale ? [{ label: t('posts', locale), href: `/${locale}/posts/` }] : config.nav;
+const navMore = locale ? [] : (config.navMore ?? []);
+const homeHref = locale ? `/${locale}/` : '/';
 
 const path = Astro.url.pathname;
 const isCurrent = (target: string) => {
   const t = href(target).replace(/\/$/, '');
   return t !== '' && (path === t || path.startsWith(`${t}/`));
 };
+const searchDialog = Boolean(config.search?.dialog);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const neutralMark =
   '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="3.5" fill="var(--accent)"/></svg>';
 ---
 
-<header class="site-header">
+<header class:list={['site-header', nav.length + (switchLang ? 1 : 0) + (navMore.length > 0 ? 1 : 0) > 5 && 'nav-long', navMore.length > 0 && 'has-more']}>
   <div class="wrap">
-    <a class="brand" href={href('/')}>
+    <a class="brand" href={href(homeHref)}>
       <Fragment set:html={config.logoSvg ?? neutralMark} />
       <span>
-        <span class="brand-name">{config.title}</span>
+        <span class="brand-name">{lc?.title ?? config.title}</span>
         {config.tagline && <span class="brand-tagline">{config.tagline}</span>}
       </span>
     </a>
     <nav class="nav-inline" aria-label="Main">
-      {config.nav.map((item) => (
+      {nav.map((item) => (
         <a href={href(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
     </nav>
-    <a class="icon-btn" href={href('/search/')}>
+    <a class="icon-btn" href={href('/search/')} id="search-link" data-base={searchDialog ? base : undefined} aria-keyshortcuts={searchDialog ? 'Control+K Meta+K' : undefined}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-      <span class="search-label">Search</span>
+      <span class="search-label">{t('search', locale)}</span>
+      {searchDialog && <kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>}
       <span class="visually-hidden">Search the site</span>
     </a>
+    {switchLang && switchHref && (
+      <a class="icon-btn lang-switch" href={switchHref} hreflang={switchLang} lang={switchLang}>{languageName(switchLang)}</a>
+    )}
     <ThemeToggle />
     <button class="icon-btn menu-btn" popovertarget="site-menu" aria-label="Open menu">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
     </button>
   </div>
-  <nav id="site-menu" class="nav-sheet" popover aria-label="Menu">
-    <div style="display:flex;justify-content:flex-end">
+  <nav id="site-menu" class:list={['nav-sheet', `menu-${config.menuStyle ?? 'card'}`]} popover aria-label="Menu">
+    <div class="nav-sheet-close">
       <button class="icon-btn" popovertarget="site-menu" popovertargetaction="hide" aria-label="Close menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
       </button>
     </div>
-    <a href={href('/')}>Home</a>
-    {config.nav.map((item) => <a href={href(item.href)}>{item.label}</a>)}
+    <a href={href(homeHref)} aria-current={path === href(homeHref) || path === href(homeHref).replace(/\/$/, '') ? 'page' : undefined}>{t('home', locale)}</a>
+    {nav.map((item) => <a href={href(item.href)} class="nav-main" aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>)}
+    {switchLang && switchHref && <a href={switchHref} hreflang={switchLang} lang={switchLang} class="nav-lang">{languageName(switchLang)}</a>}
+    {navMore.length > 0 && (
+      <>
+        <p class="nav-sheet-label">More</p>
+        {navMore.map((item) => <a href={href(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>)}
+      </>
+    )}
   </nav>
 </header>
+
+{searchDialog && (
+  <script is:inline>
+    (() => {
+      // Opens Pagefind's search dialog in place. Its files load on first use only; without JavaScript the link goes to /search/.
+      const link = document.getElementById('search-link');
+      if (!link) return;
+      const base = link.dataset.base || '';
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+      const kbd = link.querySelector('.search-kbd');
+      if (kbd && mac) kbd.textContent = '⌘K';
+      let modal;
+      const load = () => {
+        if (modal) return modal;
+        modal = new Promise((resolve, reject) => {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = base + '/pagefind/pagefind-component-ui.css';
+          document.head.append(css);
+          const cfg = document.createElement('pagefind-config');
+          cfg.setAttribute('bundle-path', base + '/pagefind/');
+          cfg.setAttribute('base-url', base + '/');
+          const m = document.createElement('pagefind-modal');
+          m.setAttribute('reset-on-close', '');
+          document.body.append(cfg, m);
+          import(base + '/pagefind/pagefind-component-ui.js')
+            .then(() => customElements.whenDefined('pagefind-modal'))
+            .then(() => resolve(m), reject);
+        });
+        return modal;
+      };
+      const open = (e) => {
+        e.preventDefault();
+        load().then((m) => { if (!m.isOpen) m.open(); }).catch(() => { location.href = link.href; });
+      };
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        open(e);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        open(e);
+      });
+    })();
+  </script>
+)}

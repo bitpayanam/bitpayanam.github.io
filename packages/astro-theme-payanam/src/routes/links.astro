@@ -1,0 +1,89 @@
+---
+// SPDX-License-Identifier: MIT
+// /links/: the owner's public GitHub stars plus notes, groups and extra links from links.yaml.
+import { getCollection } from 'astro:content';
+import config from 'virtual:payanam/config';
+import Base from '../layouts/Base.astro';
+import { starsOf, compactCount } from '../github.ts';
+import { formatDate, tagSlug } from '../utils.ts';
+
+interface Item {
+  key: string;
+  title: string;
+  url: string;
+  note?: string;
+  description?: string;
+  meta: string[];
+  group?: string;
+}
+
+const opts = config.links ?? {};
+const entries = (await getCollection('links')).map((e) => e.data).sort((a, b) => a.position - b.position);
+const byRepo = new Map(entries.filter((e) => e.repo).map((e) => [e.repo!.toLowerCase(), e]));
+const stars = opts.githubUser ? await starsOf(opts.githubUser) : undefined;
+
+const items: Item[] = [];
+const seen = new Set<string>();
+for (const s of stars ?? []) {
+  const e = byRepo.get(s.repo.toLowerCase());
+  seen.add(s.repo.toLowerCase());
+  if (e?.hide) continue;
+  const meta = [s.language, `★ ${compactCount(s.stars)}`, s.pushedAt && `updated ${formatDate(new Date(s.pushedAt)).replace(/^\d+ /, '')}`].filter(Boolean) as string[];
+  items.push({ key: s.repo, title: e?.title ?? s.repo, url: s.url, note: e?.note, description: s.description, meta, group: e?.group });
+}
+for (const e of entries) {
+  if (e.hide) continue;
+  if (e.repo && seen.has(e.repo.toLowerCase())) continue;
+  const url = e.url ?? (e.repo ? `https://github.com/${e.repo}` : undefined);
+  if (!url) continue;
+  items.push({ key: e.repo ?? url, title: e.title ?? e.repo ?? url, url, note: e.note, meta: [], group: e.group });
+}
+
+// Groups in the order links.yaml first names them; everything else under "More".
+const order: string[] = [];
+for (const e of entries) if (e.group && !order.includes(e.group)) order.push(e.group);
+const groups = new Map<string, Item[]>(order.map((g) => [g, []]));
+for (const it of items) {
+  const g = it.group && groups.has(it.group) ? it.group : 'More';
+  if (!groups.has(g)) groups.set(g, []);
+  groups.get(g)!.push(it);
+}
+const list = [...groups.entries()].filter(([, v]) => v.length > 0);
+const title = opts.title ?? 'Useful links';
+---
+
+<Base title={title} description={opts.intro ?? 'Links worth keeping.'}>
+  <div class="wrap page">
+    <h1>{title}</h1>
+    {opts.intro && <p class="lead" style="margin-top:0.6rem">{opts.intro}</p>}
+    <p class="meta" style="margin:0.75rem 0 1.5rem">{items.length} links · updated {formatDate(new Date())}</p>
+    {list.length > 1 && (
+      <nav aria-label="Groups" style="margin-bottom:2rem">
+        <ul class="chips">
+          {list.map(([g, v]) => <li><a class="chip" href={`#${tagSlug(g)}`}>{g} · {v.length}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    {items.length === 0 && <p class="muted">No links yet.</p>}
+    {list.map(([g, v]) => (
+      <section aria-labelledby={tagSlug(g)} style="margin-bottom:2.5rem">
+        <h2 id={tagSlug(g)} class="muted" style="font-size:0.95rem;padding-bottom:0.5rem;border-bottom:1px solid var(--line)">{g}</h2>
+        {v.map((it) => (
+          <div class="link-row">
+            <a href={it.url} class="link-title">{it.title}</a>
+            {it.note && <p>{it.note}</p>}
+            {!it.note && it.description && <p class="muted"><span class="from-source">From GitHub</span> {it.description}</p>}
+            {it.meta.length > 0 && <span class="meta">{it.meta.join(' · ')}</span>}
+          </div>
+        ))}
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .link-row { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  .link-row p { margin: 0; line-height: 1.55; }
+  .link-title { font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere; }
+  .from-source { font-size: 0.75rem; font-weight: 600; padding: 0.05rem 0.4rem; border: 1px solid var(--line); border-radius: 6px; margin-right: 0.3rem; color: var(--muted); }
+</style>

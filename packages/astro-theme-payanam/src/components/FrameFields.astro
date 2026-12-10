@@ -1,0 +1,47 @@
+---
+// SPDX-License-Identifier: MIT
+// A frame or packet as a row of fields, each as wide as its size. Generic: serial frames, bus frames, packet headers.
+interface Field {
+  name: string;
+  /** Size in bits (or in `unit`). */
+  size: number;
+  /** Value shown under the field, e.g. "0x123". */
+  value?: string;
+  highlight?: boolean;
+}
+interface Props {
+  title?: string;
+  fields: Field[];
+  unit?: string;
+  caption?: string;
+  /** A line under the frame, e.g. where the layout comes from. */
+  note?: string;
+}
+const { title, fields, unit = 'bits', caption, note } = Astro.props;
+const total = fields.reduce((n, f) => n + f.size, 0);
+// Frames always keep one row and scroll sideways when wider than their box; the hint says so.
+// A short value stays on one line; a long one (a data run) wraps at 8 bytes a line.
+const valueCh = (f: Field) => Math.min(f.value?.length ?? 0, 23);
+const cellRem = (f: Field) => Math.max(2.6, valueCh(f) * 0.46 + 0.6, f.name.length * 0.5 + 0.6);
+const minRem = fields.reduce((n, f) => n + cellRem(f), 0);
+const hint = minRem > 42 ? 'always' : minRem > 19 ? 'phones' : undefined;
+let hl = 0;
+---
+
+<figure class="pay-frame">
+  {title && <p class="pay-bitfield-title"><strong>{title}</strong> <span class="muted">· {total} {unit}</span></p>}
+  {hint && <p class:list={['scroll-hint', hint === 'always' && 'always']} aria-hidden="true">Swipe or scroll sideways to see the whole frame →</p>}
+  <div class="pay-scroll" tabindex="0" role="region" aria-label={title ?? 'Frame layout'}>
+    <ol class="pay-frame-row">
+      {fields.map((f) => (
+        <li class:list={['pay-frame-cell', f.highlight && `hl-${hl++ % 2}`]} style={`flex:${Math.max(1, Math.sqrt(f.size)).toFixed(2)} 0 auto;min-width:${cellRem(f).toFixed(2)}rem`}>
+          <span class="pay-frame-name">{f.name}</span>
+          <span class="pay-frame-size">{f.size}<span class="visually-hidden"> {unit}</span></span>
+          {f.value && <span class="pay-frame-value" style={`max-width:${valueCh(f) + 1}ch`}>{f.value}</span>}
+        </li>
+      ))}
+    </ol>
+  </div>
+  {note && <p class="pay-note">{note}</p>}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

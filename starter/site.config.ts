@@ -9,9 +9,20 @@ const config: PayanamConfig = {
   lang: 'en',
   nav: [
     { label: 'Posts', href: '/posts/' },
-    { label: 'Tags', href: '/tags/' },
+    { label: 'Paths', href: '/paths/' },
+    { label: 'Projects', href: '/projects/' },
+    { label: 'Notes', href: '/notes/' },
     { label: 'About', href: '/about/' },
+  ],
+  navMore: [
+    { label: 'Tags', href: '/tags/' },
+    { label: 'Links', href: '/links/' },
     { label: 'Now', href: '/now/' },
+    { label: 'Today I learned', href: '/til/' },
+    { label: 'Journey', href: '/journey/' },
+    { label: 'Glossary', href: '/glossary/' },
+    { label: 'Uses', href: '/uses/' },
+    { label: 'Colophon', href: '/colophon/' },
   ],
   hero: {
     kicker: 'Learning in public',
@@ -23,9 +34,25 @@ const config: PayanamConfig = {
   currentStop: { text: 'Reading sensor data over I2C', href: '/now/' },
   social: [{ label: 'GitHub', href: 'https://github.com/' }],
   licenseNote: 'Code MIT · Words CC BY 4.0',
+  search: { dialog: true },
+  structuredData: { authorUrl: '/about/' },
+  ogImage: { pattern: true },
+  // A second language: posts with lang: ta live under /ta/; the header gets a switch.
+  locales: { ta: { label: 'தமிழ்' } },
+  code: { languageLabel: true, wrap: 'phones' },
+  markdown: { mermaid: true, wavedrom: true, math: true, wikilinks: true, youtube: true },
+  // Add githubUser to list your public GitHub stars as well.
+  paths: { intro: 'Posts in the order to read them.' },
+  projects: { intro: 'Things on the bench, and things that left it.' },
+  til: {},
+  journey: { intro: 'The road so far.' },
+  glossary: {},
+  notes: { intro: 'Short notes that link to each other and grow over time.' },
+  links: { title: 'Useful links', intro: 'Tools and references I keep coming back to.' },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
-  // newsletter: { action: 'https://your-provider/forms/123/subscriptions', pitch: 'One email a month.' },
+  // newsletter: { action: 'https://app.kit.com/forms/123/subscriptions', pitch: 'One email a month.', provider: { label: 'Kit', href: 'https://kit.com/privacy' } },
   // analytics: { goatcounter: 'your-code' },
+  // privacy: { contact: { label: 'Email me', href: 'mailto:you@example.com' } },  // lists the services above at /privacy/
   // comments: { giscus: { repo: 'you/repo', repoId: '…', category: 'Comments', categoryId: '…' } },
   // customCss: ['./src/styles/custom.css'],
 };

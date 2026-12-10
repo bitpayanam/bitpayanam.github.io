@@ -2,9 +2,13 @@
 import type { AstroIntegration } from 'astro';
 import expressiveCode from 'astro-expressive-code';
 import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import type { PayanamConfig } from './src/config.ts';
+import { markdownExtras } from './src/markdown/plugins.ts';
+import { closeMermaid } from './src/markdown/mermaid.ts';
+import { pluginLanguageLabel } from './src/code.ts';
 
 export type { PayanamConfig } from './src/config.ts';
 
@@ -20,6 +24,48 @@ const ROUTES: Record<string, string> = {
   '/rss.xml': 'rss.xml.ts',
 };
 
+/** Routes that exist only when their feature is switched on. */
+function featureRoutes(config: PayanamConfig): Record<string, string> {
+  const r: Record<string, string> = {};
+  if (config.privacy) r['/privacy'] = 'privacy.astro';
+  if (config.newsletter) r['/newsletter/thanks'] = 'newsletter/thanks.astro';
+  if (config.links) r['/links'] = 'links.astro';
+  if (config.projects) {
+    const slug = config.projects.slug ?? 'projects';
+    r[`/${slug}`] = 'projects/index.astro';
+    r[`/${slug}/[id]`] = 'projects/[id].astro';
+  }
+  if (config.til) {
+    r['/til'] = 'til/index.astro';
+    r['/til/[...id]'] = 'til/[...id].astro';
+  }
+  if (config.journey) r['/journey'] = 'journey.astro';
+  if (config.glossary) r['/glossary'] = 'glossary.astro';
+  for (const code of Object.keys(config.locales ?? {})) {
+    r[`/${code}`] = 'i18n/home.astro';
+    r[`/${code}/posts`] = 'i18n/posts.astro';
+    r[`/${code}/posts/[...slug]`] = 'i18n/post.astro';
+  }
+  if (config.ogImage) r['/og/[...slug].png'] = 'og/[...slug].png.ts';
+  if (config.notes) {
+    r['/notes'] = 'notes/index.astro';
+    r['/notes/[...id]'] = 'notes/[...id].astro';
+  }
+  if (config.paths) {
+    r['/paths'] = 'paths/index.astro';
+    r['/paths/[id]'] = 'paths/[id].astro';
+  }
+  if (config.markdown?.youtube) {
+    r['/_payanam/youtube.js'] = 'youtube/script.ts';
+    r['/_payanam/youtube/[id].jpg'] = 'youtube/poster.ts';
+  }
+  if (config.markdown?.math) {
+    r['/_payanam/katex/katex.css'] = 'katex/katex.css.ts';
+    r['/_payanam/katex/fonts/[file]'] = 'katex/font.ts';
+  }
+  return r;
+}
+
 const VIRTUAL_ID = 'virtual:payanam/config';
 const CSS_ID = 'virtual:payanam/user-css';
 
@@ -27,9 +73,9 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
   return {
     name: 'astro-theme-payanam',
     hooks: {
-      'astro:config:setup': ({ config: astroConfig, injectRoute, updateConfig, logger }) => {
+      'astro:config:setup': ({ config: astroConfig, injectRoute, updateConfig, logger, command }) => {
         const disabled = new Set(config.disableRoutes ?? []);
-        for (const [pattern, file] of Object.entries(ROUTES)) {
+        for (const [pattern, file] of Object.entries({ ...ROUTES, ...featureRoutes(config) })) {
           if (disabled.has(pattern)) continue;
           injectRoute({
             pattern,
@@ -38,6 +84,20 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
         }
 
         const root = fileURLToPath(astroConfig.root);
+
+        // Markdown extras run inside Astro's Sätteri processor (the default since Astro 7).
+        const extras = markdownExtras(config, { root, base: astroConfig.base.replace(/\/$/, ''), strict: command === 'build' });
+        if (extras.plugins.length || Object.keys(extras.features).length) {
+          const processor = astroConfig.markdown?.processor as
+            | { name?: string; options?: { mdastPlugins: unknown[]; features: Record<string, boolean> } }
+            | undefined;
+          if (processor?.name === 'satteri' && processor.options) {
+            processor.options.mdastPlugins.push(...extras.plugins);
+            Object.assign(processor.options.features, extras.features);
+          } else {
+            logger.warn('Diagrams, maths and wikilinks need the Sätteri Markdown processor (Astro’s default); they are off.');
+          }
+        }
         const cssImports = (config.customCss ?? [])
           .map((css) => `import ${JSON.stringify(resolve(root, css))};`)
           .join('\n');
@@ -47,6 +107,8 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
             expressiveCode({
               themes: ['github-light', 'github-dark'],
               useDarkModeMediaQuery: true,
+              plugins: config.code?.languageLabel ? [pluginLanguageLabel()] : [],
+              ...(config.code?.wrap ? { defaultProps: { wrap: true, preserveIndent: true } } : {}),
               themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
               styleOverrides: {
                 borderRadius: '12px',
@@ -55,6 +117,8 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
                 uiFontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
               },
             }),
+            // After Expressive Code, so code blocks in MDX get its frames too.
+            mdx(),
             sitemap(),
           ],
           vite: {
@@ -76,6 +140,9 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
         if (!astroConfig.site) {
           logger.warn('Set `site` in astro.config so RSS, sitemap and canonical URLs are absolute.');
         }
+      },
+      'astro:build:done': async () => {
+        await closeMermaid();
       },
     },
   };

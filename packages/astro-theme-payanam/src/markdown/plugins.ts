@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: MIT
+// Markdown extras for Astro's Sätteri processor. Everything renders when the site is built; pages get HTML and SVG only.
+import { createHash } from 'node:crypto';
+import type { PayanamConfig } from '../config.ts';
+import { renderMermaid } from './mermaid.ts';
+import { renderWavedrom } from './wavedrom.ts';
+import katex from 'katex';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { parse as parseYaml } from 'yaml';
+import { parseYouTube, videoHtml } from '../video.ts';
+
+export interface PluginEnv {
+  /** Project root, as a file path. */
+  root: string;
+  /** The site's base path, without a trailing slash. */
+  base: string;
+  /** Build failures stop `astro build`; in `astro dev` a broken block shows its error instead. */
+  strict: boolean;
+}
+
+/**
+ * HTML for the tree. Markdown takes an html node as is. MDX has no such node, and HTML handed to it as markup is
+ * re-read as text (typographic quotes and dashes would break the CSS inside SVGs), so MDX gets the HTML as a string
+ * through Astro's <Fragment set:html>, which is written out unchanged.
+ */
+const htmlNode = (ctx: { sourceFormat?: string } | undefined, value: string) =>
+  ctx?.sourceFormat === 'mdx'
+    ? { raw: `<Fragment set:html={${JSON.stringify(value)}} />`, mdxExpressions: true }
+    : { type: 'html', value };
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Natural width of an SVG, so phones can show it at full size in a scrolling frame instead of shrinking the text. */
+const widthOf = (svg: string) => {
+  const vb = svg.match(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+) /);
+  const w = vb?.[1] ?? svg.match(/<svg[^>]*\swidth="([\d.]+)"/)?.[1];
+  return w ? ` style="--w:${Math.ceil(Number(w))}px"` : '';
+};
+const titleOf = (meta?: string | null) => meta?.match(/title=(?:"([^"]*)"|'([^']*)')/)?.slice(1).find(Boolean);
+
+function figure(kind: string, svgs: string, source: string, title?: string): string {
+  const label = esc(title ?? `${kind} diagram`);
+  const natural = Math.max(0, ...[...svgs.matchAll(/--w:(\d+)px/g)].map((m) => Number(m[1])));
+  const wide = natural > 340;
+  return (
+    `<figure class="diagram diagram-${kind.toLowerCase()}">` +
+    (wide ? `<p class="scroll-hint${natural > 720 ? ' always' : ''}" aria-hidden="true">Swipe or scroll sideways to see the whole diagram →</p>` : '') +
+    `<div class="diagram-frame"${wide ? ` tabindex="0" role="region" aria-label="${label}, scrolls sideways"` : ''}>${svgs.replaceAll('{label}', label)}</div>` +
+    (title ? `<figcaption>${esc(title)}</figcaption>` : '') +
+    `<details class="diagram-source" data-pagefind-ignore><summary>Diagram source</summary><pre><code>${esc(source)}</code></pre></details>` +
+    `</figure>`
+  );
+}
+
+function failure(kind: string, source: string, err: unknown): string {
+  return `<figure class="diagram diagram-error"><div class="diagram-frame"><p><strong>${kind} could not be drawn:</strong> ${esc(String((err as Error)?.message ?? err))}</p><pre><code>${esc(source)}</code></pre></div></figure>`;
+}
+
+function diagramsPlugin(config: PayanamConfig, env: PluginEnv) {
+  const md = config.markdown ?? {};
+  const mermaidOpts = typeof md.mermaid === 'object' ? md.mermaid : {};
+  return () => {
+    let waveIndex = 0;
+    return {
+      name: 'payanam-diagrams',
+      async code(node: { lang?: string | null; meta?: string | null; value: string }, ctx: { sourceFormat?: string }) {
+        const lang = node.lang?.toLowerCase();
+        const title = titleOf(node.meta);
+        if (lang === 'mermaid' && md.mermaid) {
+          try {
+            const id = 'mmd-' + createHash('sha1').update(node.value).digest('hex').slice(0, 10);
+            const [light, dark] = await renderMermaid(node.value, id, env.root, mermaidOpts);
+            const svgs =
+              `<div class="diagram-light" role="img" aria-label="{label}"${widthOf(light)}>${light}</div>` +
+              `<div class="diagram-dark" role="img" aria-label="{label}"${widthOf(dark)}>${dark}</div>`;
+            return htmlNode(ctx, figure('Mermaid', svgs, node.value, title));
+          } catch (err) {
+            if (env.strict) throw err;
+            console.warn('[payanam] Mermaid:', (err as Error).message);
+            return htmlNode(ctx, failure('Mermaid diagram', node.value, err));
+          }
+        }
+        if (lang === 'wavedrom' && md.wavedrom) {
+          try {
+            const svg = renderWavedrom(node.value, waveIndex++);
+            return htmlNode(ctx, figure('WaveDrom', `<div role="img" aria-label="{label}"${widthOf(svg)}>${svg}</div>`, node.value, title));
+          } catch (err) {
+            if (env.strict) throw new Error(`WaveDrom: ${(err as Error).message}`);
+            return htmlNode(ctx, failure('Timing diagram', node.value, err));
+          }
+        }
+        return undefined;
+      },
+    };
+  };
+}
+
+function mathPlugin(env: PluginEnv) {
+  return () => {
+    const mark = (ctx: any) => {
+      // Read by the theme's pages to load KaTeX's stylesheet only where maths appears.
+      if (ctx.data?.astro?.frontmatter) ctx.data.astro.frontmatter.hasMath = true;
+    };
+    const render = (tex: string, displayMode: boolean) => {
+      try {
+        return katex.renderToString(tex, { displayMode, output: 'htmlAndMathml', throwOnError: true, strict: 'ignore' });
+      } catch (err) {
+        if (env.strict) throw new Error(`KaTeX: ${(err as Error).message}`);
+        return `<code class="math-error" title="${esc((err as Error).message)}">${esc(tex)}</code>`;
+      }
+    };
+    return {
+      name: 'payanam-math',
+      math(node: { value: string }, ctx: any) {
+        mark(ctx);
+        return htmlNode(ctx, `<div class="math-display">${render(node.value, true)}</div>`);
+      },
+      inlineMath(node: { value: string }, ctx: any) {
+        mark(ctx);
+        return htmlNode(ctx, render(node.value, false));
+      },
+    };
+  };
+}
+
+/** A YouTube address alone on its line becomes a video that loads nothing from YouTube until it is played. */
+function youtubePlugin(env: PluginEnv) {
+  type Node = { type: string; value?: string; url?: string; children?: Node[] };
+  const textOf = (n: Node): string => n.value ?? (n.children ?? []).map(textOf).join('');
+  return () => ({
+    name: 'payanam-youtube',
+    async paragraph(node: Node, ctx: { sourceFormat?: string }) {
+      const kids = (node.children ?? []).filter((c) => !(c.type === 'text' && !c.value?.trim()));
+      if (kids.length !== 1) return undefined;
+      const only = kids[0];
+      const address = only.type === 'link' && textOf(only).trim() === only.url ? only.url! : only.type === 'text' ? only.value!.trim() : undefined;
+      const v = address && /^https?:/.test(address) ? parseYouTube(address) : undefined;
+      return v ? htmlNode(ctx, await videoHtml(v, env.base)) : undefined;
+    },
+  });
+}
+
+/** Same rule as the content loader's ids: lower case, spaces to dashes, other punctuation dropped. */
+export const noteSlug = (s: string) =>
+  s
+    .trim()
+    .toLowerCase()
+    .replace(/\.(md|mdx)$/, '')
+    .split('/')
+    .map((seg) => seg.replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, ''))
+    .join('/');
+
+/** [[target]] or [[target|label]]; the target may be a note id or its title. */
+export const WIKILINK = /\[\[([^\[\]|]+?)(?:\|([^\[\]]+?))?\]\]/g;
+
+interface NoteRef { id: string; title: string }
+function scanNotes(dir: string): Map<string, NoteRef> {
+  const out = new Map<string, NoteRef>();
+  const walk = (d: string) => {
+    let names: string[] = [];
+    try { names = readdirSync(d); } catch { return; }
+    for (const n of names) {
+      const f = join(d, n);
+      if (statSync(f).isDirectory()) { walk(f); continue; }
+      if (!/\.(md|mdx)$/.test(n)) continue;
+      const id = noteSlug(relative(dir, f).replaceAll('\\', '/'));
+      const fm = readFileSync(f, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      let title = id;
+      try { title = String((fm && (parseYaml(fm[1]) as { title?: string })?.title) ?? id); } catch { /* keep the id */ }
+      const ref = { id, title };
+      out.set(id, ref);
+      out.set(noteSlug(title), ref);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+function wikilinkPlugin(env: PluginEnv) {
+  const dir = join(env.root, 'src', 'content', 'notes');
+  return () => {
+    const notes = scanNotes(dir);
+    return {
+      name: 'payanam-wikilinks',
+      text(node: { value: string }, ctx: { sourceFormat?: string }) {
+        if (!node.value.includes('[[')) return undefined;
+        WIKILINK.lastIndex = 0;
+        if (!WIKILINK.test(node.value)) return undefined;
+        WIKILINK.lastIndex = 0;
+        // split() with two groups gives [text, target, label, text, target, label, …]
+        const parts = node.value.split(WIKILINK);
+        let out = '';
+        for (let i = 0; i < parts.length; i += 3) {
+          out += esc(parts[i] ?? '');
+          if (i + 1 >= parts.length) break;
+          const target = parts[i + 1];
+          const note = notes.get(noteSlug(target));
+          const label = esc((parts[i + 2] ?? note?.title ?? target).trim());
+          out += note
+            ? `<a class="wikilink" href="${env.base}/notes/${note.id}/" data-note="${esc(note.id)}">${label}</a>`
+            : `<span class="wikilink-missing" title="Not written yet">${label}</span>`;
+        }
+        return htmlNode(ctx, out);
+      },
+    };
+  };
+}
+
+/** Sätteri plugins and parser features for the switched-on extras. */
+export function markdownExtras(config: PayanamConfig, env: PluginEnv): { plugins: unknown[]; features: Record<string, boolean> } {
+  const md = config.markdown ?? {};
+  const plugins: unknown[] = [];
+  const features: Record<string, boolean> = {};
+  if (md.mermaid || md.wavedrom) plugins.push(diagramsPlugin(config, env));
+  if (md.wikilinks) plugins.push(wikilinkPlugin(env));
+  if (md.youtube) plugins.push(youtubePlugin(env));
+  if (md.math) {
+    features.math = true;
+    plugins.push(mathPlugin(env));
+  }
+  return { plugins, features };
+}

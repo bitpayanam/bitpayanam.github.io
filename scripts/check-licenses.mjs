@@ -9,6 +9,8 @@ const ALLOWED = new Set([
   'BlueOak-1.0.0', 'Unlicense', 'Python-2.0', 'CC-BY-4.0', 'OFL-1.1', 'MPL-2.0',
 ]);
 const START = ['astro-theme-payanam'];
+// Packages whose package.json has no licence field; the value comes from the licence file they ship.
+const KNOWN = { khroma: 'MIT' };
 const seen = new Map();
 
 function pkgDir(name, from) {
@@ -18,6 +20,7 @@ function pkgDir(name, from) {
   return null;
 }
 function licenseOf(pkg) {
+  if (KNOWN[pkg.name] && !pkg.license && !pkg.licenses) return KNOWN[pkg.name];
   const l = pkg.license ?? pkg.licenses;
   if (typeof l === 'string') return l;
   if (Array.isArray(l)) return l.map((x) => x.type ?? x).join(' OR ');
@@ -36,6 +39,11 @@ function visit(name, from) {
   for (const dep of Object.keys(pkg.dependencies ?? {})) visit(dep, dir);
 }
 START.forEach((n) => visit(n, '.'));
+// Optional peers (Mermaid rendering at build time) are checked too when installed.
+const themePkg = JSON.parse(readFileSync(join('packages', 'astro-theme-payanam', 'package.json'), 'utf8'));
+for (const [name, meta] of Object.entries(themePkg.peerDependenciesMeta ?? {})) {
+  if (meta.optional) visit(name, '.');
+}
 
 const list = [...seen.values()].filter((p) => p.name !== 'astro-theme-payanam').sort((a, b) => a.name.localeCompare(b.name));
 const bad = list.filter((p) => !ok(p.license));
@@ -53,6 +61,13 @@ if (process.argv.includes('--notices')) {
     '',
     'Peer dependency, installed by the user: astro (MIT).',
     'Build tool used by the starter and site, not shipped to readers: pagefind (MIT).',
+    '',
+    '## Fonts',
+    '',
+    'Social-share images are drawn with Noto Sans and Noto Sans Tamil (packages @fontsource/noto-sans and',
+    '@fontsource/noto-sans-tamil), Copyright 2022 The Noto Project Authors, licensed under the SIL Open Font',
+    'License 1.1 (https://openfontlicense.org). The font files are used to draw images at build time and are',
+    'not served to readers. KaTeX\'s fonts (SIL Open Font License 1.1) are served on pages that contain maths.',
     '',
   ];
   writeFileSync('THIRD_PARTY_NOTICES.md', lines.join('\n'));

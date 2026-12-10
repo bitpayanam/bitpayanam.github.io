@@ -1,0 +1,62 @@
+---
+// SPDX-License-Identifier: MIT
+// A register drawn as a row of bits (most significant first) with a table of its fields. Unlisted bits show as reserved.
+interface Field {
+  /** One bit (5) or a range "msb:lsb" ("4:3"). */
+  bits: number | string;
+  name: string;
+  access?: string;
+  reset?: string;
+  description?: string;
+}
+interface Props {
+  name: string;
+  /** Register width in bits. */
+  width?: 8 | 16 | 32 | 64;
+  offset?: string;
+  reset?: string;
+  fields: Field[];
+  caption?: string;
+}
+const { name, width = 32, offset, reset, fields, caption } = Astro.props;
+const range = (b: number | string): [number, number] => {
+  const [hi, lo = hi] = String(b).split(':').map((x) => parseInt(x, 10));
+  return [Math.max(hi, lo), Math.min(hi, lo)];
+};
+const parsed = fields.map((f) => ({ ...f, hi: range(f.bits)[0], lo: range(f.bits)[1] })).sort((a, b) => b.hi - a.hi);
+const cells: { hi: number; lo: number; name: string; reserved: boolean; tone: number }[] = [];
+let bit = width - 1;
+let tone = 0;
+for (const f of parsed) {
+  if (f.hi < bit) cells.push({ hi: bit, lo: f.hi + 1, name: 'reserved', reserved: true, tone: -1 });
+  cells.push({ hi: f.hi, lo: f.lo, name: f.name, reserved: false, tone: tone++ % 2 });
+  bit = f.lo - 1;
+}
+if (bit >= 0) cells.push({ hi: bit, lo: 0, name: 'reserved', reserved: true, tone: -1 });
+const bitsLabel = (hi: number, lo: number) => (hi === lo ? String(hi) : `${hi}:${lo}`);
+const meta = [offset && `offset ${offset}`, `${width} bits`, reset && `reset ${reset}`].filter(Boolean).join(' · ');
+---
+
+<figure class="pay-bitfield">
+  <p class="pay-bitfield-title"><code>{name}</code> <span class="muted">{meta}</span></p>
+  {width > 8 && <p class:list={['scroll-hint', width > 16 && 'always']} aria-hidden="true">Swipe or scroll sideways to see every bit →</p>}
+  <div class="pay-scroll" tabindex="0" role="region" aria-label={`${name} bit layout`}>
+    <div class="pay-bits" style={`--n:${width}`} aria-hidden="true">
+      {Array.from({ length: width }, (_, i) => <span class="pay-bitnum">{width - 1 - i}</span>)}
+      {cells.map((c) => (
+        <span class:list={['pay-bitcell', c.reserved ? 'reserved' : `hl-${c.tone}`]} style={`grid-column: span ${c.hi - c.lo + 1}`} title={`${c.name} [${bitsLabel(c.hi, c.lo)}]`}>{c.reserved && c.hi === c.lo ? '–' : c.name}</span>
+      ))}
+    </div>
+  </div>
+  <div class="pay-scroll">
+    <table class="pay-fields">
+      <thead><tr><th scope="col">Bits</th><th scope="col">Field</th>{parsed.some((f) => f.access) && <th scope="col">Access</th>}{parsed.some((f) => f.reset) && <th scope="col">Reset</th>}<th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        {parsed.map((f) => (
+          <tr><td><code>{bitsLabel(f.hi, f.lo)}</code></td><td><code>{f.name}</code></td>{parsed.some((x) => x.access) && <td>{f.access}</td>}{parsed.some((x) => x.reset) && <td>{f.reset}</td>}<td>{f.description}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

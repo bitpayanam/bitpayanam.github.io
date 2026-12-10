@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: MIT
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { formatDate } from '../utils.ts';
+import { formatDate, reservedPageIds } from '../utils.ts';
 
 export async function getStaticPaths() {
-  const pages = await getCollection('pages', ({ data }) => import.meta.env.DEV || !data.draft);
+  // Pages whose name a theme route already uses (e.g. privacy) are rendered by that route instead.
+  const reserved = reservedPageIds();
+  const pages = await getCollection('pages', ({ id, data }) => (import.meta.env.DEV || !data.draft) && !reserved.has(id));
   return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
 }
 
@@ -13,10 +15,10 @@ interface Props {
   page: CollectionEntry<'pages'>;
 }
 const { page } = Astro.props;
-const { Content } = await render(page);
+const { Content, remarkPluginFrontmatter } = await render(page);
 ---
 
-<Base title={page.data.title} description={page.data.description}>
+<Base og={page.id} image={page.data.image} title={page.data.title} description={page.data.description} math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <article class="prose-wrap page" data-pagefind-body>
     <h1>{page.data.title}</h1>
     {page.data.updated && <p class="meta" style="margin-top:0.5rem">Updated {formatDate(page.data.updated)}</p>}

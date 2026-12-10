@@ -33,7 +33,8 @@ for (const page of pages) {
     const f = join(dist, src);
     if (existsSync(f)) js += gz(readFileSync(f));
   }
-  for (const [, body] of text.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)) js += gz(Buffer.from(body));
+  // Inline scripts count as JavaScript; JSON-LD data blocks do not run and are left out.
+  for (const [, body] of text.matchAll(/<script(?![^>]*src=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/g)) js += gz(Buffer.from(body));
   const h = gz(html);
   const total = h + css + js;
   const over = h > BUDGET.html || css > BUDGET.css || js > BUDGET.js || total > BUDGET.total;

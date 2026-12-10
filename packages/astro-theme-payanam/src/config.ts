@@ -20,6 +20,14 @@ export interface PayanamConfig {
   logoSvg?: string;
   /** Header navigation. */
   nav: Link[];
+  /** More links, shown only in the menu sheet; with any, the menu button shows at every width. */
+  navMore?: Link[];
+  /**
+   * How the menu opens on phones (and holds navMore on wider screens):
+   * "card" a small card under the menu button (default), "panel" a panel under the header,
+   * "sheet" a sheet from the bottom of the screen, within reach of the thumb.
+   */
+  menuStyle?: 'card' | 'panel' | 'sheet';
   /** Home page hero. */
   hero?: {
     kicker?: string;
@@ -40,20 +48,30 @@ export interface PayanamConfig {
   editBaseUrl?: string;
   /** Number of posts on the home page. */
   homePosts?: number;
-  /** Newsletter signup form, posted straight to your provider. Off when left out. */
+  /** Newsletter signup form, posted straight to your provider (e.g. Kit). Off when left out. */
   newsletter?: {
+    /** The form's action URL, e.g. https://app.kit.com/forms/1234567/subscriptions */
     action: string;
+    /** Name of the email field. Kit uses "email_address" (the default). */
     emailField?: string;
     title?: string;
     pitch?: string;
     note?: string;
+    /** Provider name and link for the privacy page, e.g. { label: 'Kit', href: 'https://kit.com/privacy' }. */
+    provider?: Link;
   };
   /** Google Search Console HTML-tag verification: the `content` value of the tag Search Console gives. Off when left out. */
   googleSiteVerification?: string;
   /** Cookieless analytics. Off when left out. */
   analytics?: {
+    /** GoatCounter site code: the "code" in https://code.goatcounter.com */
     goatcounter?: string;
     cloudflareToken?: string;
+  };
+  /** A /privacy/ page listing the services switched on above, with your own words from pages/privacy.md on top. Off when left out. */
+  privacy?: {
+    /** Where readers can ask questions, e.g. an email link. */
+    contact?: Link;
   };
   /** giscus comments on posts. Off when left out. */
   comments?: {
@@ -64,8 +82,118 @@ export interface PayanamConfig {
       categoryId: string;
     };
   };
+  /** Search opens in a dialog from the header button and Ctrl/Cmd-K; /search/ stays as fallback. Off when left out. */
+  search?: { dialog?: boolean };
+  /** Markdown extras, all rendered when the site is built. Off when left out. */
+  /** Code blocks (Expressive Code: highlighting per language and a copy button are always on). */
+  code?: {
+    /** Show the language (e.g. "Rust") in the frame of blocks without a title. Default false. */
+    languageLabel?: boolean;
+    /**
+     * Wrap long lines instead of scrolling sideways: true everywhere, "phones" only on narrow screens.
+     * One block can still set `wrap` or `wrap=false` in its code fence. Default false.
+     */
+    wrap?: boolean | 'phones';
+  };
+  markdown?: {
+    /** ```mermaid blocks to inline SVG. Needs the optional `mermaid` and `playwright-core` packages and Chrome at build time. */
+    mermaid?: boolean | MermaidOptions;
+    /**
+     * YouTube videos: an address alone on its line (or <YouTube> in MDX) shows the video's still, stored with the site,
+     * and loads the player from youtube-nocookie.com only when it is pressed. Listed on /privacy/.
+     */
+    youtube?: boolean;
+    /** ```wavedrom blocks to inline SVG timing diagrams. */
+    wavedrom?: boolean;
+    /** $inline$ and $$display$$ maths with KaTeX; its stylesheet loads only on pages with maths. */
+    math?: boolean;
+    /** [[note-id]] and [[note-id|label]] links to garden notes. */
+    wikilinks?: boolean;
+  };
+  /** /links/: your GitHub stars plus notes from the `links` collection. Off when left out. */
+  links?: {
+    /** GitHub user whose public stars are listed (fetched when the site is built). */
+    githubUser?: string;
+    title?: string;
+    intro?: string;
+  };
+  /** /paths/: learning paths from the `paths` collection. Off when left out. */
+  paths?: { title?: string; intro?: string };
+  /** Project pages from the `projects` collection. Off when left out. */
+  projects?: {
+    title?: string;
+    intro?: string;
+    /** URL segment, e.g. "lab" for /lab/. Default "projects". */
+    slug?: string;
+  };
+  /** Garden notes from the `notes` collection, at /notes/. Off when left out. */
+  notes?: {
+    title?: string;
+    intro?: string;
+    /** A link graph on the notes index, drawn at build time. Default true. */
+    graph?: boolean;
+    /** Previews of linked notes on hover and focus, on note pages only. Default true. */
+    previews?: boolean;
+    /** Your own SVG icons for the stages (use currentColor). Default: simple circles. */
+    stageIcons?: Partial<Record<'seed' | 'growing' | 'settled', string>>;
+  };
+  /** /til/: short "today I learned" entries from the `til` collection. Off when left out. */
+  til?: { title?: string; intro?: string };
+  /** /journey/: a timeline from the `journey` collection. Off when left out. */
+  journey?: { title?: string; intro?: string };
+  /** /glossary/: terms from the `glossary` collection. Off when left out. */
+  glossary?: { title?: string; intro?: string };
+  /** A 1200×630 share image for every post, page and note, made at build time. Off when left out. */
+  ogImage?: boolean | OgImageOptions;
+  /** JSON-LD for posts (BlogPosting) and the site's author (Person). Off when left out. */
+  structuredData?: {
+    /** The author's main page, e.g. "/about/". */
+    authorUrl?: string;
+    /** Profiles that identify the author. Default: the `social` links. */
+    sameAs?: string[];
+  };
+  /** More languages, e.g. { ta: { label: 'தமிழ்' } }. The default language stays at the root, others live under /<code>/. Off when left out. */
+  locales?: Record<string, LocaleOptions>;
   /** Your own CSS files (paths relative to the project root), loaded after the theme's. */
   customCss?: string[];
   /** Routes the theme should not create, so you can write your own, e.g. ["/"]. */
   disableRoutes?: string[];
+}
+
+export interface MermaidOptions {
+  /** Mermaid theme variables for light and dark renders. */
+  light?: Record<string, string>;
+  dark?: Record<string, string>;
+  /** Path to a Chrome or Chromium binary. Default: the installed Chrome (or the CHROME_PATH environment variable). */
+  executablePath?: string;
+}
+
+export interface OgImageOptions {
+  /** Colours, as hex. Default: neutral light colours. */
+  background?: string;
+  text?: string;
+  muted?: string;
+  accent?: string;
+  accent2?: string;
+  /** The top-right corner: true draws the theme's dot grid, false nothing, a string your own SVG (square viewBox). Default false. */
+  pattern?: boolean | string;
+  /** Size of the corner drawing in px of the 1200×630 image, 80–400. Default 200. */
+  patternSize?: number;
+  /**
+   * Use one image of your own for every page instead of drawing them, e.g. "/share.png" in public/
+   * (1200×630 suggested). A page can still set its own with `image` in its front matter.
+   */
+  image?: string;
+  /** Address shown in the corner, e.g. "you.github.io". Default: the host of `site`. */
+  domain?: string;
+}
+
+export interface LocaleOptions {
+  /** Name of the language in itself, shown in the switch, e.g. "தமிழ்". */
+  label: string;
+  /** Site title and description in this language. */
+  title?: string;
+  description?: string;
+  /** Interface words; any left out fall back to the built-in set for this language, then to English. */
+  ui?: Partial<Record<string, string>>;
 }

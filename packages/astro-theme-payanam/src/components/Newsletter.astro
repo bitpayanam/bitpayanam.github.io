@@ -1,6 +1,7 @@
 ---
 // SPDX-License-Identifier: MIT
 import config from 'virtual:payanam/config';
+import { href } from '../utils.ts';
 
 const n = config.newsletter;
 ---
@@ -15,7 +16,13 @@ const n = config.newsletter;
       <label class="visually-hidden" for="newsletter-email">Email address</label>
       <input id="newsletter-email" type="email" name={n.emailField ?? 'email_address'} placeholder="you@example.com" required autocomplete="email" />
       <button class="btn btn-primary" type="submit">Subscribe</button>
-      {n.note && <p class="muted" style="flex-basis:100%;font-size:0.8rem">{n.note}</p>}
+      {(n.note || n.provider || config.privacy) && (
+        <p class="muted" style="flex-basis:100%;font-size:0.8rem">
+          {n.note}
+          {n.provider && <>{n.note && ' '}Sent with <a href={n.provider.href}>{n.provider.label}</a>.</>}
+          {config.privacy && <>{' '}<a href={href('/privacy/')}>Privacy</a></>}
+        </p>
+      )}
     </form>
   </section>
 )}

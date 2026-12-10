@@ -11,7 +11,14 @@ When moving or editing a post: keep its old slug as the file name, change format
 ## Where a change belongs
 
 - **`site/`** holds everything personal: `site.config.ts`, palette (`src/styles/kolam.css`), logo, content.
-- **`packages/astro-theme-payanam/`** and **`starter/`** stay generic: no owner name, brand, palette, logo or automotive topics (`scripts/check-starter-clean.mjs` enforces this). A new feature lives in the theme and is switched on from `site.config.ts`; a new option gets a default that leaves existing sites unchanged.
+- **`packages/astro-theme-payanam/`** and **`starter/`** stay generic: no owner name, brand, palette, logo or automotive topics (`scripts/check-starter-clean.mjs` enforces this). A new option gets a default that leaves existing sites unchanged.
+- **Every feature the owner asks for lands in three places**, in the same pull request:
+  1. the theme: the code, its option in `src/config.ts`, a row in the theme README;
+  2. `site/site.config.ts`: switched on, with the site's look in `site/` where it has one; content stays the owner's;
+  3. `starter/`: switched on in `site.config.ts`, a CC0 demo in `src/content/`, a row in the starter README's feature table.
+
+  The feature is done when all three exist and both sites build with it.
+- The template should take a newcomer minutes to adopt: each feature is one line in `starter/site.config.ts`, choices (images, styles, layouts) are options rather than fixed, and the starter README's quick start stays three steps.
 - Publishing the theme and starter: see `docs/theme-and-template.md`. What to build next, and in which order: `docs/roadmap.md`.
 
 ## Design rules
@@ -22,6 +29,7 @@ When moving or editing a post: keep its old slug as the file name, change format
 - **Code blocks**: use a language the highlighter knows; otherwise `text` with a `title`.
 - **Accessible** (WCAG 2.2 AA): real links and buttons, 44 px touch targets, 4.5:1 text contrast, visible focus.
 - **Own assets**: icons and drawings are original or permissively licensed with a notice; third-party brands appear as text links. Standards (ISO, AUTOSAR) are paraphrased and cited.
+- **The site's own look**: theme features stay neutral; `site/` gives them the Kolam identity (palette, the logo's rounded loop and pulli dots in `src/styles/kolam.css` and `src/assets/`). Other sites may be studied for ideas, but they are not named in code, comments or commits.
 
 ## Git
 
@@ -32,7 +40,15 @@ When moving or editing a post: keep its old slug as the file name, change format
 
 ## Done
 
-Both `site` and `starter` build, and `npm run check` and `npm run licenses` pass (CI runs the same on every pull request). For a visible change, look at the affected pages at phone and desktop width, in light and dark mode.
+Every feature is in the three places above. Both `site` and `starter` build (`npm run build`, `npm run build:starter`), and `npm run check` (links and page weight for both, template cleanliness), `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, look at the affected pages at phone and desktop width, in light and dark mode.
+
+## Gotchas
+
+- After changing a Markdown plugin, delete `.astro/` and `node_modules/.astro/` in `site/` and `starter/`: the content cache otherwise serves the old HTML.
+- Theme CSS sits in cascade layers, so Expressive Code's unlayered styles beat it; a rule that must win over them goes after the layers, at the end of `theme.css`.
+- To apply an npm `overrides` entry to a package already in the lock file, run `npm update <package>`; hand-editing `package-lock.json` drops packages.
+- Build-time fetches (GitHub stars, YouTube stills) fall back quietly when offline; check them on a CI build, not only locally.
+- `starter/` takes its address from `GITHUB_REPOSITORY` on Actions; `npm run fresh -w starter` removes its demo content.
 
 ## Why things are this way
 

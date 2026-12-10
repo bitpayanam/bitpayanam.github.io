@@ -3,6 +3,10 @@ name: Checks
 on:
   pull_request:
   workflow_dispatch:
+  # Every Monday, so a newly published advisory fails a run even when no pull request is open.
+  # GitHub runs schedules from the default branch only: this needs `site` as the default branch.
+  schedule:
+    - cron: '23 3 * * 1'  # 03:23 UTC, 08:53 IST
 
 permissions:
   contents: read
@@ -22,11 +26,18 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: No known vulnerabilities in dependencies
+        run: npm audit --audit-level=low
 
       - name: Build site
         run: npm run build -w site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # read-only; raises the API limit for the GitHub stars on /links/
+          CHROME_PATH: /usr/bin/google-chrome  # preinstalled on GitHub's Ubuntu runners; draws Mermaid diagrams
       - name: Build starter (the template must always build)
         run: npm run build -w starter
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
 
       - name: Broken local links
         run: |

@@ -1,0 +1,13 @@
+# Notes for /links/ (switched on with `links` in site.config.ts).
+# Each entry adds a note or a group to one of your GitHub stars, hides it, or adds a link of its own:
+#
+# - repo: owner/name
+#   group: Group heading
+#   note: Your note
+# - repo: owner/other
+#   hide: true
+# - url: https://example.com/page
+#   title: Page title
+#   group: Group heading
+#   note: Your note
+[]

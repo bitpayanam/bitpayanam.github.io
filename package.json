@@ -14,7 +14,13 @@
     "dev": "npm run dev -w site",
     "build": "npm run build -w site",
     "build:starter": "npm run build -w starter",
-    "check": "node scripts/check-links.mjs site/dist && node scripts/check-budget.mjs site/dist && node scripts/check-starter-clean.mjs",
-    "licenses": "node scripts/check-licenses.mjs"
+    "check": "node scripts/check-links.mjs site/dist && node scripts/check-budget.mjs site/dist && node scripts/check-links.mjs starter/dist && node scripts/check-budget.mjs starter/dist && node scripts/check-starter-clean.mjs",
+    "licenses": "node scripts/check-licenses.mjs",
+    "audit": "npm audit --audit-level=low"
+  },
+  "overrides": {
+    "katex": "^0.19.1",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
   }
 }

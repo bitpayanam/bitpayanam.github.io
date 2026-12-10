@@ -1,0 +1,55 @@
+---
+// SPDX-License-Identifier: MIT
+// A classical CAN data frame (11-bit or 29-bit identifier), drawn with the theme's FrameFields.
+// Field sizes follow the frame format of ISO 11898-1; stuff bits and the interframe space are not shown.
+import FrameFields from 'astro-theme-payanam/components/FrameFields.astro';
+
+interface Props {
+  /** Identifier, e.g. 0x123. */
+  id: number;
+  /** 29-bit identifier. */
+  extended?: boolean;
+  /** Data bytes as hex text, e.g. "0A 1F" (0 to 8 bytes). */
+  data?: string;
+  caption?: string;
+}
+const { id, extended = false, data = '', caption } = Astro.props;
+const bytes = data.replace(/0x/gi, '').match(/[0-9a-f]{2}/gi) ?? [];
+if (bytes.length > 8) throw new Error('CanFrame: a classical CAN frame carries at most 8 data bytes');
+const hex = (n: number, w: number) => '0x' + n.toString(16).toUpperCase().padStart(w, '0');
+const idFields = extended
+  ? [
+      { name: 'ID', size: 11, value: hex(id >>> 18, 3), highlight: true },
+      { name: 'SRR', size: 1, value: '1' },
+      { name: 'IDE', size: 1, value: '1' },
+      { name: 'ID ext.', size: 18, value: hex(id & 0x3ffff, 5), highlight: true },
+      { name: 'RTR', size: 1, value: '0' },
+      { name: 'r1', size: 1 },
+      { name: 'r0', size: 1 },
+    ]
+  : [
+      { name: 'ID', size: 11, value: hex(id, 3), highlight: true },
+      { name: 'RTR', size: 1, value: '0' },
+      { name: 'IDE', size: 1, value: '0' },
+      { name: 'r0', size: 1 },
+    ];
+const fields = [
+  { name: 'SOF', size: 1, value: '0' },
+  ...idFields,
+  { name: 'DLC', size: 4, value: String(bytes.length), highlight: true },
+  ...(bytes.length ? [{ name: 'Data', size: bytes.length * 8, value: bytes.join(' ').toUpperCase(), highlight: true }] : []),
+  { name: 'CRC', size: 15 },
+  { name: 'CRC del.', size: 1 },
+  { name: 'ACK', size: 1 },
+  { name: 'ACK del.', size: 1 },
+  { name: 'EOF', size: 7 },
+];
+const title = `${extended ? '29-bit' : '11-bit'} data frame · ID ${hex(id, extended ? 8 : 3)} · ${bytes.length} byte${bytes.length === 1 ? '' : 's'}`;
+---
+
+<FrameFields
+  title={title}
+  fields={fields}
+  caption={caption}
+  note="Field sizes in bits, for a classical CAN data frame as described in ISO 11898-1. Stuff bits and the gap between frames are not shown."
+/>

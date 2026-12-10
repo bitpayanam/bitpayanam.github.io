@@ -1,5 +1,11 @@
 import type { PayanamConfig } from 'astro-theme-payanam';
 import logoSvg from './src/assets/logo.svg?raw';
+// Garden stages drawn as a kolam taking shape: a dot under an open loop, a loop half drawn, a closed loop round its dots.
+import seedSvg from './src/assets/stages/seed.svg?raw';
+import growingSvg from './src/assets/stages/growing.svg?raw';
+import settledSvg from './src/assets/stages/settled.svg?raw';
+// Share-image corner: the logo's loop around each dot of a 3 × 3 pulli grid.
+import ogKolamSvg from './src/assets/og-kolam.svg?raw';
 
 const config: PayanamConfig = {
   title: 'A Bit Payanam',
@@ -27,9 +33,49 @@ const config: PayanamConfig = {
   // Google Search Console ownership check (public value, safe to commit).
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],
+  search: { dialog: true },
+  structuredData: { authorUrl: '/about/' },
+  // A 1200×630 share image per page, in the Kolam palette, with a small Kolam corner.
+  ogImage: { background: '#f7f3ea', text: '#1c1b19', muted: '#5e584e', accent: '#a8441f', accent2: '#1f6f5c', pattern: ogKolamSvg, patternSize: 200 },
+  // Code blocks: the language in each frame; long lines wrap on phones, scroll on wider screens.
+  code: { languageLabel: true, wrap: 'phones' },
+  markdown: {
+    // Drawn when the site is built; Chrome starts only for pages with a ```mermaid block.
+    mermaid: {
+      light: { background: '#fffdf8', primaryColor: '#efe8da', primaryBorderColor: '#5e584e', primaryTextColor: '#1c1b19', secondaryColor: '#f7f3ea', tertiaryColor: '#fffdf8', lineColor: '#5e584e', edgeLabelBackground: '#fffdf8' },
+      dark: { background: '#15231f', primaryColor: '#1e2e29', primaryBorderColor: '#b3ac9f', primaryTextColor: '#ece7dc', secondaryColor: '#0e1a17', tertiaryColor: '#15231f', lineColor: '#b3ac9f', edgeLabelBackground: '#15231f' },
+    },
+    wavedrom: true,
+    math: true,
+    // A YouTube address alone on its line becomes a video; nothing loads from YouTube until it is played.
+    youtube: true,
+  },
+  // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
+  // links: { githubUser: 'rakurame96', title: 'Useful links' },
+  // Learning paths, once the first one is written in src/content/paths/ (add { label: 'Paths', href: '/paths/' } to nav):
+  // paths: { title: 'Paths' },
+  // Home-lab builds at /lab/, once the first is written in src/content/projects/ (add { label: 'Lab', href: '/lab/' } to nav):
+  // projects: { title: 'Lab', slug: 'lab' },
+  // Garden notes, once the first is written in src/content/notes/ (add { label: 'Notes', href: '/notes/' } to nav
+  // and wikilinks: true under markdown):
+  // Tamil pages under /ta/, once the first post with lang: ta is written (put it in src/content/posts/ta/):
+  // locales: { ta: { label: 'தமிழ்', title: '…', description: '…' } },
+  // Page slots: Uses and Colophon are pages (src/content/pages/, draft until written); these three are collections:
+  // til: { title: 'Today I learned' },
+  // journey: { title: 'Journey' },
+  // glossary: { title: 'Glossary' },
+  // notes: { title: 'Notes', stageIcons: { seed: seedSvg, growing: growingSvg, settled: settledSvg } },
   // Turn these on when the accounts exist:
-  // newsletter: { action: 'https://…', title: 'One stop a month from the SDV journey', pitch: '…' },
+  // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.
+  // Optionally let the form redirect after signing up to https://bitpayanam.github.io/newsletter/thanks/
+  // newsletter: {
+  //   action: 'https://app.kit.com/forms/<form-id>/subscriptions',
+  //   title: '…',
+  //   pitch: '…',
+  //   provider: { label: 'Kit', href: 'https://kit.com/privacy' },
+  // },
   // analytics: { goatcounter: 'bitpayanam' },
+  // privacy: { contact: { label: '…', href: 'mailto:…' } },  // switch on together with analytics; write your own words in src/content/pages/privacy.md
   // comments: { giscus: { repo: 'bitpayanam/bitpayanam.github.io', repoId: '…', category: 'Comments', categoryId: '…' } },
 };
 
