@@ -62,7 +62,7 @@ const switchHref = switchLang
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-code-wrap={config.code?.wrap === 'phones' ? 'phones' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

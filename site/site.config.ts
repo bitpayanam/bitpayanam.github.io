@@ -37,6 +37,8 @@ const config: PayanamConfig = {
   structuredData: { authorUrl: '/about/' },
   // A 1200×630 share image per page, in the Kolam palette, with a small Kolam corner.
   ogImage: { background: '#f7f3ea', text: '#1c1b19', muted: '#5e584e', accent: '#a8441f', accent2: '#1f6f5c', pattern: ogKolamSvg, patternSize: 200 },
+  // Code blocks: the language in each frame; long lines wrap on phones, scroll on wider screens.
+  code: { languageLabel: true, wrap: 'phones' },
   markdown: {
     // Drawn when the site is built; Chrome starts only for pages with a ```mermaid block.
     mermaid: {

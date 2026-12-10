@@ -429,3 +429,9 @@
   .site-header, .site-footer, .toc-rail, .newsletter, .no-print { display: none !important; }
   .prose a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.85em; }
 }
+
+/* code.wrap: "phones" — wider screens keep each line whole and scroll sideways.
+   Outside the layers, so it wins over Expressive Code's own (unlayered) styles. */
+@media (min-width: 761px) {
+  [data-code-wrap='phones'] .expressive-code pre.wrap .ec-line .code { white-space: pre; overflow-wrap: normal; }
+}

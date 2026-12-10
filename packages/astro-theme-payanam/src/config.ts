@@ -85,6 +85,16 @@ export interface PayanamConfig {
   /** Search opens in a dialog from the header button and Ctrl/Cmd-K; /search/ stays as fallback. Off when left out. */
   search?: { dialog?: boolean };
   /** Markdown extras, all rendered when the site is built. Off when left out. */
+  /** Code blocks (Expressive Code: highlighting per language and a copy button are always on). */
+  code?: {
+    /** Show the language (e.g. "Rust") in the frame of blocks without a title. Default false. */
+    languageLabel?: boolean;
+    /**
+     * Wrap long lines instead of scrolling sideways: true everywhere, "phones" only on narrow screens.
+     * One block can still set `wrap` or `wrap=false` in its code fence. Default false.
+     */
+    wrap?: boolean | 'phones';
+  };
   markdown?: {
     /** ```mermaid blocks to inline SVG. Needs the optional `mermaid` and `playwright-core` packages and Chrome at build time. */
     mermaid?: boolean | MermaidOptions;

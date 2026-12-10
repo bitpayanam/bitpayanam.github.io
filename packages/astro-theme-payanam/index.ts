@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import type { PayanamConfig } from './src/config.ts';
 import { markdownExtras } from './src/markdown/plugins.ts';
 import { closeMermaid } from './src/markdown/mermaid.ts';
+import { pluginLanguageLabel } from './src/code.ts';
 
 export type { PayanamConfig } from './src/config.ts';
 
@@ -102,6 +103,8 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
             expressiveCode({
               themes: ['github-light', 'github-dark'],
               useDarkModeMediaQuery: true,
+              plugins: config.code?.languageLabel ? [pluginLanguageLabel()] : [],
+              ...(config.code?.wrap ? { defaultProps: { wrap: true, preserveIndent: true } } : {}),
               themeCssSelector: (theme) => `[data-theme='${theme.type}']`,
               styleOverrides: {
                 borderRadius: '12px',
