@@ -3,7 +3,7 @@
 // /paths/<id>/: one learning path as a trail of stops. Written stops link to their posts; planned stops are text only.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getPaths, href, formatDate, PATH_STATUS, type PathInfo } from '../../utils.ts';
+import { getPaths, href, formatDate, postUrl, localeOf, PATH_STATUS, type PathInfo } from '../../utils.ts';
 import config from 'virtual:payanam/config';
 
 export async function getStaticPaths() {
@@ -32,7 +32,7 @@ const latest = [...path.stops].reverse().find((s) => s.post)?.n;
             <span class="path-stop-num">
               Stop {s.n}{s.n === latest && ' · latest'}{!s.post && ' · planned'}
             </span>
-            {s.post ? <a href={href(`/posts/${s.post.id}/`)} class="path-stop-title">{s.title}</a> : <span class="path-stop-title">{s.title}</span>}
+            {s.post ? <a href={postUrl(s.post)} class="path-stop-title" lang={localeOf(s.post)}>{s.title}</a> : <span class="path-stop-title">{s.title}</span>}
             {s.post && <span class="meta">{formatDate(s.post.data.date)}</span>}
             {s.note && <p class="muted">{s.note}</p>}
           </div>

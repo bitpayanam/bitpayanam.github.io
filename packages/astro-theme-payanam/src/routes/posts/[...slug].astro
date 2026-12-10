@@ -1,123 +1,14 @@
 ---
 // SPDX-License-Identifier: MIT
-import { render } from 'astro:content';
-import config from 'virtual:payanam/config';
-import Base from '../../layouts/Base.astro';
-import Newsletter from '../../components/Newsletter.astro';
-import { getPosts, getPaths, href, formatDate, readingMinutes, seriesOf, tagSlug, excerpt, type Post } from '../../utils.ts';
+import PostView from '../../components/PostView.astro';
+import { getPosts, type Post } from '../../utils.ts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
 }
 
-interface Props {
-  post: Post;
-  all: Post[];
-}
-
-const { post, all } = Astro.props;
-const { Content, headings, remarkPluginFrontmatter } = await render(post);
-const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
-const series = seriesOf(post, all);
-const idx = series.findIndex((p) => p.id === post.id);
-const prev = idx > 0 ? series[idx - 1] : undefined;
-const next = idx >= 0 && idx < series.length - 1 ? series[idx + 1] : undefined;
-const seriesName = post.data.seriesTitle ?? series.find((p) => p.data.seriesTitle)?.data.seriesTitle ?? post.data.series;
-const editUrl = config.editBaseUrl && post.filePath ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
-const giscus = config.comments?.giscus;
-const onPaths = (await getPaths()).flatMap((p) => {
-  const stop = p.stops.find((s) => s.post?.id === post.id);
-  return stop ? [{ id: p.entry.id, title: p.entry.data.title, n: stop.n, of: p.stops.length }] : [];
-});
+const { post, all } = Astro.props as { post: Post; all: Post[] };
 ---
 
-<Base
-  jsonLd={{
-    '@type': 'BlogPosting',
-    headline: post.data.title,
-    description: post.data.description ?? excerpt(post.body),
-    datePublished: post.data.date.toISOString(),
-    ...(post.data.updated ? { dateModified: post.data.updated.toISOString() } : {}),
-    keywords: post.data.tags.join(', '),
-    inLanguage: post.data.lang ?? config.lang,
-    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? Astro.url).href,
-  }}
-  og={`posts/${post.id}`} title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
-  <div class="post-layout page">
-      <article class="post-main" lang={post.data.lang} data-pagefind-body>
-        <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>
-          <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href('/posts/')}>Posts</a>
-        </nav>
-        {series.length > 1 && idx >= 0 && (
-          <span class="series-badge" data-pagefind-ignore>Stop {idx + 1} of {series.length} · {seriesName}</span>
-        )}
-        {onPaths.map((p) => (
-          <a class="series-badge path-badge" href={href(`/paths/${p.id}/`)} data-pagefind-ignore>Path · stop {p.n} of {p.of} · {p.title}</a>
-        ))}
-        <h1 style="margin:0.9rem 0 0.75rem">{post.data.title}</h1>
-        {post.data.description && <p class="lead" style="margin-bottom:1rem">{post.data.description}</p>}
-        <div class="meta" style="padding-bottom:1.5rem;border-bottom:1px solid var(--line)" data-pagefind-ignore>
-          <time datetime={post.data.date.toISOString()}>Published {formatDate(post.data.date)}</time>
-          {post.data.updated && <time datetime={post.data.updated.toISOString()}>Updated {formatDate(post.data.updated)}</time>}
-          <span>{readingMinutes(post.body)} min read</span>
-        </div>
-
-        {toc.length > 2 && (
-          <details class="toc-mobile" data-pagefind-ignore>
-            <summary>On this page</summary>
-            <ul class="stack" style="--gap:0.4rem;list-style:none;padding:0.75rem 0 0;margin:0">
-              {toc.map((h) => <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
-            </ul>
-          </details>
-        )}
-
-        <div class="prose" style="margin-top:2rem;max-width:var(--measure)">
-          <Content />
-        </div>
-
-        {(prev || next) && (
-          <nav class="series-nav" aria-label="Series" data-pagefind-ignore>
-            {prev && <a class="card" href={href(`/posts/${prev.id}/`)}><span class="meta">← Previous stop</span><span class="card-title" style="font-size:1rem">{prev.data.title}</span></a>}
-            {next && <a class="card" href={href(`/posts/${next.id}/`)} style="text-align:right"><span class="meta" style="justify-content:flex-end">Next stop →</span><span class="card-title" style="font-size:1rem">{next.data.title}</span></a>}
-          </nav>
-        )}
-
-        <div data-pagefind-ignore class="stack" style="--gap:2rem;margin-top:2.5rem">
-          {post.data.tags.length > 0 && (
-            <ul class="chips" aria-label="Tags">
-              {post.data.tags.map((t) => <li><a class="chip" href={href(`/tags/${tagSlug(t)}/`)}>{t}</a></li>)}
-            </ul>
-          )}
-          <Newsletter />
-          {editUrl && <p class="meta"><a href={editUrl}>Edit this page on GitHub</a></p>}
-          {giscus && (
-            <script
-              is:inline
-              src="https://giscus.app/client.js"
-              data-repo={giscus.repo}
-              data-repo-id={giscus.repoId}
-              data-category={giscus.category}
-              data-category-id={giscus.categoryId}
-              data-mapping="pathname"
-              data-reactions-enabled="1"
-              data-input-position="top"
-              data-theme="preferred_color_scheme"
-              data-loading="lazy"
-              crossorigin="anonymous"
-              async
-            />
-          )}
-        </div>
-      </article>
-
-      {toc.length > 2 ? (
-        <aside class="toc-rail" data-pagefind-ignore>
-          <nav class="toc" aria-label="On this page">
-            <span class="eyebrow" style="color:var(--muted)">On this page</span>
-            {toc.map((h) => <a class={`depth-${h.depth}`} href={`#${h.slug}`}>{h.text}</a>)}
-          </nav>
-        </aside>
-      ) : null}
-  </div>
-</Base>
+<PostView post={post} all={all} />

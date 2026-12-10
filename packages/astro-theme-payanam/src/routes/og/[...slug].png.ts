@@ -4,7 +4,7 @@ import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
 import config from 'virtual:payanam/config';
 import { ogPng, type OgCard } from '../../og.ts';
-import { getPosts, getPaths, getProjects, projectsBase, formatDate, reservedPageIds } from '../../utils.ts';
+import { getAllPosts, getPaths, getProjects, projectsBase, formatDate, reservedPageIds, localeOf } from '../../utils.ts';
 import { getNotes, STAGES } from '../../garden.ts';
 
 export const prerender = true;
@@ -13,11 +13,11 @@ export async function getStaticPaths() {
   const cards: { slug: string; card: Omit<OgCard, 'site' | 'domain'> }[] = [];
   cards.push({ slug: 'index', card: { title: config.description ?? config.title, kicker: config.tagline } });
   const paths = await getPaths();
-  for (const post of await getPosts()) {
+  for (const post of await getAllPosts()) {
     const onPath = paths.flatMap((p) => p.stops.filter((s) => s.post?.id === post.id).map((s) => `Stop ${s.n} of ${p.stops.length} · ${p.entry.data.title}`))[0];
     cards.push({
       slug: `posts/${post.id}`,
-      card: { title: post.data.title, kicker: onPath, meta: [formatDate(post.data.date), ...post.data.tags.slice(0, 3)].join(' · '), lang: post.data.lang },
+      card: { title: post.data.title, kicker: onPath, meta: [formatDate(post.data.date, localeOf(post)), ...post.data.tags.slice(0, 3)].join(' · '), lang: post.data.lang },
     });
   }
   const reserved = reservedPageIds();

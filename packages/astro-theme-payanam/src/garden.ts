@@ -2,7 +2,7 @@
 // Garden notes: links between notes and posts, backlinks with context, and a graph laid out when the site is built.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import config from 'virtual:payanam/config';
-import { getPosts, excerpt, type Post } from './utils.ts';
+import { getAllPosts, excerpt, postUrl, href, type Post } from './utils.ts';
 import { noteSlug, WIKILINK } from './markdown/plugins.ts';
 
 export type Note = CollectionEntry<'notes'>;
@@ -16,7 +16,7 @@ export async function getNotes(): Promise<Note[]> {
   );
 }
 
-export interface Backlink { kind: 'note' | 'post'; id: string; title: string; context: string }
+export interface Backlink { kind: 'note' | 'post'; id: string; url: string; title: string; context: string }
 
 /** Note ids a body links to, in order, without repeats. */
 export function linksIn(body: string | undefined, notes: Map<string, Note>): string[] {
@@ -55,19 +55,19 @@ export function getGarden(): Promise<Garden> {
   cached ??= (async () => {
     const notes = await getNotes();
     const byId = new Map(notes.map((n) => [n.id, n]));
-    const posts: Post[] = await getPosts();
+    const posts: Post[] = await getAllPosts();
     const outgoing = new Map<string, string[]>();
     const backlinks = new Map<string, Backlink[]>(notes.map((n) => [n.id, []]));
-    const add = (kind: 'note' | 'post', id: string, title: string, body: string | undefined) => {
+    const add = (kind: 'note' | 'post', id: string, url: string, title: string, body: string | undefined) => {
       const targets = linksIn(body, byId);
       if (kind === 'note') outgoing.set(id, targets.filter((t) => t !== id));
       for (const t of targets) {
         if (t === id && kind === 'note') continue;
-        backlinks.get(t)?.push({ kind, id, title, context: contextOf(body ?? '', t, byId.get(t)!.data.title) });
+        backlinks.get(t)?.push({ kind, id, url, title, context: contextOf(body ?? '', t, byId.get(t)!.data.title) });
       }
     };
-    for (const n of notes) add('note', n.id, n.data.title, n.body);
-    for (const p of posts) add('post', p.id, p.data.title, p.body);
+    for (const n of notes) add('note', n.id, href(`/notes/${n.id}/`), n.data.title, n.body);
+    for (const p of posts) add('post', p.id, postUrl(p), p.data.title, p.body);
     return { notes, byId, outgoing, backlinks };
   })();
   return cached;

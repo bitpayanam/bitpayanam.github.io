@@ -1,0 +1,16 @@
+---
+// SPDX-License-Identifier: MIT
+// /<locale>/posts/<slug>/: a post written in an extra language.
+import PostView from '../../components/PostView.astro';
+import { getPosts, postSlug, type Post } from '../../utils.ts';
+
+export async function getStaticPaths({ routePattern }: { routePattern: string }) {
+  const locale = routePattern.split('/').filter(Boolean)[0];
+  const posts = await getPosts(locale);
+  return posts.map((post) => ({ params: { slug: postSlug(post) }, props: { post, all: posts } }));
+}
+
+const { post, all } = Astro.props as { post: Post; all: Post[] };
+---
+
+<PostView post={post} all={all} />

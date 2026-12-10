@@ -141,7 +141,18 @@
   /* Extra links live in the menu sheet; there the main links show only once the inline menu is hidden. */
   .has-more .menu-btn { display: inline-flex; }
   .site-header .icon-btn { flex: none; white-space: nowrap; }
+  /* On the narrowest phones the site name gives way (with an ellipsis) before the buttons do. */
+  .brand { min-width: 0; }
+  .brand > span { min-width: 0; }
+  .brand-name, .brand-tagline { overflow: hidden; text-overflow: ellipsis; }
   .has-more .search-kbd { display: none; }
+  .lang-switch { font-weight: 600; }
+  .nav-sheet .nav-lang { display: none; }
+  @media (max-width: 480px) {
+    .lang-switch { display: none; }
+    .nav-sheet .nav-lang { display: flex; }
+  }
+  .also-in { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; padding: 0.6rem 0.9rem; border-radius: 10px; background: var(--chip); font-size: 0.92rem; }
   .nav-sheet-label { margin: 1.25rem 0 0.25rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   @media (min-width: 761px) {
     .has-more:not(.nav-long) .nav-sheet .nav-main { display: none; }

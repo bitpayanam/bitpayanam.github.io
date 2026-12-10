@@ -28,6 +28,8 @@ export const postSchema = z.object({
   pinned: z.boolean().default(false),
   draft: z.boolean().default(false),
   lang: z.string().optional(),
+  /** Id of the post this one translates; links the two versions. */
+  translationOf: z.string().optional(),
 });
 
 /** Frontmatter for files in src/content/pages (about, now, uses…). Each becomes /<file-name>/. */

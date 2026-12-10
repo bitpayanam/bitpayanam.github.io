@@ -40,6 +40,11 @@ function featureRoutes(config: PayanamConfig): Record<string, string> {
   }
   if (config.journey) r['/journey'] = 'journey.astro';
   if (config.glossary) r['/glossary'] = 'glossary.astro';
+  for (const code of Object.keys(config.locales ?? {})) {
+    r[`/${code}`] = 'i18n/home.astro';
+    r[`/${code}/posts`] = 'i18n/posts.astro';
+    r[`/${code}/posts/[...slug]`] = 'i18n/post.astro';
+  }
   if (config.ogImage) r['/og/[...slug].png'] = 'og/[...slug].png.ts';
   if (config.notes) {
     r['/notes'] = 'notes/index.astro';

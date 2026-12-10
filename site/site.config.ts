@@ -54,6 +54,8 @@ const config: PayanamConfig = {
   // projects: { title: 'Lab', slug: 'lab' },
   // Garden notes, once the first is written in src/content/notes/ (add { label: 'Notes', href: '/notes/' } to nav
   // and wikilinks: true under markdown):
+  // Tamil pages under /ta/, once the first post with lang: ta is written (put it in src/content/posts/ta/):
+  // locales: { ta: { label: 'தமிழ்', title: '…', description: '…' } },
   // Page slots: Uses and Colophon are pages (src/content/pages/, draft until written); these three are collections:
   // til: { title: 'Today I learned' },
   // journey: { title: 'Journey' },

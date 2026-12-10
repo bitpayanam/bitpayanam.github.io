@@ -5,7 +5,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import config from 'virtual:payanam/config';
 import Base from '../../layouts/Base.astro';
 import StatusMark from '../../components/StatusMark.astro';
-import { getProjects, getPosts, href, projectsBase, formatDate } from '../../utils.ts';
+import { getProjects, getAllPosts, href, projectsBase, formatDate, postUrl } from '../../utils.ts';
 
 export async function getStaticPaths() {
   return (await getProjects()).map((p) => ({ params: { id: p.id }, props: { project: p } }));
@@ -13,8 +13,8 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props as { project: CollectionEntry<'projects'> };
 const { Content, remarkPluginFrontmatter } = await render(project);
-const posts = await getPosts();
-const related = project.data.posts.map((id) => posts.find((p) => p.id === id)).filter(Boolean) as Awaited<ReturnType<typeof getPosts>>;
+const posts = await getAllPosts();
+const related = project.data.posts.map((id) => posts.find((p) => p.id === id)).filter(Boolean) as Awaited<ReturnType<typeof getAllPosts>>;
 const d = project.data;
 ---
 
@@ -36,7 +36,7 @@ const d = project.data;
       <section class="project-posts" aria-labelledby="project-posts" data-pagefind-ignore>
         <h2 id="project-posts">Posts about this project</h2>
         <ul>
-          {related.map((p) => <li><a href={href(`/posts/${p.id}/`)}>{p.data.title}</a> <span class="meta">{formatDate(p.data.date)}</span></li>)}
+          {related.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a> <span class="meta">{formatDate(p.data.date)}</span></li>)}
         </ul>
       </section>
     )}

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
-import { getPosts, href, tagSlug, type Post } from '../../utils.ts';
+import { getAllPosts, href, tagSlug, type Post } from '../../utils.ts';
 
 export async function getStaticPaths() {
-  const posts = await getPosts();
+  const posts = await getAllPosts();
   const map = new Map<string, { name: string; posts: Post[] }>();
   for (const p of posts) {
     for (const t of p.data.tags) {

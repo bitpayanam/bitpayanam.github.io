@@ -12,10 +12,39 @@ export function href(path: string): string {
   return `${base}${clean}`;
 }
 
-/** Published posts, newest first. Drafts show in `astro dev` only. */
-export async function getPosts(): Promise<Post[]> {
+/** The extra locale a post belongs to (its `lang` is one of `locales`), or undefined for the default language. */
+export function localeOf(post: Post): string | undefined {
+  const l = post.data.lang;
+  return l && config.locales && l in config.locales ? l : undefined;
+}
+
+/** A post's URL slug: its id without a leading locale folder (posts/ta/x.md → x). */
+export function postSlug(post: Post): string {
+  const loc = localeOf(post);
+  return loc ? post.id.replace(new RegExp(`^${loc}/`), '') : post.id;
+}
+
+/** A post's page: /posts/<id>/, or /<locale>/posts/<slug>/ for posts in an extra locale. */
+export function postUrl(post: Post): string {
+  const loc = localeOf(post);
+  return href(loc ? `/${loc}/posts/${postSlug(post)}/` : `/posts/${post.id}/`);
+}
+
+/** Published posts in every language, newest first. Drafts show in `astro dev` only. */
+export async function getAllPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** Published posts in one language (default: the site's), newest first. Without `locales` this is every post. */
+export async function getPosts(locale?: string): Promise<Post[]> {
+  return (await getAllPosts()).filter((p) => localeOf(p) === locale);
+}
+
+/** The same post in another language: linked by `translationOf` in either direction. */
+export function translationsOf(post: Post, all: Post[]): Post[] {
+  const root = post.data.translationOf ?? post.id;
+  return all.filter((p) => p.id !== post.id && (p.id === root || p.data.translationOf === root));
 }
 
 export function tagSlug(tag: string): string {
@@ -46,7 +75,7 @@ export function readingMinutes(body = ''): number {
 }
 
 export function formatDate(date: Date, lang = 'en'): string {
-  return date.toLocaleDateString(lang === 'en' ? 'en-GB' : lang, {
+  return date.toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'ta' ? 'ta-IN' : lang, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -93,7 +122,7 @@ export interface PathInfo {
 /** Learning paths with their stops resolved to posts (empty when paths are switched off). */
 export async function getPaths(): Promise<PathInfo[]> {
   if (!config.paths) return [];
-  const posts = await getPosts();
+  const posts = await getAllPosts();
   const byId = new Map(posts.map((p) => [p.id, p]));
   const entries = await getCollection('paths', ({ data }) => import.meta.env.DEV || !data.draft);
   return entries

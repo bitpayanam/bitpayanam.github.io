@@ -20,6 +20,10 @@ interface Props {
   og?: string;
   /** Structured data for this page (with structuredData on). The home page describes the site and its author by default. */
   jsonLd?: Record<string, unknown>;
+  /** The page's extra locale (e.g. "ta"); left out for the default language. */
+  locale?: string;
+  /** The same page in other languages, for hreflang links and the language switch. */
+  alternates?: { lang: string; href: string }[];
 }
 
 const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false, math = false, og = 'index' } = Astro.props;
@@ -42,7 +46,14 @@ const jsonLd = !sd
       : undefined;
 const pageTitle = title ? `${title} · ${config.title}` : config.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const lang = config.lang ?? 'en';
+const { locale, alternates = [] } = Astro.props;
+const lang = locale ?? config.lang ?? 'en';
+// Language switch: to this page in the other language if it exists, else to that language's home page.
+const codes = Object.keys(config.locales ?? {});
+const switchLang = codes.length === 0 ? undefined : locale ? (config.lang ?? 'en') : codes[0];
+const switchHref = switchLang
+  ? (alternates.find((a) => a.lang === switchLang)?.href ?? href(locale ? '/' : `/${switchLang}/`))
+  : undefined;
 ---
 
 <!doctype html>
@@ -60,6 +71,12 @@ const lang = config.lang ?? 'en';
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {alternates.length > 0 && (
+      <>
+        <link rel="alternate" hreflang={lang} href={new URL(Astro.url.pathname, Astro.site ?? Astro.url).href} />
+        {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site ?? Astro.url).href} />)}
+      </>
+    )}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     {ogImage && (
       <>
@@ -91,7 +108,7 @@ const lang = config.lang ?? 'en';
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <Header locale={locale} switchLang={switchLang} switchHref={switchHref} />
     <main id="main">
       <slot />
     </main>

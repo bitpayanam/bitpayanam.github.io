@@ -41,7 +41,7 @@ const d = note.data;
       <section class="backlinks" aria-labelledby="backlinks" data-pagefind-ignore>
         <h2 id="backlinks">Linked from {backlinks.length} {backlinks.length === 1 ? 'page' : 'pages'}</h2>
         {backlinks.map((b) => (
-          <a class="backlink" href={href(b.kind === 'note' ? `/notes/${b.id}/` : `/posts/${b.id}/`)}>
+          <a class="backlink" href={b.url}>
             <strong>{b.title}</strong>
             <span class="muted">{b.kind === 'post' && <span class="backlink-kind">Post</span>}{b.context}</span>
           </a>
