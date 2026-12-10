@@ -364,6 +364,24 @@
   .log-text { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.93rem; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   @media (pointer: coarse) { .log-title { display: inline-flex; align-items: center; min-height: 44px; } }
 
+  /* How sure a post is (confidence) and questions to check yourself with (checkYourself). */
+  .post-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .confidence-badge { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .confidence-badge svg { width: 1rem; height: 1rem; overflow: visible; }
+  .confidence-badge .ring { fill: none; stroke: currentColor; stroke-width: 2.2; }
+  .confidence-badge .dot { fill: currentColor; }
+  .series-badge.confidence-badge.is-exploring { color: var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); }
+  .check-yourself { margin-top: 2.5rem; padding: 1.25rem 1.25rem 0.75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: var(--measure); }
+  .check-yourself h2 { margin: 0 0 0.5rem; font-size: var(--step-1); }
+  .check-yourself ol { margin: 0; padding-left: 1.4rem; }
+  .check-yourself li { padding: 0.15rem 0; }
+  .check-yourself li + li { border-top: 1px solid var(--line); }
+  .check-yourself summary { cursor: pointer; padding: 0.5rem 0; font-weight: 600; line-height: 1.45; }
+  .check-yourself summary::marker { color: var(--accent); }
+  .check-yourself details p { margin: 0 0 0.75rem; color: var(--muted); }
+  .check-yourself details[open] summary { color: var(--accent); }
+  @media (pointer: coarse) { .check-yourself summary { min-height: 44px; } }
+
   /* Learning paths */
   .path-status { display: inline-flex; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .path-status.in-progress, .path-status.complete { color: var(--ok); }

@@ -5,6 +5,14 @@ date: 2026-01-19
 tags: [embedded, python]
 series: first-steps
 seriesOrder: 2
+confidence: tested
+check:
+  - q: 'Why does the reader pass `errors="replace"` to `decode`?'
+    a: 'A byte that is not valid UTF-8, from noise on the line or a wrong baud rate, becomes a replacement character instead of stopping the reader with an error.'
+  - q: 'What does `timeout=1` change?'
+    a: '`readline()` gives up after one second without a newline and returns what it has read, possibly nothing, so the loop goes round again instead of waiting forever.'
+  - q: 'Both ends print garbage. What do you check first?'
+    a: 'That both ends use the same baud rate and frame format; a mismatch turns every byte into noise.'
 ---
 
 This is a demo post. It shows a diff block, an inline `code` span and a link to a garden note: both ends must agree on the [[baud-rate]].

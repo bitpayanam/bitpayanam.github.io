@@ -68,6 +68,16 @@ export interface PayanamConfig {
     /** Words for the count after each month, e.g. { one: 'stop', other: 'stops' }. Default entry / entries. */
     count?: { one: string; other: string };
   };
+  /**
+   * A post's `confidence` (exploring, tested, settled) as a label above its title. `labels` changes the words,
+   * `notes` the line shown on hover and to screen readers. Off when left out.
+   */
+  confidence?: boolean | {
+    labels?: Partial<Record<'exploring' | 'tested' | 'settled', string>>;
+    notes?: Partial<Record<'exploring' | 'tested' | 'settled', string>>;
+  };
+  /** A post's `check` questions at its end, each answer folded until opened (no script). Off when left out. */
+  checkYourself?: boolean | { title?: string };
   /** Shape of the marks on the home page and posts (written stops, weeks, log entries): "circle" (default) or "diamond", a rounded square on its point. */
   mark?: 'circle' | 'diamond';
   /** Links shown in the footer. */

@@ -55,6 +55,10 @@ export const postSchema = ({ image }: SchemaContext) => z.object({
       caption: z.string().optional(),
     })
     .optional(),
+  /** How sure the post is (option `confidence`): exploring, tested (tried for real) or settled. */
+  confidence: z.enum(['exploring', 'tested', 'settled']).optional(),
+  /** Questions to check yourself with at the end (option `checkYourself`); each answer stays folded until opened. */
+  check: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
 });
 
 /** Frontmatter for files in src/content/pages (about, now, uses…). Each becomes /<file-name>/. */

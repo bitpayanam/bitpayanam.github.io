@@ -63,6 +63,9 @@ const config: PayanamConfig = {
   search: { dialog: true },
   // A Share button on posts: under the title and at the end.
   share: true,
+  // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
+  confidence: true,
+  checkYourself: true,
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path I am on, and a year of writing.
   homeRails: { now: true, path: true, year: true, questions: true, lab: true, term: true },
