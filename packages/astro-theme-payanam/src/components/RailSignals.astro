@@ -21,7 +21,9 @@ const CELL = 20;
 const rows = weeks ? Math.ceil(weeks.length / COLS) : 0;
 const written = weeks?.filter((w) => w.posts > 0).length ?? 0;
 const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const label = weeks && `${written} of the last ${weeks.length} weeks had a post. One dot per week, ${COLS} to a row, oldest first.`;
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+const miles = weeks?.filter((w) => w.milestone).map((w) => ordinal(w.milestone!)) ?? [];
+const label = weeks && `${written} of the last ${weeks.length} weeks had a post. One dot per week, ${COLS} to a row, oldest first.${miles.length ? ` A larger loop marks the ${miles.join(' and ')} post.` : ''}`;
 ---
 
 <aside class="rail rail-right" aria-label="Signals" data-pagefind-ignore>
@@ -38,6 +40,11 @@ const label = weeks && `${written} of the last ${weeks.length} weeks had a post.
               {n > 0 && (
                 <RailMark class="ring" cx={cx} cy={cy} r={6.2 + n * 0.5} style={`stroke-width:${1.1 + n * 0.45}`}>
                   <title>Week of {day(w.start)}: {w.posts} {w.posts === 1 ? 'post' : 'posts'}</title>
+                </RailMark>
+              )}
+              {w.milestone && (
+                <RailMark class="milestone" cx={cx} cy={cy} r={9.6}>
+                  <title>The {ordinal(w.milestone)} post</title>
                 </RailMark>
               )}
               <circle class="dot" cx={cx} cy={cy} r="2.1" />

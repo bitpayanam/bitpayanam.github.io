@@ -66,6 +66,10 @@ const config: PayanamConfig = {
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,
   checkYourself: true,
+  // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
+  postRail: true,
+  // /slashes/: every page in one list, linked from the footer.
+  slashes: true,
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path I am on, and a year of writing.
   homeRails: { now: true, path: true, year: true, questions: true, lab: true, term: true },

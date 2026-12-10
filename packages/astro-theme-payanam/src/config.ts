@@ -48,7 +48,10 @@ export interface PayanamConfig {
     now?: boolean | { title?: string; items?: number };
     /** Left: a learning path's stops, written and planned. Default: the first path in progress. Needs `paths`. */
     path?: boolean | { title?: string; id?: string };
-    /** Right: the last weeks as a grid of dots, 13 to a row, with a ring round each week that has a post. */
+    /**
+     * Right: the last weeks as a grid of dots, 13 to a row, with a ring round each week that has a post, and a larger
+     * dotted loop round the week of the 10th, 25th, 50th, 100th… post.
+     */
     year?: boolean | { title?: string; weeks?: number };
     /** Right: open questions from questions.yaml, then answered ones linked to the post that answers them. */
     questions?: boolean | { title?: string; items?: number };
@@ -78,6 +81,12 @@ export interface PayanamConfig {
   };
   /** A post's `check` questions at its end, each answer folded until opened (no script). Off when left out. */
   checkYourself?: boolean | { title?: string };
+  /**
+   * The left margin of a post on wide screens: where the post sits on its path or in its series ("you are here"),
+   * then what to read next (the path's next post, then posts sharing the most tags). On narrower screens "Read next"
+   * follows the post. Off when left out.
+   */
+  postRail?: boolean | { readNext?: number; readNextTitle?: string };
   /** Shape of the marks on the home page and posts (written stops, weeks, log entries): "circle" (default) or "diamond", a rounded square on its point. */
   mark?: 'circle' | 'diamond';
   /** Links shown in the footer. */
@@ -200,6 +209,8 @@ export interface PayanamConfig {
   til?: { title?: string; intro?: string };
   /** /journey/: a timeline from the `journey` collection. Off when left out. */
   journey?: { title?: string; intro?: string };
+  /** /slashes/: every page of the site in one list, your pages (about, now, uses…) first, then the sections; linked from the footer. Off when left out. */
+  slashes?: boolean | { title?: string; intro?: string };
   /** /glossary/: terms from the `glossary` collection. Off when left out. */
   glossary?: { title?: string; intro?: string };
   /** A 1200×630 share image for every post, page and note, made at build time. Off when left out. */

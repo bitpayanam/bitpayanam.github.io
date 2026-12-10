@@ -327,7 +327,8 @@
   .rail-abbr { display: block; font-weight: 400; }
   .rail-title .demo-chip { margin-left: 0.4rem; }
   .year-grid { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
-  .year-grid .ring { pointer-events: all; }
+  .year-grid .ring, .year-grid .milestone { pointer-events: all; }
+  .rail .milestone { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 2 2; }
   @media (pointer: coarse) {
     .rail-list a, .rail-lead a, .rail-title a { display: inline-flex; align-items: center; min-height: 44px; }
     .rail-list { gap: 0; }
@@ -381,6 +382,39 @@
   .check-yourself details p { margin: 0 0 0.75rem; color: var(--muted); }
   .check-yourself details[open] summary { color: var(--accent); }
   @media (pointer: coarse) { .check-yourself summary { min-height: 44px; } }
+
+  /* A post's left margin (postRail) and "Read next" at its end on narrower screens. */
+  .post-layout > .post-rail { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; width: min(100%, 17rem); box-sizing: border-box; padding-inline: 1.25rem 2rem; display: flex; flex-direction: column; gap: 2rem; }
+  .post-rail .rail-block { border-left: 2px solid var(--line); padding-left: 0.9rem; }
+  .post-rail .ring { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .post-rail .dot { fill: var(--muted); }
+  .post-rail .planned { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
+  .trail { list-style: none; margin: 0.2rem 0 0; padding: 0; display: grid; gap: 0.35rem; font-size: 0.9rem; line-height: 1.35; }
+  .trail li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: 0.45rem; align-items: start; }
+  .trail-mark { width: 1.1rem; height: 1.1rem; margin-top: 0.05rem; overflow: visible; }
+  .trail a { color: var(--text); text-decoration: none; }
+  .trail a:hover { color: var(--accent); text-decoration: underline; }
+  .trail .is-here { font-weight: 650; }
+  .trail .is-planned { color: var(--muted); }
+  .read-next { margin-top: 2.5rem; max-width: var(--measure); }
+  .read-next ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+  .read-next a { font-weight: 600; text-decoration: none; }
+  .read-next a:hover { text-decoration: underline; }
+  @media (pointer: coarse) { .trail a, .read-next a, .post-rail .rail-list a { display: inline-flex; align-items: center; min-height: 44px; } }
+  @media (max-width: 1279px) { .post-layout > .post-rail { display: none; } }
+  @media (min-width: 1280px) { .read-next { display: none; } }
+  @media (min-width: 1280px) and (min-height: 700px) { .post-layout > .post-rail { position: sticky; top: 1.5rem; } }
+
+  /* /slashes/: every page by its address. */
+  .slashes-head { margin: 2.25rem 0 0.25rem; }
+  .slashes { margin: 0; }
+  .slashes > div { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: 0.25rem 1.25rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+  .slashes dt a { text-decoration: none; }
+  .slashes dt code { font-size: 0.92rem; color: var(--accent); background: none; padding: 0; }
+  .slashes dt .demo-chip { margin-left: 0.4rem; }
+  .slashes dd { margin: 0; color: var(--muted); }
+  @media (max-width: 36rem) { .slashes > div { grid-template-columns: 1fr; } }
+  @media (pointer: coarse) { .slashes dt a { display: inline-flex; align-items: center; min-height: 44px; } }
 
   /* Learning paths */
   .path-status { display: inline-flex; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }

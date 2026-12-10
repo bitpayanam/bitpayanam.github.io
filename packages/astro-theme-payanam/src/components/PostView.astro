@@ -10,6 +10,7 @@ import ShareButton from './ShareButton.astro';
 import { getPaths, getAllPosts, href, formatDate, readingMinutes, seriesOf, tagSlug, excerpt, localeOf, postUrl, translationsOf, type Post } from '../utils.ts';
 import { t, languageName } from '../i18n.ts';
 import RailMark from './RailMark.astro';
+import PostRail from './PostRail.astro';
 
 interface Props {
   post: Post;
@@ -67,6 +68,35 @@ const checks = config.checkYourself ? post.data.check : [];
 const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || 'Check yourself';
 const inline = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+// The left margin on wide screens (option `postRail`), and "Read next" at the end on narrower ones: the next stop
+// on the post's path, then posts that share the most tags with it, newest first.
+const paths = await getPaths();
+const myPath = paths.find((p) => p.stops.some((s) => s.post?.id === post.id));
+const railOpt = typeof config.postRail === 'object' ? config.postRail : {};
+const trail = !config.postRail
+  ? undefined
+  : myPath
+    ? {
+        kind: 'On the road',
+        title: myPath.entry.data.title,
+        url: href(`/paths/${myPath.entry.id}/`),
+        stops: myPath.stops.map((st) => ({ title: st.title, url: st.post && st.post.id !== post.id ? postUrl(st.post) : undefined, here: st.post?.id === post.id })),
+      }
+    : series.length > 1 && idx >= 0
+      ? { kind: 'Series', title: seriesName ?? '', stops: series.map((p) => ({ title: p.data.title, url: p.id === post.id ? undefined : postUrl(p), here: p.id === post.id })) }
+      : undefined;
+const pathNext = myPath?.stops.slice(myPath.stops.findIndex((st) => st.post?.id === post.id) + 1).find((st) => st.post)?.post;
+// A post of your own never points to demo posts; posts already in the trail or the series card are left out.
+const sameLang = all.filter((p) => p.id !== post.id && localeOf(p) === loc && (post.data.demo || !p.data.demo));
+const inTrail = myPath ? myPath.stops.flatMap((st) => (st.post ? [st.post.id] : [])) : series.map((p) => p.id);
+const taken = new Set([post.id, next?.id, pathNext?.id, ...(config.postRail ? inTrail : [])].filter(Boolean));
+const related = sameLang
+  .map((p) => ({ p, shared: p.data.tags.filter((tg) => post.data.tags.includes(tg)).length }))
+  .filter((r) => r.shared > 0 && !taken.has(r.p.id))
+  .sort((a, b) => b.shared - a.shared || b.p.data.date.valueOf() - a.p.data.date.valueOf())
+  .map((r) => r.p);
+const readNext = config.postRail ? [...(pathNext && pathNext.id !== next?.id ? [pathNext] : []), ...related].slice(0, railOpt.readNext ?? 3) : [];
+const readNextTitle = railOpt.readNextTitle ?? 'Read next';
 const onPaths = (await getPaths()).flatMap((p) => {
   const stop = p.stops.find((s) => s.post?.id === post.id);
   return stop ? [{ id: p.entry.id, title: p.entry.data.title, n: stop.n, of: p.stops.length }] : [];
@@ -196,6 +226,15 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </nav>
         )}
 
+        {readNext.length > 0 && (
+          <nav class="read-next" aria-label={readNextTitle} data-pagefind-ignore>
+            <h2 class="rail-title">{readNextTitle}</h2>
+            <ul>
+              {readNext.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}
+            </ul>
+          </nav>
+        )}
+
         {config.share && (
           <div class="share-end" data-pagefind-ignore>
             <ShareButton title={post.data.title} url={pageUrl} lang={lang} variant="wide" />
@@ -229,6 +268,8 @@ const onPaths = (await getPaths()).flatMap((p) => {
           )}
         </div>
       </article>
+
+      {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} />}
 
       {toc.length > 2 ? (
         <aside class="toc-rail" data-pagefind-ignore>

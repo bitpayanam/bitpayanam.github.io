@@ -68,21 +68,26 @@ export async function currentPath(id?: string): Promise<PathInfo | undefined> {
 export interface WritingWeek {
   start: Date;
   posts: number;
+  /** The 10th, 25th, 50th… post was published this week. */
+  milestone?: number;
 }
 
 /**
  * The last `weeks` weeks (Monday to Sunday, UTC), oldest first, each with its number of published posts in every
  * language. The last week is the one the site is built in, so the grid moves on only when the site is built.
  */
-export async function writingYear(weeks = 52, now = new Date()): Promise<WritingWeek[]> {
+export async function writingYear(weeks = 52, now = new Date(), milestones: number[] = [10, 25, 50, 100, 200, 500]): Promise<WritingWeek[]> {
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const monday = today - ((new Date(today).getUTCDay() + 6) % 7) * DAY;
   const first = monday - (weeks - 1) * WEEK;
   const out: WritingWeek[] = Array.from({ length: weeks }, (_, i) => ({ start: new Date(first + i * WEEK), posts: 0 }));
-  for (const post of await getAllPosts()) {
+  const posts = (await getAllPosts()).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+  posts.forEach((post, k) => {
     const i = Math.floor((post.data.date.valueOf() - first) / WEEK);
-    if (i >= 0 && i < weeks) out[i].posts++;
-  }
+    if (i < 0 || i >= weeks) return;
+    out[i].posts++;
+    if (milestones.includes(k + 1)) out[i].milestone = k + 1;
+  });
   return out;
 }
 

@@ -1,0 +1,48 @@
+---
+// SPDX-License-Identifier: MIT
+// A post page's left margin on wide screens (option `postRail`): where the post sits on its path or in its
+// series, with "you are here", then what to read next.
+import type { Post } from '../utils.ts';
+import { postUrl } from '../utils.ts';
+import RailMark from './RailMark.astro';
+
+export interface TrailStop {
+  title: string;
+  url?: string;
+  here: boolean;
+}
+interface Props {
+  trail?: { title: string; url?: string; kind: string; stops: TrailStop[] };
+  next: Post[];
+  nextTitle: string;
+}
+const { trail, next, nextTitle } = Astro.props;
+---
+
+<aside class="post-rail" aria-label="Where this post sits" data-pagefind-ignore>
+  {trail && (
+    <section class="rail-block">
+      <h2 class="rail-title">{trail.kind}</h2>
+      <p class="rail-lead">{trail.url ? <a href={trail.url}>{trail.title}</a> : trail.title}</p>
+      <ol class="trail">
+        {trail.stops.map((s) => (
+          <li class:list={[s.here && 'is-here', !s.url && !s.here && 'is-planned']} aria-current={s.here ? 'page' : undefined}>
+            <svg class="trail-mark" viewBox="0 0 20 20" aria-hidden="true">
+              {s.url || s.here ? <RailMark class="ring" cx={10} cy={10} r={6.2} /> : <RailMark class="planned" cx={10} cy={10} r={5.4} />}
+              {s.here && <circle class="dot" cx="10" cy="10" r="2.3" />}
+            </svg>
+            {s.here ? <span>{s.title}<span class="visually-hidden"> (this post)</span></span> : s.url ? <a href={s.url}>{s.title}</a> : <span>{s.title}<span class="visually-hidden"> (planned)</span></span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+  {next.length > 0 && (
+    <section class="rail-block">
+      <h2 class="rail-title">{nextTitle}</h2>
+      <ul class="rail-list">
+        {next.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
+</aside>
