@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import config from 'virtual:payanam/config';
 import Base from '../layouts/Base.astro';
 import Newsletter from './Newsletter.astro';
+import ShareButton from './ShareButton.astro';
 import { getPaths, getAllPosts, href, formatDate, readingMinutes, seriesOf, tagSlug, excerpt, localeOf, postUrl, translationsOf, type Post } from '../utils.ts';
 import { t, languageName } from '../i18n.ts';
 
@@ -29,6 +30,7 @@ const next = idx >= 0 && idx < series.length - 1 ? series[idx + 1] : undefined;
 const seriesName = post.data.seriesTitle ?? series.find((p) => p.data.seriesTitle)?.data.seriesTitle ?? post.data.series;
 const editUrl = config.editBaseUrl && post.filePath ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
 const giscus = config.comments?.giscus;
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const onPaths = (await getPaths()).flatMap((p) => {
   const stop = p.stops.find((s) => s.post?.id === post.id);
   return stop ? [{ id: p.entry.id, title: p.entry.data.title, n: stop.n, of: p.stops.length }] : [];
@@ -44,7 +46,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
     ...(post.data.updated ? { dateModified: post.data.updated.toISOString() } : {}),
     keywords: post.data.tags.join(', '),
     inLanguage: post.data.lang ?? config.lang,
-    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? Astro.url).href,
+    mainEntityOfPage: pageUrl,
   }}
   og={`posts/${post.id}`}
   image={post.data.image}
@@ -67,6 +69,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
           <time datetime={post.data.date.toISOString()}>{t('published', lang)} {formatDate(post.data.date, lang)}</time>
           {post.data.updated && <time datetime={post.data.updated.toISOString()}>{t('updated', lang)} {formatDate(post.data.updated, lang)}</time>}
           <span>{t('minRead', lang, { n: readingMinutes(post.body) })}</span>
+          {config.share && <ShareButton title={post.data.title} url={pageUrl} lang={lang} />}
         </div>
         {alternates.map((a) => (
           <p class="also-in" data-pagefind-ignore>
@@ -93,6 +96,12 @@ const onPaths = (await getPaths()).flatMap((p) => {
             {prev && <a class="card" href={postUrl(prev)}><span class="meta">{t('previousStop', lang)}</span><span class="card-title" style="font-size:1rem">{prev.data.title}</span></a>}
             {next && <a class="card" href={postUrl(next)} style="text-align:right"><span class="meta" style="justify-content:flex-end">{t('nextStop', lang)}</span><span class="card-title" style="font-size:1rem">{next.data.title}</span></a>}
           </nav>
+        )}
+
+        {config.share && (
+          <div class="share-end" data-pagefind-ignore>
+            <ShareButton title={post.data.title} url={pageUrl} lang={lang} variant="wide" />
+          </div>
         )}
 
         <div data-pagefind-ignore class="stack" style="--gap:2rem;margin-top:2.5rem">

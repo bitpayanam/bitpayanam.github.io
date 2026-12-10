@@ -431,6 +431,20 @@
   .series-badge { display: inline-flex; padding: 0.2rem 0.75rem; border-radius: 999px; background: color-mix(in oklab, var(--ok) 9%, transparent); color: var(--ok); font-size: 0.8rem; font-weight: 600; text-decoration: none; }
   .series-nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
   .series-nav a { flex: 1 1 14rem; }
+  /* Share button (option `share`): a pill at the end of the line under the title, and a wide button after the post. */
+  .share-btn[hidden] { display: none; }
+  .share-btn { gap: 0.45rem; font: inherit; cursor: pointer; }
+  .share-compact { position: relative; display: inline-flex; align-items: center; margin-left: auto; min-height: 2rem; padding: 0 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; }
+  .share-compact { margin-block: -0.3rem; }
+  .share-compact::before { content: ''; position: absolute; inset: -0.4rem -0.2rem; }
+  .share-compact svg { width: 16px; height: 16px; color: var(--accent); }
+  .share-compact:hover, .share-wide:hover { border-color: var(--accent); }
+  .share-btn.is-done { border-color: var(--ok); }
+  .share-btn.is-done svg { color: var(--ok); }
+  .share-end { margin-top: 2.5rem; }
+  .share-wide { width: 100%; gap: 0.6rem; }
+  .share-wide svg { color: var(--accent); }
+  .share-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 @media print {
@@ -443,3 +457,24 @@
 @media (min-width: 761px) {
   [data-code-wrap='phones'] .expressive-code pre.wrap .ec-line .code { white-space: pre; overflow-wrap: normal; }
 }
+
+/* Code blocks on phones: a size down from 14 px and narrower side padding, so a typical command line fits. */
+@media (max-width: 760px) {
+  .expressive-code { --ec-codeFontSize: 0.8125rem; --ec-codePadInl: 1rem; }
+}
+/* Copy button: a 44 px target with a small visible box. In a block with a title bar it sits in that bar,
+   so it never covers the first line of code; untitled blocks keep it in the top corner.
+   `.frame` in each selector outranks Expressive Code's own button rules. */
+.expressive-code .frame .copy button { width: 2.75rem; height: 2.75rem; background: transparent; }
+.expressive-code .frame .copy button::before { display: none; }
+.expressive-code .frame .copy button div { inset: 0.6rem; border-radius: 6px; }
+.expressive-code .frame .copy button::after { margin: 0.85rem; }
+.expressive-code .frame:is(.has-title, .is-terminal) .copy {
+  inset-block-start: 0;
+  inset-inline-end: 0.25rem;
+  block-size: calc(var(--ec-uiPadBlk) * 2 + var(--ec-uiFontSize) * var(--ec-uiLineHt, 1.65) + var(--ec-brdWd));
+  align-items: center;
+}
+.expressive-code .frame:is(.has-title, .is-terminal) .copy button { align-self: center; height: 2.25rem; }
+.expressive-code .frame:is(.has-title, .is-terminal) .copy button div { inset-block: 0.35rem; }
+.expressive-code .frame:is(.has-title, .is-terminal) .copy button::after { margin-block: 0.6rem; }

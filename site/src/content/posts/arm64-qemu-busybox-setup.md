@@ -11,6 +11,14 @@ Exploring core embedded concepts often starts by building a functional operating
 
 By the end of this walkthrough, you will have compiled a custom Linux kernel, built a minimal static userland using BusyBox, packaged it into an initramfs, and booted the entire system seamlessly within the QEMU emulator. We will also cover setting up kernel-level debugging using GDB.
 
+| What | Used in this guide |
+| :--- | :--- |
+| Host | Ubuntu 24.04 on x86_64 |
+| Kernel | Linux stable `v6.6` |
+| Userland | BusyBox from its Git repository, built static |
+| Emulator | QEMU from the Ubuntu packages (`qemu-system-aarch64`, `virt` machine) |
+| Compiler | GCC cross toolchain `aarch64-linux-gnu`; Clang/LLVM optional |
+
 ---
 
 ## 1. Preparing the Environment and Source Code
@@ -67,7 +75,14 @@ sudo apt install -y \
 
 On Ubuntu 24.04, `qemu-system-arm` provides the `qemu-system-aarch64` command.
 
-### Filing and Packaging Utilities
+### Clang/LLVM (Optional)
+Only needed for the `LLVM=1` commands in step 3. `LLVM=1` builds with `clang`, links with `ld.lld` and uses the `llvm-` binary tools, so all three packages are required. One Clang binary builds for every architecture the kernel supports, so this path does not need the GNU cross toolchain for the kernel.
+
+```bash
+sudo apt install -y clang lld llvm
+```
+
+### File and Packaging Utilities
 These tools are necessary for packaging our `initramfs` filesystem archive later in the guide.
 
 ```bash
@@ -314,7 +329,7 @@ continue
 
 ---
 
-## 10. Compiling C Code for AARCH64
+## 10. Compiling C Code for ARM64
 
 Want to write your own custom applications for your new OS? The following command demonstrates how to cross-compile a C file statically for the target ARM64 architecture so that it can execute freely within the QEMU environment without relying on shared object files.
 
@@ -372,6 +387,13 @@ Integrating a heavy `systemd` environment requires:
   ```text
   init=/lib/systemd/systemd
   ```
+
+---
+
+## Troubleshooting
+
+* **BusyBox build stops with `'sha1_process_block64_shaNI' undeclared`**: set `CONFIG_SHA1_HWACCEL=n` and `CONFIG_SHA256_HWACCEL=n` in `busybox/.config` ([step 4](#4-busybox-the-minimal-userland)).
+* **`/dev/null` or other device nodes are missing after boot**: the automount option does not apply to an initramfs, so `/init` must mount devtmpfs itself ([step 6](#6-the-first-user-process-init)).
 
 ---
 

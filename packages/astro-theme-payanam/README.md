@@ -80,6 +80,7 @@ Each is off until its option is set. Features that read a collection also need t
 | Option | What it adds | Collection |
 | --- | --- | --- |
 | `search: { dialog: true }` | Search in a dialog from the header button and Ctrl/Cmd-K; its files load on first open | |
+| `share: true` | A Share button on posts, under the title and at the end: the share sheet on phones, a copied link elsewhere | |
 | `privacy: {}` | `/privacy/`: your words from `pages/privacy.md`, then the services switched on | |
 | `newsletter.provider` | "Sent with …" under the form; `/newsletter/thanks/` to redirect to | |
 | `links: { githubUser }` | `/links/`: your public GitHub stars plus notes and groups | `links` (`links.yaml`) |

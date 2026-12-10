@@ -35,6 +35,8 @@ const config: PayanamConfig = {
   social: [{ label: 'GitHub', href: 'https://github.com/' }],
   licenseNote: 'Code MIT · Words CC BY 4.0',
   search: { dialog: true },
+  // A Share button on posts: under the title and at the end.
+  share: true,
   structuredData: { authorUrl: '/about/' },
   ogImage: { pattern: true },
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.

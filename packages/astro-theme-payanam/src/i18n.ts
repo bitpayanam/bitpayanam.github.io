@@ -18,6 +18,9 @@ const WORDS = {
     nextStop: 'Next stop →',
     alsoIn: 'Also in {language}:',
     search: 'Search',
+    share: 'Share',
+    shareThisPost: 'Share this post',
+    linkCopied: 'Link copied',
   },
   ta: {
     language: 'தமிழ்',
@@ -34,6 +37,9 @@ const WORDS = {
     nextStop: 'அடுத்த நிறுத்தம் →',
     alsoIn: 'தமிழிலும் படிக்க:',
     search: 'தேடல்',
+    share: 'பகிர்',
+    shareThisPost: 'இந்தப் பதிவைப் பகிர்',
+    linkCopied: 'இணைப்பு நகலெடுக்கப்பட்டது',
   },
 } as const;
 
