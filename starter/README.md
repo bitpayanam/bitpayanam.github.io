@@ -56,6 +56,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | Feature | Option | Content |
 | --- | --- | --- |
 | Search (Ctrl/⌘ K) | `search` | built from every page |
+| Share button on posts (share sheet on phones, copy link elsewhere) | `share` | every post |
 | Code blocks: language name, wrap on phones, copy button | `code` | ```` ```rust ```` fences |
 | Diagrams and maths | `markdown` (`mermaid`, `wavedrom`, `math`) | ```` ```mermaid ````, `$x^2$` |
 | YouTube videos that load nothing until played | `markdown.youtube` | a YouTube address on its own line |

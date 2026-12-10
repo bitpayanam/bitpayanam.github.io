@@ -1,0 +1,86 @@
+---
+// SPDX-License-Identifier: MIT
+// Share a post: the device's own share sheet where there is one, otherwise the address is copied.
+// Hidden until its script runs, so a page without JavaScript shows no dead button.
+import { t } from '../i18n.ts';
+
+interface Props {
+  title: string;
+  url: string;
+  lang?: string;
+  /** "compact": icon and one word, for the line under the title; "wide": a full-width button at the end. */
+  variant?: 'compact' | 'wide';
+}
+
+const { title, url, lang, variant = 'compact' } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['share-btn', variant === 'wide' ? 'btn share-wide' : 'share-compact']}
+  data-share-url={url}
+  data-share-title={title}
+  data-copied={t('linkCopied', lang)}
+  hidden
+>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"></path>
+    <path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"></path>
+  </svg>
+  <span class="share-label">{variant === 'wide' ? t('shareThisPost', lang) : t('share', lang)}</span>
+  <span class="share-status" role="status" aria-live="polite"></span>
+</button>
+
+<script>
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return ok;
+    }
+  }
+
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.share-btn')) {
+    btn.hidden = false;
+    const label = btn.querySelector<HTMLElement>('.share-label')!;
+    const status = btn.querySelector<HTMLElement>('.share-status')!;
+    const original = label.textContent ?? '';
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const url = btn.dataset.shareUrl ?? location.href;
+      const title = btn.dataset.shareTitle ?? document.title;
+      // Phones and tablets: the system share sheet (WhatsApp, LinkedIn, Messages, …).
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title, url });
+          return;
+        } catch (err) {
+          if ((err as DOMException).name === 'AbortError') return;
+        }
+      }
+      // Desktop, or no share sheet: copy the address and say so.
+      if (await copy(url)) {
+        const done = btn.dataset.copied ?? 'Link copied';
+        label.textContent = done;
+        status.textContent = done;
+        btn.classList.add('is-done');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          label.textContent = original;
+          status.textContent = '';
+          btn.classList.remove('is-done');
+        }, 2000);
+      }
+    });
+  }
+</script>

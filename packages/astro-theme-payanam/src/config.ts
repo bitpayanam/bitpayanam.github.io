@@ -84,6 +84,11 @@ export interface PayanamConfig {
   };
   /** Search opens in a dialog from the header button and Ctrl/Cmd-K; /search/ stays as fallback. Off when left out. */
   search?: { dialog?: boolean };
+  /**
+   * A Share button on posts, under the title and at the end: the device's share sheet on phones,
+   * a copied link elsewhere. Its small script loads only on post pages. Default false.
+   */
+  share?: boolean;
   /** Markdown extras, all rendered when the site is built. Off when left out. */
   /** Code blocks (Expressive Code: highlighting per language and a copy button are always on). */
   code?: {
