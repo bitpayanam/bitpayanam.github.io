@@ -32,7 +32,18 @@ const onPaths = (await getPaths()).flatMap((p) => {
 });
 ---
 
-<Base og={`posts/${post.id}`} title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
+<Base
+  jsonLd={{
+    '@type': 'BlogPosting',
+    headline: post.data.title,
+    description: post.data.description ?? excerpt(post.body),
+    datePublished: post.data.date.toISOString(),
+    ...(post.data.updated ? { dateModified: post.data.updated.toISOString() } : {}),
+    keywords: post.data.tags.join(', '),
+    inLanguage: post.data.lang ?? config.lang,
+    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? Astro.url).href,
+  }}
+  og={`posts/${post.id}`} title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <div class="post-layout page">
       <article class="post-main" lang={post.data.lang} data-pagefind-body>
         <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>

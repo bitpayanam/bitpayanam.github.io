@@ -18,10 +18,28 @@ interface Props {
   math?: boolean;
   /** Which share image to use, e.g. "posts/my-post" for /og/posts/my-post.png. Default: the home page's. */
   og?: string;
+  /** Structured data for this page (with structuredData on). The home page describes the site and its author by default. */
+  jsonLd?: Record<string, unknown>;
 }
 
 const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false, math = false, og = 'index' } = Astro.props;
 const ogImage = config.ogImage ? new URL(href(`/og/${og}.png`), Astro.site ?? Astro.url).href : undefined;
+const abs = (p: string) => new URL(href(p), Astro.site ?? Astro.url).href;
+const sd = config.structuredData;
+const person = sd && {
+  '@type': 'Person',
+  name: config.author,
+  ...(sd.authorUrl ? { url: abs(sd.authorUrl) } : {}),
+  ...((sd.sameAs ?? config.social?.map((s) => s.href))?.length ? { sameAs: sd.sameAs ?? config.social!.map((s) => s.href) } : {}),
+};
+const isHome = Astro.url.pathname === href('/') || Astro.url.pathname === href('/').replace(/\/$/, '');
+const jsonLd = !sd
+  ? undefined
+  : Astro.props.jsonLd
+    ? { '@context': 'https://schema.org', ...Astro.props.jsonLd, author: Astro.props.jsonLd.author ?? person, ...(ogImage ? { image: ogImage } : {}) }
+    : isHome
+      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, url: abs('/'), description: config.description, inLanguage: config.lang ?? 'en', publisher: person, author: person }
+      : undefined;
 const pageTitle = title ? `${title} · ${config.title}` : config.title;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const lang = config.lang ?? 'en';
@@ -42,6 +60,7 @@ const lang = config.lang ?? 'en';
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     {ogImage && (
       <>
         <meta property="og:image" content={ogImage} />

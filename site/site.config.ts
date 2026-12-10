@@ -34,6 +34,7 @@ const config: PayanamConfig = {
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],
   search: { dialog: true },
+  structuredData: { authorUrl: '/about/' },
   // A 1200×630 share image per page, in the Kolam palette.
   ogImage: { background: '#f7f3ea', text: '#1c1b19', muted: '#5e584e', accent: '#a8441f', accent2: '#1f6f5c', pattern: ogKolamSvg },
   markdown: {

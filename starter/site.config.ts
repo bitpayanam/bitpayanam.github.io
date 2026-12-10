@@ -30,6 +30,7 @@ const config: PayanamConfig = {
   social: [{ label: 'GitHub', href: 'https://github.com/' }],
   licenseNote: 'Code MIT · Words CC BY 4.0',
   search: { dialog: true },
+  structuredData: { authorUrl: '/about/' },
   ogImage: true,
   markdown: { mermaid: true, wavedrom: true, math: true, wikilinks: true },
   // Add githubUser to list your public GitHub stars as well.
