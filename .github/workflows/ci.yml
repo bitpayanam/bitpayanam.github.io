@@ -3,6 +3,10 @@ name: Checks
 on:
   pull_request:
   workflow_dispatch:
+  # Every Monday, so a newly published advisory fails a run even when no pull request is open.
+  # GitHub runs schedules from the default branch only: this needs `site` as the default branch.
+  schedule:
+    - cron: '23 3 * * 1'  # 03:23 UTC, 08:53 IST
 
 permissions:
   contents: read
