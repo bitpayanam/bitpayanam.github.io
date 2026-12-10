@@ -29,6 +29,11 @@ function featureRoutes(config: PayanamConfig): Record<string, string> {
   if (config.privacy) r['/privacy'] = 'privacy.astro';
   if (config.newsletter) r['/newsletter/thanks'] = 'newsletter/thanks.astro';
   if (config.links) r['/links'] = 'links.astro';
+  if (config.projects) {
+    const slug = config.projects.slug ?? 'projects';
+    r[`/${slug}`] = 'projects/index.astro';
+    r[`/${slug}/[id]`] = 'projects/[id].astro';
+  }
   if (config.paths) {
     r['/paths'] = 'paths/index.astro';
     r['/paths/[id]'] = 'paths/[id].astro';

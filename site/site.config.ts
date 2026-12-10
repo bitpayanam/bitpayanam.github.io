@@ -41,6 +41,8 @@ const config: PayanamConfig = {
   // links: { githubUser: 'rakurame96', title: 'Useful links' },
   // Learning paths, once the first one is written in src/content/paths/ (add { label: 'Paths', href: '/paths/' } to nav):
   // paths: { title: 'Paths' },
+  // Home-lab builds at /lab/, once the first is written in src/content/projects/ (add { label: 'Lab', href: '/lab/' } to nav):
+  // projects: { title: 'Lab', slug: 'lab' },
   // Turn these on when the accounts exist:
   // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.
   // Optionally let the form redirect after signing up to https://bitpayanam.github.io/newsletter/thanks/

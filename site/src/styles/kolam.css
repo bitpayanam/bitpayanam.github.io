@@ -44,3 +44,18 @@
 .path-bar > span {
   background: radial-gradient(circle, var(--bg) 1.2px, transparent 1.6px) 0 50% / 8px 8px repeat-x, var(--ok);
 }
+
+/* Project status: the same rounded loop on its point, filled, half-traced, open or closed with a dot. */
+.status-dot {
+  border-radius: 38%;
+  transform: rotate(45deg);
+}
+.status-mark.is-paused .status-dot {
+  background: linear-gradient(135deg, currentColor 50%, transparent 50%);
+}
+.status-mark.is-done .status-dot {
+  background: radial-gradient(circle, var(--surface) 0 1.4px, var(--ok) 1.8px);
+}
+.status-mark.is-done .status-dot::after {
+  display: none;
+}

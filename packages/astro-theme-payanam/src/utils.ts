@@ -112,3 +112,26 @@ export async function getPaths(): Promise<PathInfo[]> {
 }
 
 export const PATH_STATUS = { planned: 'Planned', 'in-progress': 'In progress', complete: 'Complete' } as const;
+
+export const PROJECT_STATUS = {
+  active: 'Active',
+  paused: 'Paused',
+  idea: 'Idea',
+  done: 'Done',
+} as const;
+/** Order of the groups on the projects page. */
+export const PROJECT_GROUPS = [
+  ['active', 'Active'],
+  ['paused', 'Paused'],
+  ['idea', 'Ideas'],
+  ['done', 'Done'],
+] as const;
+
+export const projectsBase = () => `/${config.projects?.slug ?? 'projects'}`;
+
+export async function getProjects(): Promise<CollectionEntry<'projects'>[]> {
+  if (!config.projects) return [];
+  return (await getCollection('projects', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+  );
+}

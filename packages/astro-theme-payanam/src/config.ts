@@ -20,6 +20,8 @@ export interface PayanamConfig {
   logoSvg?: string;
   /** Header navigation. */
   nav: Link[];
+  /** More links, shown only in the menu sheet; with any, the menu button shows at every width. */
+  navMore?: Link[];
   /** Home page hero. */
   hero?: {
     kicker?: string;

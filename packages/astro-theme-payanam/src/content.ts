@@ -79,3 +79,19 @@ export const pathSchema = z.object({
 });
 
 export const pathsLoader = (base = './src/content/paths') => glob({ pattern: '**/*.md', base });
+
+/** A project or lab build. Its Markdown body is the write-up. */
+export const projectSchema = z.object({
+  title: z.string(),
+  description: z.string().optional(),
+  status: z.enum(['idea', 'active', 'paused', 'done']).default('idea'),
+  started: z.coerce.date().optional(),
+  hardware: z.array(z.string()).default([]),
+  repo: z.string().url().optional(),
+  /** Ids of posts about this project. */
+  posts: z.array(z.string()).default([]),
+  order: z.number().default(0),
+  draft: z.boolean().default(false),
+});
+
+export const projectsLoader = (base = './src/content/projects') => glob({ pattern: '**/*.{md,mdx}', base });

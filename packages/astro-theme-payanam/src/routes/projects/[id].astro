@@ -1,0 +1,44 @@
+---
+// SPDX-License-Identifier: MIT
+// One project: status, hardware, repository, write-up and the posts about it.
+import { render, type CollectionEntry } from 'astro:content';
+import config from 'virtual:payanam/config';
+import Base from '../../layouts/Base.astro';
+import StatusMark from '../../components/StatusMark.astro';
+import { getProjects, getPosts, href, projectsBase, formatDate } from '../../utils.ts';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((p) => ({ params: { id: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props as { project: CollectionEntry<'projects'> };
+const { Content, remarkPluginFrontmatter } = await render(project);
+const posts = await getPosts();
+const related = project.data.posts.map((id) => posts.find((p) => p.id === id)).filter(Boolean) as Awaited<ReturnType<typeof getPosts>>;
+const d = project.data;
+---
+
+<Base title={d.title} description={d.description} math={Boolean(remarkPluginFrontmatter?.hasMath)}>
+  <article class="prose-wrap page" data-pagefind-body>
+    <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>
+      <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href(`${projectsBase()}/`)}>{config.projects?.title ?? 'Projects'}</a>
+    </nav>
+    <StatusMark status={d.status} />
+    <h1 style="margin:0.9rem 0 0.75rem">{d.title}</h1>
+    {d.description && <p class="lead">{d.description}</p>}
+    <dl class="project-facts" data-pagefind-ignore>
+      {d.started && <div><dt>Started</dt><dd>{formatDate(d.started)}</dd></div>}
+      {d.hardware.length > 0 && <div><dt>Hardware</dt><dd>{d.hardware.join(', ')}</dd></div>}
+      {d.repo && <div><dt>Repository</dt><dd><a href={d.repo}>{d.repo.replace(/^https?:\/\//, '')}</a></dd></div>}
+    </dl>
+    <div class="prose" style="margin-top:1.5rem"><Content /></div>
+    {related.length > 0 && (
+      <section class="project-posts" aria-labelledby="project-posts" data-pagefind-ignore>
+        <h2 id="project-posts">Posts about this project</h2>
+        <ul>
+          {related.map((p) => <li><a href={href(`/posts/${p.id}/`)}>{p.data.title}</a> <span class="meta">{formatDate(p.data.date)}</span></li>)}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>

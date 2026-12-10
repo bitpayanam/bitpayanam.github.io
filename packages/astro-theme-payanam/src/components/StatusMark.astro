@@ -1,0 +1,9 @@
+---
+// SPDX-License-Identifier: MIT
+// A project status as a word and a dot whose shape also differs (filled, half, hollow, ticked), so colour is not the only cue.
+import { PROJECT_STATUS } from '../utils.ts';
+interface Props { status: keyof typeof PROJECT_STATUS }
+const { status } = Astro.props;
+---
+
+<span class:list={['status-mark', `is-${status}`]}><span class="status-dot" aria-hidden="true"></span>{PROJECT_STATUS[status]}</span>

@@ -15,7 +15,7 @@ const neutralMark =
   '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="3.5" fill="var(--accent)"/></svg>';
 ---
 
-<header class:list={["site-header", config.nav.length > 5 && "nav-long"]}>
+<header class:list={['site-header', config.nav.length > 5 && 'nav-long', config.navMore?.length && 'has-more']}>
   <div class="wrap">
     <a class="brand" href={href('/')}>
       <Fragment set:html={config.logoSvg ?? neutralMark} />
@@ -47,7 +47,13 @@ const neutralMark =
       </button>
     </div>
     <a href={href('/')}>Home</a>
-    {config.nav.map((item) => <a href={href(item.href)}>{item.label}</a>)}
+    {config.nav.map((item) => <a href={href(item.href)} class="nav-main">{item.label}</a>)}
+    {config.navMore?.length && (
+      <>
+        <p class="nav-sheet-label">More</p>
+        {config.navMore.map((item) => <a href={href(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>)}
+      </>
+    )}
   </nav>
 </header>
 
