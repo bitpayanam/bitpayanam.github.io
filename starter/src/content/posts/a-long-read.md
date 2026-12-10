@@ -3,9 +3,14 @@ title: 'A long read: keeping a lab notebook'
 description: 'A long-form demo post with many sections, pictures, wide tables and long code, to see how a long article reads on every screen.'
 date: 2026-03-04
 tags: [notes, habits, long-read]
+author: 'Demo Writer'
+cover:
+  src: ./images/notebook-cover.jpg
+  alt: An open notebook on a desk, handwritten notes on the left page and a rising line chart sketched on the right, with a pencil and a mug
+  caption: A cover picture is optional. This post turns it on in its front matter.
 ---
 
-This is a demo post. It is long on purpose: many sections and sub-sections, two pictures, a wide table, nested lists and long code blocks. On a wide screen the contents list follows you down the page; on a phone it sits at the top, folded.
+This is a demo post. It is long on purpose: many sections and sub-sections, a cover picture and two more pictures, an author line, a wide table, nested lists and long code blocks. On a wide screen the contents list follows you down the page; on a phone it sits at the top, folded.
 
 ![A notebook page with a date, three lines of notes and a small sketch](./images/notebook-page.svg)
 

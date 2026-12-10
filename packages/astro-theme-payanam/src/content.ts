@@ -2,6 +2,7 @@
 import { glob, file } from 'astro/loaders';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { z } from 'astro/zod';
+import type { SchemaContext } from 'astro/content/config';
 import { parse as parseYaml } from 'yaml';
 
 /** Reads a YAML list into a collection; each entry's id comes from `idOf`. */
@@ -14,8 +15,11 @@ const yamlList = (path: string, idOf: (e: Record<string, unknown>, i: number) =>
     },
   });
 
-/** Frontmatter for files in src/content/posts. */
-export const postSchema = z.object({
+/**
+ * Frontmatter for files in src/content/posts. A function, as Astro allows, so that `cover` can take a
+ * picture next to the post; pass it as it is: `schema: postSchema`.
+ */
+export const postSchema = ({ image }: SchemaContext) => z.object({
   /** Set on entries that come from the demo content (option `demo`). */
   demo: z.boolean().optional(),
   title: z.string(),
@@ -35,6 +39,22 @@ export const postSchema = z.object({
   translationOf: z.string().optional(),
   /** Share image of your own for this post, e.g. "/images/my-post.png" in public/ or a full URL; replaces the drawn one. */
   image: z.string().optional(),
+  /**
+   * Show the author in the date line: true for the site's `author` (linked to `structuredData.authorUrl`,
+   * else to /about/ when that page exists), or a name for a guest post. Off when left out.
+   */
+  author: z.union([z.boolean(), z.string().min(1)]).optional(),
+  /**
+   * A picture under the title, at the text's width, shown 16:9 (cropped from the centre). `src` is a file
+   * next to the post, e.g. ./images/cover.png; `alt` describes it. Without `image`, it is also the share image.
+   */
+  cover: z
+    .object({
+      src: image(),
+      alt: z.string().min(1, 'cover.alt describes the picture for people who cannot see it'),
+      caption: z.string().optional(),
+    })
+    .optional(),
 });
 
 /** Frontmatter for files in src/content/pages (about, now, uses…). Each becomes /<file-name>/. */
