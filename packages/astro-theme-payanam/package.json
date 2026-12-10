@@ -40,6 +40,7 @@
     "@fontsource/noto-sans-tamil": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro-expressive-code": "^0.44.4",
+    "harfbuzzjs": "^1.6.4",
     "json5": "^2.2.3",
     "katex": "^0.19.1",
     "onml": "^2.5.0",

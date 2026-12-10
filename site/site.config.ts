@@ -4,6 +4,8 @@ import logoSvg from './src/assets/logo.svg?raw';
 import seedSvg from './src/assets/stages/seed.svg?raw';
 import growingSvg from './src/assets/stages/growing.svg?raw';
 import settledSvg from './src/assets/stages/settled.svg?raw';
+// Share-image corner: the logo's loop around each dot of a 3 × 3 pulli grid.
+import ogKolamSvg from './src/assets/og-kolam.svg?raw';
 
 const config: PayanamConfig = {
   title: 'A Bit Payanam',
@@ -32,6 +34,8 @@ const config: PayanamConfig = {
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],
   search: { dialog: true },
+  // A 1200×630 share image per page, in the Kolam palette.
+  ogImage: { background: '#f7f3ea', text: '#1c1b19', muted: '#5e584e', accent: '#a8441f', accent2: '#1f6f5c', pattern: ogKolamSvg },
   markdown: {
     // Drawn when the site is built; Chrome starts only for pages with a ```mermaid block.
     mermaid: {
