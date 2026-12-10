@@ -46,7 +46,7 @@ tags: [notes]
 ---
 ```
 
-Optional fields: `updated`, `series`, `seriesTitle`, `seriesOrder`, `pinned`, `draft`, `image` (a share image of your own).
+Optional fields: `updated`, `series`, `seriesTitle`, `seriesOrder`, `pinned`, `draft`, `image` (a share image of your own), `author` (`true` for your name in the date line, or a guest's name), `cover` (`src`, `alt`, optional `caption`: a picture under the title).
 `writing-toolkit.md` shows every kind of Markdown a post can use: headings, quotes, footnotes, checklists, tables, code blocks.
 Use `.mdx` instead of `.md` to place components (byte dumps, bit fields, frames) in a post; `bytes-and-bits.mdx` shows how.
 
@@ -58,6 +58,8 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | --- | --- | --- |
 | Search (Ctrl/⌘ K) | `search` | built from every page |
 | Share button on posts (share sheet on phones, copy link elsewhere) | `share` | every post |
+| Author name in the date line, per post | `author` in a post's front matter | `a-long-read.md` |
+| Cover picture under the title, per post (also its share image) | `cover` in a post's front matter | `a-long-read.md` |
 | Contents list beside posts centred in the window (wide screens) | `tocRail` | posts with 3+ headings |
 | Code blocks: language name, wrap on phones, copy button | `code` | ```` ```rust ```` fences |
 | Diagrams and maths | `markdown` (`mermaid`, `wavedrom`, `math`) | ```` ```mermaid ````, `$x^2$` |

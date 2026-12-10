@@ -133,6 +133,20 @@ const inspect = async (mobile) => {
     }
     scrollTo(0, 0);
   }
+  // 8. A post's cover picture keeps to the text's width, and its author line never pushes Share off the date's row.
+  const cover = document.querySelector('.post-cover img');
+  const prose = document.querySelector('.prose');
+  if (cover && prose && visible(cover)) {
+    const c = cover.getBoundingClientRect(), t = prose.getBoundingClientRect();
+    if (c.right > t.right + 1 || c.left < t.left - 1) out.push(`cover picture wider than the text (${Math.round(c.left)}–${Math.round(c.right)} vs ${Math.round(t.left)}–${Math.round(t.right)})`);
+  }
+  const byline = document.querySelector('.post-byline'), share = document.querySelector('.share-compact'), date = byline?.parentElement.querySelector('time');
+  if (byline && date) {
+    const b = byline.getBoundingClientRect(), d = date.getBoundingClientRect();
+    // Narrow: the name has a row of its own. Wider: name, date and Share share one row.
+    if (vw < 576 && Math.abs(b.top - d.top) < 2) out.push('author line shares the date row on a narrow screen');
+    if (vw >= 576 && share && visible(share)) { const s = share.getBoundingClientRect(); if ((s.top + s.bottom) / 2 > d.bottom) out.push('author line pushes Share below the date'); }
+  }
   return out;
 };
 

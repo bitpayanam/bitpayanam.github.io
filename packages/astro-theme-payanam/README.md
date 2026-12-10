@@ -81,6 +81,8 @@ Each is off until its option is set. Features that read a collection also need t
 | Option | What it adds | Collection |
 | --- | --- | --- |
 | `search: { dialog: true }` | Search in a dialog from the header button and Ctrl/Cmd-K; its files load on first open | |
+| Post field `author` | `author: true` shows the site's `author` in the date line ("By …"), linked to `structuredData.authorUrl`, else to /about/ when that page exists; `author: 'Name'` credits a guest (no link). Off for posts without it | |
+| Post field `cover` | `cover: { src: ./images/x.jpg, alt, caption? }`: a picture under the title at the text's width, 16:9 (cropped from the centre; a 1600×900 picture is not cropped), resized to WebP in up to four widths and loaded first. Without `image`, it is also the post's share image. Off for posts without it | |
 | `share: true` | A Share button on posts, under the title and at the end: the share sheet on phones, a copied link elsewhere | |
 | `tocRail: 'centre'` | On wide screens, the contents list beside a post sits at the middle of the window instead of the top, held where its longest state is centred so it does not move while reading (default `'top'`) | |
 | `privacy: {}` | `/privacy/`: your words from `pages/privacy.md`, then the services switched on | |

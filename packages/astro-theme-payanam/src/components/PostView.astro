@@ -1,7 +1,8 @@
 ---
 // SPDX-License-Identifier: MIT
 // A post page; used by /posts/<id>/ and, for posts in an extra locale, /<locale>/posts/<slug>/.
-import { render } from 'astro:content';
+import { render, getEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
 import config from 'virtual:payanam/config';
 import Base from '../layouts/Base.astro';
 import Newsletter from './Newsletter.astro';
@@ -36,6 +37,19 @@ const seriesName = post.data.seriesTitle ?? series.find((p) => p.data.seriesTitl
 const editUrl = config.editBaseUrl && post.filePath && !post.data.demo ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
 const giscus = config.comments?.giscus;
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+// Author in the date line, when the post asks for it: true for the site's author, or a guest's name.
+const by = post.data.author;
+const authorName = by === true ? config.author : typeof by === 'string' ? by : undefined;
+const about = by === true && !config.structuredData?.authorUrl ? await getEntry('pages', 'about') : undefined;
+const authorUrl = by === true ? (config.structuredData?.authorUrl ?? (about && !about.data.draft ? '/about/' : undefined)) : undefined;
+// A cover picture under the title; without a share image of the post's own, it becomes the share image too.
+const cover = post.data.cover;
+const coverWidths = cover ? [480, 800, 1200, 1600].filter((w) => w <= cover.src.width) : [];
+// The share copy is cut to 1200×630 from the centre, the shape link previews use.
+const coverImg = cover && !post.data.image ? await getImage({ src: cover.src, width: 1200, height: 630, fit: 'cover', position: 'center', format: 'jpg' }) : undefined;
+if (cover && cover.src.width < 1200) console.warn(`[payanam] ${post.id}: cover is ${cover.src.width} px wide; 1200 px or more stays sharp on large screens and in link previews.`);
+const coverShare = coverImg && new URL(coverImg.src, Astro.site ?? Astro.url).href;
+const coverShareSize = coverImg && { width: Number(coverImg.attributes.width), height: Number(coverImg.attributes.height) };
 const onPaths = (await getPaths()).flatMap((p) => {
   const stop = p.stops.find((s) => s.post?.id === post.id);
   return stop ? [{ id: p.entry.id, title: p.entry.data.title, n: stop.n, of: p.stops.length }] : [];
@@ -53,9 +67,12 @@ const onPaths = (await getPaths()).flatMap((p) => {
     keywords: post.data.tags.join(', '),
     inLanguage: post.data.lang ?? config.lang,
     mainEntityOfPage: pageUrl,
+    ...(typeof by === 'string' ? { author: { '@type': 'Person', name: by } } : {}),
   }}
   og={`posts/${post.id}`}
-  image={post.data.image}
+  image={post.data.image ?? coverShare}
+  imageSize={post.data.image ? undefined : coverShareSize}
+  imageAlt={post.data.image ? undefined : cover?.alt}
   locale={loc}
   alternates={alternates} title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <div class="post-layout page">
@@ -72,11 +89,27 @@ const onPaths = (await getPaths()).flatMap((p) => {
         <h1 style="margin:0.9rem 0 0.75rem">{post.data.title}</h1>
         {post.data.description && <p class="lead" style="margin-bottom:1rem">{post.data.description}</p>}
         <div class="meta" style="padding-bottom:1.5rem;border-bottom:1px solid var(--line)" data-pagefind-ignore>
+          {authorName && (
+            <span class="post-byline">{t('by', lang)} {authorUrl ? <a href={href(authorUrl)} rel="author">{authorName}</a> : <span class="post-author">{authorName}</span>}</span>
+          )}
           <time datetime={post.data.date.toISOString()}>{t('published', lang)} {formatDate(post.data.date, lang)}</time>
           {post.data.updated && <time datetime={post.data.updated.toISOString()}>{t('updated', lang)} {formatDate(post.data.updated, lang)}</time>}
           <span>{t('minRead', lang, { n: readingMinutes(post.body) })}</span>
           {config.share && <ShareButton title={post.data.title} url={pageUrl} lang={lang} />}
         </div>
+        {cover && (
+          <figure class="post-cover">
+            <Image
+              src={cover.src}
+              alt={cover.alt}
+              widths={coverWidths.length ? coverWidths : [cover.src.width]}
+              sizes="(min-width: 50rem) 46rem, calc(100vw - 2.5rem)"
+              loading="eager"
+              fetchpriority="high"
+            />
+            {cover.caption && <figcaption>{cover.caption}</figcaption>}
+          </figure>
+        )}
         {alternates.map((a) => (
           <p class="also-in" data-pagefind-ignore>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8M13 21l4-10 4 10M14.5 17h5"></path></svg>
