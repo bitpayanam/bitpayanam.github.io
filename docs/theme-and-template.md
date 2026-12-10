@@ -41,3 +41,7 @@ Until the theme is published, keeping all three here lets one pull request chang
 2. In `starter/package.json`, change `"astro-theme-payanam": "*"` to the published version.
 3. Move `starter/` into its own repository, mark it as a **Template repository**, run `npm install` there to create its lockfile, and give it the theme's documentation as its README.
 4. Before publishing: run `npm run licenses -- --notices` to refresh THIRD_PARTY_NOTICES.md, and run a trademark search on the name.
+
+## Pending work (11 Dec 2026)
+
+Before moving out, in order: let the site run about three months and fix only bugs in the theme; freeze option names and shapes for 0.1.0 (`homeRails`, `homeLog`, `mark`, `postRail`, `slashes`, `confidence`, `checkYourself` are the newest); close the known gaps (journey ids from position can collide between own and demo entries in `withDemo()`; Tamil words for the newest labels to be confirmed; home side columns are English only); add a CHANGELOG and split the theme README into "start here" and "all options". Then: the owner creates `bitpayanam/payanam` and `bitpayanam/payanam-starter`, shares both with the Claude GitHub App and sets up an npm account with 2FA, and the steps above follow.
