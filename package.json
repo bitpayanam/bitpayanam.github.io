@@ -15,7 +15,8 @@
     "build": "npm run build -w site",
     "build:starter": "npm run build -w starter",
     "check": "node scripts/check-links.mjs site/dist && node scripts/check-budget.mjs site/dist && node scripts/check-starter-clean.mjs",
-    "licenses": "node scripts/check-licenses.mjs"
+    "licenses": "node scripts/check-licenses.mjs",
+    "audit": "npm audit --audit-level=low"
   },
   "overrides": {
     "katex": "^0.19.1"

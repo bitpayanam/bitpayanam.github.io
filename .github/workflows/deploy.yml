@@ -32,6 +32,7 @@ jobs:
       - run: npm run build -w site
         env:
           GITHUB_TOKEN: ${{ github.token }}  # read-only; raises the API limit for the GitHub stars on /links/
+          CHROME_PATH: /usr/bin/google-chrome  # preinstalled on GitHub's Ubuntu runners; draws Mermaid diagrams
       - run: node scripts/check-links.mjs site/dist
       - run: node scripts/check-budget.mjs site/dist
       - uses: actions/upload-pages-artifact@v5
