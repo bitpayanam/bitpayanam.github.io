@@ -32,7 +32,7 @@ const WORDS = {
     latestPosts: 'சமீபத்திய பதிவுகள்',
     allPosts: 'அனைத்துப் பதிவுகள்',
     noPosts: 'இன்னும் பதிவுகள் இல்லை.',
-    by: 'எழுதியவர்:',
+    by: 'By',
     published: 'வெளியீடு',
     updated: 'புதுப்பிப்பு',
     minRead: '{n} நிமிட வாசிப்பு',
