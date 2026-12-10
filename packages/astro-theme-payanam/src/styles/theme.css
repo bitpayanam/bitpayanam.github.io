@@ -515,9 +515,17 @@
   .share-compact { margin-block: -0.3rem; }
   .share-compact::before { content: ''; position: absolute; inset: -0.4rem -0.2rem; }
   .share-compact svg { width: 16px; height: 16px; color: var(--accent); }
-  /* Narrow screens: the date line fits one row. "Published" and the Share word stay for screen readers;
+  /* The date line. On narrow screens it is a grid: the author on a row of its own, then the date and
+     reading time on the left (wrapping there if a language needs the room) and Share always beside them. */
+  .post-when { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  @media (max-width: 36rem) {
+    .post-dateline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; }
+    .post-dateline .post-byline { grid-column: 1 / -1; }
+    .post-dateline .share-compact { margin-left: 0; }
+  }
+  /* Phones: the date line fits one row. "Published" and the Share word stay for screen readers;
      Share shows its word again while it reports a copied link. */
-  @media (max-width: 25rem) {
+  @media (max-width: 30rem) {
     .date-label-published, .share-compact:not(.is-done) .share-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .share-compact:not(.is-done) { min-width: 2.75rem; justify-content: center; padding: 0; }
   }

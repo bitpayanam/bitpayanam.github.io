@@ -88,18 +88,20 @@ const onPaths = (await getPaths()).flatMap((p) => {
         ))}
         <h1 style="margin:0.9rem 0 0.75rem">{post.data.title}</h1>
         {post.data.description && <p class="lead" style="margin-bottom:1rem">{post.data.description}</p>}
-        <div class="meta" style="padding-bottom:1.5rem;border-bottom:1px solid var(--line)" data-pagefind-ignore>
+        <div class="meta post-dateline" style="padding-bottom:1.5rem;border-bottom:1px solid var(--line)" data-pagefind-ignore>
           {authorName && (
             <span class="post-byline">{t('by', lang)} {authorUrl ? <a href={href(authorUrl)} rel="author">{authorName}</a> : <span class="post-author">{authorName}</span>}</span>
           )}
           {/* One date: the update when there is one, else the publish date. On narrow screens "Published" is
               left to screen readers, so the row fits; "Updated" always shows. JSON-LD keeps both dates. */}
-          {post.data.updated ? (
-            <time class="post-date" datetime={post.data.updated.toISOString()}><span class="date-label">{t('updated', lang)}</span> {formatDate(post.data.updated, lang)}</time>
-          ) : (
-            <time class="post-date" datetime={post.data.date.toISOString()}><span class="date-label date-label-published">{t('published', lang)}</span> {formatDate(post.data.date, lang)}</time>
-          )}
-          <span>{t('minRead', lang, { n: readingMinutes(post.body) })}</span>
+          <span class="post-when">
+            {post.data.updated ? (
+              <time class="post-date" datetime={post.data.updated.toISOString()}><span class="date-label">{t('updated', lang)}</span> {formatDate(post.data.updated, lang)}</time>
+            ) : (
+              <time class="post-date" datetime={post.data.date.toISOString()}><span class="date-label date-label-published">{t('published', lang)}</span> {formatDate(post.data.date, lang)}</time>
+            )}
+            <span>{t('minRead', lang, { n: readingMinutes(post.body) })}</span>
+          </span>
           {config.share && <ShareButton title={post.data.title} url={pageUrl} lang={lang} />}
         </div>
         {cover && (
