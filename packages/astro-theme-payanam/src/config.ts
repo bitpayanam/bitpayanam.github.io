@@ -53,7 +53,7 @@ export interface PayanamConfig {
      * dotted loop round the week of the 10th, 25th, 50th, 100th… post.
      */
     year?: boolean | { title?: string; weeks?: number };
-    /** Right: open questions from questions.yaml, then answered ones linked to the post that answers them. */
+    /** Right: open questions from questions.yaml, then answered ones linked to the post that answers them. Your own only, once there are any. */
     questions?: boolean | { title?: string; items?: number };
     /** Left: projects being worked on (active, paused, ideas), with the date of their last post. Needs `projects`. */
     lab?: boolean | { title?: string; items?: number };

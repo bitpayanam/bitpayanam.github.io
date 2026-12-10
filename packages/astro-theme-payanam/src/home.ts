@@ -185,9 +185,6 @@ export async function journeyLog(limit = 8, demo: 'mixed' | 'folded' = 'mixed'):
   return { months, folded: fold ? entries.length - own.length : 0 };
 }
 
-/** Own entries first, then demo ones. */
-const ownFirst = <T extends { data: { demo?: boolean } }>(list: T[]) => [...list.filter((e) => !e.data.demo), ...list.filter((e) => e.data.demo)];
-
 export interface Term {
   term: string;
   abbr?: string;
@@ -226,7 +223,9 @@ export async function questions(max = 4): Promise<Question[]> {
   }
   const posts = await getAllPosts();
   const byId = new Map(posts.map((p) => [p.id, p]));
-  const rows = ownFirst(list).map((e) => {
+  // Your own questions only, once you have any; until then the demo ones.
+  const mine = list.filter((e) => !e.data.demo);
+  const rows = (mine.length ? mine : list).map((e) => {
     const post = e.data.answer ? byId.get(e.data.answer) : undefined;
     if (e.data.answer && !post) console.warn(`[payanam] questions.yaml: no post "${e.data.answer}" for "${e.data.question}".`);
     return { e, post };
