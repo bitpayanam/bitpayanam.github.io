@@ -94,7 +94,8 @@ Each is off until its option is set. Features that read a collection also need t
 | `ogImage` | A 1200×630 share image per page. `pattern: true` adds a dot-grid corner, or pass your own SVG; `patternSize` (80–400, default 200); `image: '/share.png'` uses one image of yours for every page instead. A post or page can set its own with `image` in its front matter | |
 | `structuredData` | JSON-LD: WebSite and Person on the home page, BlogPosting on posts | |
 | `locales: { ta: { label: 'தமிழ்' } }` | Posts with `lang: ta` under `/ta/`, a language switch, `translationOf` links | |
-| `navMore` | Extra links that live only in the menu sheet | |
+| `navMore` | Extra links that live only in the menu | |
+| `menuStyle` | How the menu opens: `card` under the menu button (default), `panel` under the header, `sheet` from the bottom | |
 
 MDX components, imported in `.mdx` posts: `HexDump`, `BitField`, `FrameFields` and `Exchange` from
 `astro-theme-payanam/components/<Name>.astro`. They render to plain HTML; wide ones scroll on phones.

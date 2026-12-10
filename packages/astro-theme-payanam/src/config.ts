@@ -22,6 +22,12 @@ export interface PayanamConfig {
   nav: Link[];
   /** More links, shown only in the menu sheet; with any, the menu button shows at every width. */
   navMore?: Link[];
+  /**
+   * How the menu opens on phones (and holds navMore on wider screens):
+   * "card" a small card under the menu button (default), "panel" a panel under the header,
+   * "sheet" a sheet from the bottom of the screen, within reach of the thumb.
+   */
+  menuStyle?: 'card' | 'panel' | 'sheet';
   /** Home page hero. */
   hero?: {
     kicker?: string;

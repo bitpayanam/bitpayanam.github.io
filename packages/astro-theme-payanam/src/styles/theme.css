@@ -126,9 +126,24 @@
   .nav-inline a:hover, .nav-inline a[aria-current='page'] { color: var(--text); border-bottom-color: var(--accent); }
   .icon-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 0.9rem; text-decoration: none; cursor: pointer; }
   .menu-btn { display: none; }
-  .nav-sheet { inset: 0 0 auto auto; width: min(100vw, 22rem); height: 100dvh; margin: 0; border: 0; border-left: 1px solid var(--line); padding: 1rem 1.25rem; background: var(--bg); color: var(--text); }
-  .nav-sheet::backdrop { background: rgb(0 0 0 / 0.4); }
-  .nav-sheet a { display: flex; align-items: center; min-height: 3.25rem; border-bottom: 1px solid var(--line); color: var(--text); font-size: 1.25rem; font-weight: 600; text-decoration: none; }
+  /* The menu: a popover sized to its links. card (default) under the menu button, panel under the header, sheet from the bottom. */
+  .nav-sheet { margin: 0; height: auto; max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--text); }
+  .nav-sheet::backdrop { background: rgb(0 0 0 / 0.25); }
+  .nav-sheet a { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: var(--text); font-size: 1.02rem; font-weight: 500; text-decoration: none; }
+  .nav-sheet a:hover { color: var(--accent); }
+  .nav-sheet a[aria-current='page'] { color: var(--accent); font-weight: 650; }
+  .nav-sheet a[aria-current='page']::after { content: ''; width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: currentColor; }
+  .nav-sheet-close { display: flex; justify-content: flex-end; }
+  .nav-sheet.menu-card { inset: 4.4rem max(1.25rem, calc((100vw - var(--column)) / 2)) auto auto; width: min(16rem, calc(100vw - 2.5rem)); padding: 0.35rem 0.6rem; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 36px rgb(0 0 0 / 0.18); }
+  .menu-card .nav-sheet-close { position: absolute; top: 0.35rem; right: 0.35rem; opacity: 0; pointer-events: none; }
+  .menu-card .nav-sheet-close:focus-within { opacity: 1; pointer-events: auto; }
+  .menu-card a { padding: 0 0.5rem; }
+  .menu-card a + a { border-top: 1px solid var(--line); }
+  .nav-sheet.menu-panel, .nav-sheet.menu-sheet { width: 100%; max-width: none; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem max(1.25rem, calc((100vw - var(--column)) / 2)) 1rem; }
+  .nav-sheet.menu-panel { inset: 4.1rem 0 auto 0; border-bottom: 1px solid var(--line); }
+  .nav-sheet.menu-sheet { inset: auto 0 0 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  :is(.menu-panel, .menu-sheet) .nav-sheet-close, :is(.menu-panel, .menu-sheet) .nav-sheet-label { grid-column: 1 / -1; }
+  :is(.menu-panel, .menu-sheet) a { padding: 0 0.9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   @media (max-width: 760px) {
     .nav-inline, .search-label { display: none; }
     .menu-btn { display: inline-flex; }
@@ -153,7 +168,7 @@
     .nav-sheet .nav-lang { display: flex; }
   }
   .also-in { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0; padding: 0.6rem 0.9rem; border-radius: 10px; background: var(--chip); font-size: 0.92rem; }
-  .nav-sheet-label { margin: 1.25rem 0 0.25rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .nav-sheet-label { margin: 0.75rem 0.5rem 0.25rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   @media (min-width: 761px) {
     .has-more:not(.nav-long) .nav-sheet .nav-main { display: none; }
   }
