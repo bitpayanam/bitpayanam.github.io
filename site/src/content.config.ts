@@ -1,19 +1,33 @@
+import { existsSync } from 'node:fs';
 import { defineCollection } from 'astro:content';
-import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader, tilSchema, tilLoader, journeySchema, journeyLoader, glossarySchema, glossaryLoader } from 'astro-theme-payanam/content';
+import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader, tilSchema, tilLoader, journeySchema, journeyLoader, glossarySchema, glossaryLoader, withDemo } from 'astro-theme-payanam/content';
+import siteConfig from '../site.config.ts';
+
+// While `demo` is set in site.config.ts, each collection also lists the starter's demo entries, marked as demo.
+// A section of your own starts when its folder or file below exists; uncomment its option in site.config.ts then.
+const demo = siteConfig.demo?.content;
+const own = <T,>(path: string, loader: () => T) => (existsSync(path) ? loader() : undefined);
 
 export const collections = {
-  posts: defineCollection({ loader: postsLoader(), schema: postSchema }),
+  posts: defineCollection({ loader: withDemo(postsLoader(), demo && postsLoader(`${demo}/posts`)), schema: postSchema }),
   pages: defineCollection({ loader: pagesLoader(), schema: pageSchema }),
-  // Uncomment together with `links` in site.config.ts:
-  // links: defineCollection({ loader: linksLoader(), schema: linkSchema }),
-  // Uncomment together with `paths` in site.config.ts once the first path is written in src/content/paths/:
-  // paths: defineCollection({ loader: pathsLoader(), schema: pathSchema }),
-  // Uncomment together with `projects` in site.config.ts once the first project is in src/content/projects/:
-  // projects: defineCollection({ loader: projectsLoader(), schema: projectSchema }),
-  // Uncomment together with `notes` in site.config.ts once the first note is in src/content/notes/:
-  // notes: defineCollection({ loader: notesLoader(), schema: noteSchema }),
-  // Page slots that are collections; uncomment each with its option in site.config.ts once it has content:
-  // til: defineCollection({ loader: tilLoader(), schema: tilSchema }),            // src/content/til/*.md
-  // journey: defineCollection({ loader: journeyLoader(), schema: journeySchema }), // src/content/journey.yaml
-  // glossary: defineCollection({ loader: glossaryLoader(), schema: glossarySchema }), // src/content/glossary.yaml
+  ...(demo || existsSync('./src/content/paths')
+    ? { paths: defineCollection({ loader: withDemo(own('./src/content/paths', pathsLoader), demo && pathsLoader(`${demo}/paths`)), schema: pathSchema }) }
+    : {}),
+  ...(demo || existsSync('./src/content/projects')
+    ? { projects: defineCollection({ loader: withDemo(own('./src/content/projects', projectsLoader), demo && projectsLoader(`${demo}/projects`)), schema: projectSchema }) }
+    : {}),
+  ...(demo || existsSync('./src/content/notes')
+    ? { notes: defineCollection({ loader: withDemo(own('./src/content/notes', notesLoader), demo && notesLoader(`${demo}/notes`)), schema: noteSchema }) }
+    : {}),
+  ...(demo || existsSync('./src/content/til')
+    ? { til: defineCollection({ loader: withDemo(own('./src/content/til', tilLoader), demo && tilLoader(`${demo}/til`)), schema: tilSchema }) }
+    : {}),
+  ...(demo || existsSync('./src/content/journey.yaml')
+    ? { journey: defineCollection({ loader: withDemo(own('./src/content/journey.yaml', journeyLoader), demo && journeyLoader(`${demo}/journey.yaml`)), schema: journeySchema }) }
+    : {}),
+  ...(demo || existsSync('./src/content/glossary.yaml')
+    ? { glossary: defineCollection({ loader: withDemo(own('./src/content/glossary.yaml', glossaryLoader), demo && glossaryLoader(`${demo}/glossary.yaml`)), schema: glossarySchema }) }
+    : {}),
+  links: defineCollection({ loader: withDemo(linksLoader(), demo && linksLoader(`${demo}/links.yaml`)), schema: linkSchema }),
 };

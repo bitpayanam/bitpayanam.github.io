@@ -14,7 +14,7 @@ const byYear = new Map<number, typeof posts>();
 for (const p of posts) byYear.set(p.data.date.getUTCFullYear(), [...(byYear.get(p.data.date.getUTCFullYear()) ?? []), p]);
 ---
 
-<Base title={t('posts', locale)} locale={locale} alternates={[{ lang: config.lang ?? 'en', href: href('/posts/') }]}>
+<Base demo={posts.length > 0 && posts.every((p) => p.data.demo)} title={t('posts', locale)} locale={locale} alternates={[{ lang: config.lang ?? 'en', href: href('/posts/') }]}>
   <div class="wrap page">
     <h1>{t('posts', locale)}</h1>
     {posts.length === 0 && <p class="muted" style="margin-top:1.5rem">{t('noPosts', locale)}</p>}

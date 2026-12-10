@@ -22,13 +22,14 @@ const postsHome = loc ? `/${loc}/posts/` : '/posts/';
 const others = translationsOf(post, await getAllPosts());
 const alternates = others.map((p) => ({ lang: p.data.lang ?? config.lang ?? 'en', href: postUrl(p), title: p.data.title }));
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
-const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+// The footnotes' heading is for screen readers only, so it stays out of the contents list.
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
 const series = seriesOf(post, all);
 const idx = series.findIndex((p) => p.id === post.id);
 const prev = idx > 0 ? series[idx - 1] : undefined;
 const next = idx >= 0 && idx < series.length - 1 ? series[idx + 1] : undefined;
 const seriesName = post.data.seriesTitle ?? series.find((p) => p.data.seriesTitle)?.data.seriesTitle ?? post.data.series;
-const editUrl = config.editBaseUrl && post.filePath ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
+const editUrl = config.editBaseUrl && post.filePath && !post.data.demo ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
 const giscus = config.comments?.giscus;
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const onPaths = (await getPaths()).flatMap((p) => {
@@ -38,6 +39,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
 ---
 
 <Base
+  demo={post.data.demo}
   jsonLd={{
     '@type': 'BlogPosting',
     headline: post.data.title,
@@ -138,6 +140,35 @@ const onPaths = (await getPaths()).flatMap((p) => {
             <span class="eyebrow" style="color:var(--muted)">{t('onThisPage', lang)}</span>
             {toc.map((h) => <a class={`depth-${h.depth}`} href={`#${h.slug}`}>{h.text}</a>)}
           </nav>
+          <script>
+            // Follows the reader: marks the section in view and shows only that section's sub-headings,
+            // so a long list fits the screen. Without JavaScript every heading stays listed.
+            const toc = document.querySelector<HTMLElement>('.toc');
+            if (toc) {
+              const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+              const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+              const parentOf = (k: number) => { while (k > 0 && links[k].classList.contains('depth-3')) k--; return k; };
+              let current = -1;
+              const update = () => {
+                const line = innerHeight * 0.25;
+                let i = 0;
+                heads.forEach((h, k) => { if (h && h.getBoundingClientRect().top < line) i = k; });
+                if (i === current) return;
+                current = i;
+                const open = parentOf(i);
+                links.forEach((a, k) => {
+                  if (k === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+                  if (a.classList.contains('depth-3')) a.classList.toggle('open', parentOf(k) === open);
+                });
+                const a = links[i];
+                if (a.offsetTop < toc.scrollTop || a.offsetTop + a.offsetHeight > toc.scrollTop + toc.clientHeight) toc.scrollTop = a.offsetTop - toc.clientHeight / 3;
+              };
+              toc.classList.add('follow');
+              addEventListener('scroll', update, { passive: true });
+              addEventListener('hashchange', update);
+              update();
+            }
+          </script>
         </aside>
       ) : null}
   </div>

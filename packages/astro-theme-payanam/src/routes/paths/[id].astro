@@ -15,7 +15,7 @@ const { Content } = await render(path.entry);
 const latest = [...path.stops].reverse().find((s) => s.post)?.n;
 ---
 
-<Base og={`paths/${path.entry.id}`} title={path.entry.data.title} description={path.entry.data.description}>
+<Base demo={path.entry.data.demo} og={`paths/${path.entry.id}`} title={path.entry.data.title} description={path.entry.data.description}>
   <div class="prose-wrap page">
     <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem">
       <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href('/paths/')}>{config.paths?.title ?? 'Paths'}</a>

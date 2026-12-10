@@ -13,7 +13,7 @@ const title = page?.data.title ?? config.journey?.title ?? 'Journey';
 const last = stops.length - 1;
 ---
 
-<Base title={title} description={page?.data.description ?? config.journey?.intro ?? 'The road so far.'}>
+<Base demo={stops.length > 0 && stops.every((s) => s.demo)} title={title} description={page?.data.description ?? config.journey?.intro ?? 'The road so far.'}>
   <div class="prose-wrap page" data-pagefind-body>
     <h1>{title}</h1>
     {config.journey?.intro && <p class="lead" style="margin-top:0.6rem">{config.journey.intro}</p>}

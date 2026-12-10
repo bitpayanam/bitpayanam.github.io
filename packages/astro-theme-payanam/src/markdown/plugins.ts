@@ -17,6 +17,8 @@ export interface PluginEnv {
   base: string;
   /** Build failures stop `astro build`; in `astro dev` a broken block shows its error instead. */
   strict: boolean;
+  /** The demo content folder (option `demo`), relative to the root. */
+  demo?: string;
 }
 
 /**
@@ -177,9 +179,9 @@ function scanNotes(dir: string): Map<string, NoteRef> {
 }
 
 function wikilinkPlugin(env: PluginEnv) {
-  const dir = join(env.root, 'src', 'content', 'notes');
+  const dirs = [join(env.root, 'src', 'content', 'notes'), ...(env.demo ? [join(env.root, env.demo, 'notes')] : [])];
   return () => {
-    const notes = scanNotes(dir);
+    const notes = new Map(dirs.flatMap((d) => [...scanNotes(d)]));
     return {
       name: 'payanam-wikilinks',
       text(node: { value: string }, ctx: { sourceFormat?: string }) {

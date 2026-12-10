@@ -61,7 +61,7 @@
   p { text-wrap: pretty; }
   code, kbd, pre { font-family: var(--mono); }
   :not(pre) > code { font-size: 0.9em; padding: 0.1em 0.35em; border-radius: 6px; background: var(--chip); }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .visually-hidden, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .skip-link { position: absolute; left: 1rem; top: -4rem; padding: 0.5rem 1rem; background: var(--text); color: var(--bg); border-radius: 8px; z-index: 10; }
   .skip-link:focus { top: 1rem; }
   @media (prefers-reduced-motion: no-preference) {
@@ -133,7 +133,7 @@
   /* Header */
   .site-header { border-bottom: 1px solid var(--line); background: var(--bg); }
   .site-header .wrap { display: flex; align-items: center; gap: 0.75rem 1.25rem; min-height: 4rem; }
-  .brand { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; margin-right: auto; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--text); text-decoration: none; margin-right: auto; }
   .brand svg { width: 28px; height: 28px; flex: none; }
   .brand-name { display: block; font-weight: 700; font-size: 1.05rem; line-height: 1.1; white-space: nowrap; }
   .brand-tagline { display: block; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
@@ -181,6 +181,11 @@
   /* The theme switch in the menu shows only on the narrowest phones, where the header's icon gives way to the site name. */
   .theme-toggle-menu { display: none; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 1.02rem; font-weight: 500; text-align: left; cursor: pointer; }
   :is(.menu-panel, .menu-sheet) .theme-toggle-menu { grid-column: 1 / -1; }
+  /* Narrow phones: tighter gaps leave the site name room even in wider system fonts; buttons keep their 44 px. */
+  @media (max-width: 400px) {
+    .site-header .wrap { gap: 0.3rem; }
+    .brand { gap: 0.45rem; }
+  }
   @media (max-width: 359.98px) {
     .site-header .wrap > .theme-toggle-header { display: none; }
     .theme-toggle-menu { display: flex; }
@@ -199,6 +204,11 @@
   @media (min-width: 1001px) {
     .has-more.nav-long .nav-sheet .nav-main { display: none; }
   }
+  /* A long header (many links, a language switch and a menu) keeps the site name whole: search shows as an icon,
+     and the language switch moves into the menu. */
+  .nav-long .search-label { display: none; }
+  .nav-long.has-more .lang-switch { display: none; }
+  .nav-long.has-more .nav-sheet .nav-lang { display: flex; }
   /* A longer menu moves into the menu sheet sooner. */
   @media (max-width: 1000px) {
     .nav-long .nav-inline, .nav-long .search-label { display: none; }
@@ -241,6 +251,10 @@
   .toc a { color: var(--muted); text-decoration: none; }
   .toc a:hover { color: var(--accent); }
   .toc .depth-3 { padding-left: 0.9rem; }
+  /* Long lists: a quiet scrollbar; with JavaScript only the current section's sub-headings show. */
+  .toc { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .toc.follow .depth-3:not(.open) { display: none; }
+  .toc a[aria-current] { color: var(--accent); font-weight: 600; }
   details.toc-mobile { display: none; margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem 1rem; }
   details.toc-mobile summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
   @media (max-width: 1279px) {
@@ -421,6 +435,14 @@
   .pay-bytes > span { padding: 0.05rem 0.2rem; border-radius: 4px; }
   .pay-bytes > span + span { margin-left: 0.35rem; }
   .pay-step-note { font-size: 0.82rem; color: var(--muted); }
+  /* Checklists and footnotes from Markdown. */
+  .contains-task-list { list-style: none; padding-left: 0.25rem; }
+  .task-list-item input { width: 1.05em; height: 1.05em; margin: 0 0.5rem 0 0; vertical-align: -0.12em; accent-color: var(--accent); }
+  .footnotes { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }
+  /* Demo pages (option demo): a note at the top and a small label in lists. */
+  .demo-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin-block: 1rem 0; font-size: 0.85rem; color: var(--muted); }
+  .demo-chip { display: inline-block; padding: 0.05rem 0.5rem; border: 1px dashed var(--accent); border-radius: 999px; color: var(--accent); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: 0.15em; }
+  .row-title .demo-chip { margin-left: 0.5rem; }
   /* YouTube videos: a still and a play button until pressed, then the player in the same 16:9 box. */
   .pay-video { margin: 1.5em 0; }
   .pay-video-play, .pay-video-frame { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--chip); color: var(--text); text-decoration: none; }

@@ -11,7 +11,7 @@ const rendered = await Promise.all(entries.map(async (e) => ({ e, Content: (awai
 const title = config.til?.title ?? 'Today I learned';
 ---
 
-<Base title={title} description={config.til?.intro ?? 'Small things learned along the way.'}>
+<Base demo={entries.length > 0 && entries.every((e) => e.data.demo)} title={title} description={config.til?.intro ?? 'Small things learned along the way.'}>
   <div class="prose-wrap page">
     <h1>{title}</h1>
     {config.til?.intro && <p class="lead" style="margin-top:0.6rem">{config.til.intro}</p>}

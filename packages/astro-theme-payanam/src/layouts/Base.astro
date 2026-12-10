@@ -4,6 +4,7 @@ import config from 'virtual:payanam/config';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { href } from '../utils.ts';
+import { t } from '../i18n.ts';
 import '../styles/theme.css';
 import 'virtual:payanam/user-css';
 
@@ -26,9 +27,13 @@ interface Props {
   locale?: string;
   /** The same page in other languages, for hreflang links and the language switch. */
   alternates?: { lang: string; href: string }[];
+  /** A demo page (option `demo`): labelled, and kept out of search engines and the sitemap. */
+  demo?: boolean;
 }
 
-const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false, math = false, og = 'index' } = Astro.props;
+const { demo = false } = Astro.props;
+const { title, description = config.description, type = 'website', noindex: noindexProp = false, noAnalytics = false, math = false, og = 'index' } = Astro.props;
+const noindex = noindexProp || demo;
 const ogOpts = typeof config.ogImage === 'object' ? config.ogImage : {};
 const ownImage = Astro.props.image ?? ogOpts.image;
 const toAbs = (p: string) => (/^https?:\/\//.test(p) ? p : new URL(href(p), Astro.site ?? Astro.url).href);
@@ -115,6 +120,7 @@ const switchHref = switchLang
     <a class="skip-link" href="#main">Skip to content</a>
     <Header locale={locale} switchLang={switchLang} switchHref={switchHref} />
     <main id="main">
+      {demo && <p class="demo-note wrap" role="note"><span class="demo-chip">{t('demo', locale)}</span> {t('demoNote', locale)}</p>}
       <slot />
     </main>
     <Footer />

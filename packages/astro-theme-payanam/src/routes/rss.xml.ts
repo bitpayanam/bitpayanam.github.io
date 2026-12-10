@@ -5,7 +5,7 @@ import config from 'virtual:payanam/config';
 import { getPosts, excerpt } from '../utils.ts';
 
 export async function GET(context: APIContext) {
-  const posts = await getPosts();
+  const posts = (await getPosts()).filter((p) => !p.data.demo);
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   return rss({
     title: config.title,

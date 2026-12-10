@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs the checks CI runs, on this computer, before a push (layout at 7 screen sizes instead of 24).
+# Turn it on once per clone:   git config core.hooksPath .githooks
+# Skip it for one push:        git push --no-verify
+npm run verify:quick

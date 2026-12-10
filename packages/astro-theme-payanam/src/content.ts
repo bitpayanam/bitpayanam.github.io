@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import { glob, file } from 'astro/loaders';
+import type { Loader, LoaderContext } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parse as parseYaml } from 'yaml';
 
@@ -15,6 +16,8 @@ const yamlList = (path: string, idOf: (e: Record<string, unknown>, i: number) =>
 
 /** Frontmatter for files in src/content/posts. */
 export const postSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   title: z.string(),
   /** One sentence for lists and search engines. Left out, the post's opening words are used. */
   description: z.string().optional(),
@@ -36,6 +39,8 @@ export const postSchema = z.object({
 
 /** Frontmatter for files in src/content/pages (about, now, uses…). Each becomes /<file-name>/. */
 export const pageSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   title: z.string(),
   description: z.string().optional(),
   updated: z.coerce.date().optional(),
@@ -53,6 +58,8 @@ export const pagesLoader = (base = './src/content/pages') =>
 
 /** One entry in links.yaml: a note on a starred repository (repo), or a link of its own (url + title). */
 export const linkSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   /** GitHub repository as owner/name. */
   repo: z.string().regex(/^[\w.-]+\/[\w.-]+$/).optional(),
   url: z.string().url().optional(),
@@ -72,6 +79,8 @@ export const linksLoader = (path = './src/content/links.yaml') =>
 
 /** A learning path: an ordered list of stops. A stop is a post id, or a planned stop not written yet. */
 export const pathSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   title: z.string(),
   description: z.string().optional(),
   stops: z.array(
@@ -88,6 +97,8 @@ export const pathsLoader = (base = './src/content/paths') => glob({ pattern: '**
 
 /** A project or lab build. Its Markdown body is the write-up. */
 export const projectSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   title: z.string(),
   description: z.string().optional(),
   status: z.enum(['idea', 'active', 'paused', 'done']).default('idea'),
@@ -104,6 +115,8 @@ export const projectsLoader = (base = './src/content/projects') => glob({ patter
 
 /** A garden note: short, linked with [[note-id]], tended over time. */
 export const noteSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   title: z.string(),
   description: z.string().optional(),
   /** seed: rough · growing: being worked on · settled: stable. */
@@ -118,6 +131,8 @@ export const notesLoader = (base = './src/content/notes') => glob({ pattern: '**
 
 /** A short "today I learned" entry. */
 export const tilSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   title: z.string(),
   date: z.coerce.date(),
   tags: z.array(z.string()).default([]),
@@ -127,6 +142,8 @@ export const tilLoader = (base = './src/content/til') => glob({ pattern: '**/*.{
 
 /** One stop on the journey timeline (journey.yaml). */
 export const journeySchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   /** A year ("2019") or a date ("2019-06"). */
   when: z.union([z.string(), z.number()]).transform(String),
   title: z.string(),
@@ -141,6 +158,8 @@ export const journeyLoader = (path = './src/content/journey.yaml') => yamlList(p
 
 /** One term in glossary.yaml. Its anchor on /glossary/ is the term in lower case with dashes. */
 export const glossarySchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
   term: z.string(),
   abbr: z.string().optional(),
   definition: z.string(),
@@ -150,3 +169,40 @@ export const glossarySchema = z.object({
 });
 export const glossaryLoader = (path = './src/content/glossary.yaml') =>
   yamlList(path, (e) => String(e.term ?? '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, ''));
+
+/**
+ * One collection from two loaders: your own entries, and demo entries (option `demo`) marked `demo: true`.
+ * Each loader sees and replaces only its own entries. Without a demo loader this is just your own.
+ */
+export function withDemo(own: Loader | undefined, demo?: Loader | false): Loader {
+  if (!demo) return own ?? { name: 'payanam-empty', load: async () => {} };
+  const run = (l: Loader, ctx: LoaderContext, isDemo: boolean) => {
+    const s = ctx.store;
+    const mine = (id: string) => Boolean((s.get(id)?.data as { demo?: boolean } | undefined)?.demo) === isDemo;
+    const store = new Proxy(s, {
+      get(target, prop) {
+        switch (prop) {
+          case 'get': return (id: string) => (mine(id) ? s.get(id) : undefined);
+          case 'has': return (id: string) => s.has(id) && mine(id);
+          case 'keys': return () => s.keys().filter(mine);
+          case 'values': return () => s.values().filter((e) => mine(e.id));
+          case 'entries': return () => s.entries().filter(([id]) => mine(id));
+          case 'delete': return (id: string) => { if (mine(id)) s.delete(id); };
+          case 'clear': return () => { for (const id of s.keys()) if (mine(id)) s.delete(id); };
+          case 'set': return (entry: Parameters<typeof s.set>[0]) =>
+            s.set(isDemo ? { ...entry, data: { ...entry.data, demo: true } } : entry);
+        }
+        const v = Reflect.get(target, prop);
+        return typeof v === 'function' ? v.bind(target) : v;
+      },
+    });
+    return l.load({ ...ctx, store });
+  };
+  return {
+    name: 'payanam-with-demo',
+    load: async (ctx) => {
+      if (own) await run(own, ctx, false);
+      await run(demo, ctx, true);
+    },
+  };
+}

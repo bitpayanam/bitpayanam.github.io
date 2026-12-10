@@ -18,6 +18,7 @@ When moving or editing a post: keep its old slug as the file name, change format
   3. `starter/`: switched on in `site.config.ts`, a CC0 demo in `src/content/`, a row in the starter README's feature table.
 
   The feature is done when all three exist and both sites build with it.
+- **Demo content lives only in `starter/`.** The site shows it while `DEMO` is true in `site/site.config.ts` (theme option `demo`), labelled and kept out of search engines; it is never copied into `site/src/content/`.
 - The template should take a newcomer minutes to adopt: each feature is one line in `starter/site.config.ts`, choices (images, styles, layouts) are options rather than fixed, and the starter README's quick start stays three steps.
 - Publishing the theme and starter: see `docs/theme-and-template.md`. What to build next, and in which order: `docs/roadmap.md`.
 
@@ -40,7 +41,9 @@ When moving or editing a post: keep its old slug as the file name, change format
 
 ## Done
 
-Every feature is in the three places above. Both `site` and `starter` build (`npm run build`, `npm run build:starter`), and `npm run check` (links and page weight for both, template cleanliness), `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, look at the affected pages at phone and desktop width, in light and dark mode.
+Every feature is in the three places above. Both `site` and `starter` build (`npm run build`, `npm run build:starter`), and `npm run check` (links and page weight for both, template cleanliness), `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, `npm run check:layout` passes (every page of both sites at 24 screen sizes, from 320 px phones to ultrawide and split screens: no sideways scrolling, nothing sticking out, 44 px tap targets on touch screens, a contents list that fits and shows the current section; `--quick --only /posts/` while working), and you look at the affected pages at phone and desktop width, in light and dark mode. A layout bug the check missed gets a new rule in `scripts/check-layout.mjs` along with its fix.
+
+`npm run verify` runs all of the above on your own computer (Node and Chrome installed), as CI does; `npm run verify:quick` checks layout at 7 sizes and is what the optional pre-push hook runs (`git config core.hooksPath .githooks` once per clone).
 
 ## Gotchas
 
@@ -48,6 +51,7 @@ Every feature is in the three places above. Both `site` and `starter` build (`np
 - Theme CSS sits in cascade layers, so Expressive Code's unlayered styles beat it; a rule that must win over them goes after the layers, at the end of `theme.css`.
 - To apply an npm `overrides` entry to a package already in the lock file, run `npm update <package>`; hand-editing `package-lock.json` drops packages.
 - Build-time fetches (GitHub stars, YouTube stills) fall back quietly when offline; check them on a CI build, not only locally.
+- GitHub's runner draws `system-ui` text in a wider font than phones do, so a header that just fits locally can fail the layout check in CI: leave room, and reproduce with a forced `DejaVu Sans`.
 - `starter/` takes its address from `GITHUB_REPOSITORY` on Actions; `npm run fresh -w starter` removes its demo content.
 
 ## Why things are this way
