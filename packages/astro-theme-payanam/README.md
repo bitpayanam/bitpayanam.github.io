@@ -99,7 +99,7 @@ Each is off until its option is set. Features that read a collection also need t
 | `menuStyle` | How the menu opens: `card` under the menu button (default), `panel` under the header, `sheet` from the bottom | |
 
 MDX components, imported in `.mdx` posts: `HexDump`, `BitField`, `FrameFields` and `Exchange` from
-`astro-theme-payanam/components/<Name>.astro`. They render to plain HTML; wide ones scroll on phones.
+`astro-theme-payanam/components/<Name>.astro`. They render to plain HTML; wide ones scroll sideways, with a hint, on any screen they don't fit.
 
 ### Colours
 
