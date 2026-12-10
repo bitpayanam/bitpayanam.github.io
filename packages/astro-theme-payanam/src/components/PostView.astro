@@ -146,7 +146,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
 
       {toc.length > 2 ? (
         <aside class="toc-rail" data-pagefind-ignore>
-          <nav class="toc" aria-label="On this page">
+          <nav class="toc" aria-label="On this page" data-align={config.tocRail === 'centre' ? 'centre' : undefined}>
             <span class="eyebrow" style="color:var(--muted)">{t('onThisPage', lang)}</span>
             {toc.map((h) => <a class={`depth-${h.depth}`} href={`#${h.slug}`}>{h.text}</a>)}
           </nav>
@@ -174,6 +174,23 @@ const onPaths = (await getPaths()).flatMap((p) => {
                 if (a.offsetTop < toc.scrollTop || a.offsetTop + a.offsetHeight > toc.scrollTop + toc.clientHeight) toc.scrollTop = a.offsetTop - toc.clientHeight / 3;
               };
               toc.classList.add('follow');
+              // Centred list: measure its tallest state (main headings plus the longest group of
+              // sub-headings) once, and centre that, so the list stays put as sections open and close.
+              if (toc.dataset.align === 'centre') {
+                const groups = links.filter((a) => a.classList.contains('depth-2')).map((a) => links.indexOf(a));
+                const measure = () => {
+                  const was = links.map((a) => a.classList.contains('open'));
+                  let tallest = 0;
+                  for (const g of groups.length ? groups : [0]) {
+                    links.forEach((a, k) => a.classList.toggle('open', a.classList.contains('depth-3') && parentOf(k) === g));
+                    tallest = Math.max(tallest, toc.scrollHeight);
+                  }
+                  links.forEach((a, k) => a.classList.toggle('open', was[k]));
+                  toc.style.setProperty('--toc-h', `${tallest}px`);
+                };
+                measure();
+                addEventListener('resize', measure, { passive: true });
+              }
               addEventListener('scroll', update, { passive: true });
               addEventListener('hashchange', update);
               update();
