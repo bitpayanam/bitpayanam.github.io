@@ -91,7 +91,7 @@ Each is off until its option is set. Features that read a collection also need t
 | `projects: { slug }` | Projects grouped by status, one page each | `projects` |
 | `notes: {}` | `/notes/`: garden notes with stages, backlinks, a graph and hover previews; `stageIcons` for your own icons | `notes` |
 | `til`, `journey`, `glossary` | Short entries, a timeline, a glossary with anchors | `til`, `journey` (`journey.yaml`), `glossary` (`glossary.yaml`) |
-| `ogImage` | A 1200×630 share image per page; `pattern` for your own corner drawing | |
+| `ogImage` | A 1200×630 share image per page; `pattern: true` adds a dot-grid corner, or pass your own SVG | |
 | `structuredData` | JSON-LD: WebSite and Person on the home page, BlogPosting on posts | |
 | `locales: { ta: { label: 'தமிழ்' } }` | Posts with `lang: ta` under `/ta/`, a language switch, `translationOf` links | |
 | `navMore` | Extra links that live only in the menu sheet | |

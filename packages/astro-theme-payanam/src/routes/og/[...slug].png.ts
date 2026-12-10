@@ -47,7 +47,7 @@ export async function GET({ props, site }: APIContext) {
       accent: o.accent ?? '#1d5bbf',
       accent2: o.accent2 ?? '#1f6f4a',
       logo: config.logoSvg,
-      pattern: o.pattern ?? true,
+      pattern: o.pattern ?? false,
     },
   );
   return new Response(png, { headers: { 'Content-Type': 'image/png' } });

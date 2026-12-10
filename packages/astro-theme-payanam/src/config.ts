@@ -154,7 +154,7 @@ export interface OgImageOptions {
   muted?: string;
   accent?: string;
   accent2?: string;
-  /** The top-right corner: true draws the theme's dot grid, false nothing, a string your own SVG (300×300 box). Default true. */
+  /** The top-right corner: true draws the theme's dot grid, false nothing, a string your own SVG (300×300 box). Default false. */
   pattern?: boolean | string;
   /** Address shown in the corner, e.g. "you.github.io". Default: the host of `site`. */
   domain?: string;
