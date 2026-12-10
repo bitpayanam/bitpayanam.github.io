@@ -18,6 +18,11 @@ const config: PayanamConfig = {
     { label: 'Tags', href: '/tags/' },
     { label: 'Links', href: '/links/' },
     { label: 'Now', href: '/now/' },
+    { label: 'Today I learned', href: '/til/' },
+    { label: 'Journey', href: '/journey/' },
+    { label: 'Glossary', href: '/glossary/' },
+    { label: 'Uses', href: '/uses/' },
+    { label: 'Colophon', href: '/colophon/' },
   ],
   hero: {
     kicker: 'Learning in public',
@@ -36,6 +41,9 @@ const config: PayanamConfig = {
   // Add githubUser to list your public GitHub stars as well.
   paths: { intro: 'Posts in the order to read them.' },
   projects: { intro: 'Things on the bench, and things that left it.' },
+  til: {},
+  journey: { intro: 'The road so far.' },
+  glossary: {},
   notes: { intro: 'Short notes that link to each other and grow over time.' },
   links: { title: 'Useful links', intro: 'Tools and references I keep coming back to.' },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',

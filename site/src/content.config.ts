@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader } from 'astro-theme-payanam/content';
+import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader, tilSchema, tilLoader, journeySchema, journeyLoader, glossarySchema, glossaryLoader } from 'astro-theme-payanam/content';
 
 export const collections = {
   posts: defineCollection({ loader: postsLoader(), schema: postSchema }),
@@ -12,4 +12,8 @@ export const collections = {
   // projects: defineCollection({ loader: projectsLoader(), schema: projectSchema }),
   // Uncomment together with `notes` in site.config.ts once the first note is in src/content/notes/:
   // notes: defineCollection({ loader: notesLoader(), schema: noteSchema }),
+  // Page slots that are collections; uncomment each with its option in site.config.ts once it has content:
+  // til: defineCollection({ loader: tilLoader(), schema: tilSchema }),            // src/content/til/*.md
+  // journey: defineCollection({ loader: journeyLoader(), schema: journeySchema }), // src/content/journey.yaml
+  // glossary: defineCollection({ loader: glossaryLoader(), schema: glossarySchema }), // src/content/glossary.yaml
 };

@@ -65,3 +65,21 @@
   width: 1.1rem;
   height: 1.1rem;
 }
+
+/* Journey timeline: the same loop on its point with a pulli dot; the latest stop is open, still being drawn. */
+.journey-mark {
+  border-radius: 38%;
+  background: radial-gradient(circle, var(--bg) 0 1.5px, var(--accent) 1.9px);
+}
+.journey-stop.is-now .journey-mark {
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 1.5px, transparent 1.9px);
+}
+.journey-stop::before {
+  width: 4px;
+  left: calc(5.25rem + 0.75rem - 2px);
+  background: radial-gradient(circle, var(--line) 1.4px, transparent 1.8px) center top / 4px 8px repeat-y;
+}
+@media (max-width: 30rem) {
+  .journey-stop::before { left: calc(4.125rem + 0.625rem - 2px); }
+}

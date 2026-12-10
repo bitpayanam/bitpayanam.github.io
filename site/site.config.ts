@@ -54,6 +54,10 @@ const config: PayanamConfig = {
   // projects: { title: 'Lab', slug: 'lab' },
   // Garden notes, once the first is written in src/content/notes/ (add { label: 'Notes', href: '/notes/' } to nav
   // and wikilinks: true under markdown):
+  // Page slots: Uses and Colophon are pages (src/content/pages/, draft until written); these three are collections:
+  // til: { title: 'Today I learned' },
+  // journey: { title: 'Journey' },
+  // glossary: { title: 'Glossary' },
   // notes: { title: 'Notes', stageIcons: { seed: seedSvg, growing: growingSvg, settled: settledSvg } },
   // Turn these on when the accounts exist:
   // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.

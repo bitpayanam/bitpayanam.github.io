@@ -1,0 +1,13 @@
+# Demo timeline (CC0). Each stop: when (a year or a date), title, and optionally kind, text and link.
+- when: 2018
+  kind: learning
+  title: First soldering iron
+  text: A kit, a burnt finger and a blinking LED.
+- when: 2021
+  kind: work
+  title: First job writing firmware
+- when: 2026
+  kind: project
+  title: This site
+  text: Writing down what I learn, one post at a time.
+  link: { label: Read the first post, href: /posts/hello-journey/ }

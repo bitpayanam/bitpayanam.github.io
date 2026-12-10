@@ -1,0 +1,48 @@
+---
+// SPDX-License-Identifier: MIT
+// /glossary/: terms from glossary.yaml, A to Z, each with an anchor posts can link to (/glossary/#term).
+import { getCollection } from 'astro:content';
+import config from 'virtual:payanam/config';
+import Base from '../layouts/Base.astro';
+import { getPosts, href } from '../utils.ts';
+
+const entries = (await getCollection('glossary')).sort((a, b) => a.data.term.localeCompare(b.data.term));
+const posts = await getPosts();
+const usedIn = (id: string) => posts.filter((p) => (p.body ?? '').includes(`/glossary/#${id}`)).length;
+const byTerm = new Map(entries.map((e) => [e.data.term.toLowerCase(), e.id]));
+const letters = [...new Set(entries.map((e) => e.data.term[0].toUpperCase()))];
+const title = config.glossary?.title ?? 'Glossary';
+---
+
+<Base title={title} description={config.glossary?.intro ?? 'Terms used on this site, in plain words.'}>
+  <div class="prose-wrap page" data-pagefind-body>
+    <h1>{title}</h1>
+    {config.glossary?.intro && <p class="lead" style="margin-top:0.6rem">{config.glossary.intro}</p>}
+    {letters.length > 1 && (
+      <nav aria-label="Letters" class="glossary-letters" data-pagefind-ignore>
+        {letters.map((l) => <a href={`#letter-${l}`}>{l}</a>)}
+      </nav>
+    )}
+    {entries.length === 0 && <p class="muted" style="margin-top:2rem">No terms yet.</p>}
+    {letters.map((l) => (
+      <section aria-labelledby={`letter-${l}`}>
+        <h2 id={`letter-${l}`} class="glossary-letter">{l}</h2>
+        <dl class="glossary">
+          {entries.filter((e) => e.data.term[0].toUpperCase() === l).map((e) => {
+            const n = usedIn(e.id);
+            return (
+              <div id={e.id} class="glossary-entry">
+                <dt>{e.data.term}{e.data.abbr && <span class="muted"> · {e.data.abbr}</span>}</dt>
+                <dd>
+                  {e.data.definition}
+                  {e.data.see.length > 0 && <> See {e.data.see.map((t, i) => <>{i > 0 && ', '}{byTerm.has(t.toLowerCase()) ? <a href={`#${byTerm.get(t.toLowerCase())}`}>{t}</a> : t}</>)}.</>}
+                  {n > 0 && <span class="muted"> · used in {n} post{n === 1 ? '' : 's'}</span>}
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+    ))}
+  </div>
+</Base>

@@ -34,6 +34,12 @@ function featureRoutes(config: PayanamConfig): Record<string, string> {
     r[`/${slug}`] = 'projects/index.astro';
     r[`/${slug}/[id]`] = 'projects/[id].astro';
   }
+  if (config.til) {
+    r['/til'] = 'til/index.astro';
+    r['/til/[...id]'] = 'til/[...id].astro';
+  }
+  if (config.journey) r['/journey'] = 'journey.astro';
+  if (config.glossary) r['/glossary'] = 'glossary.astro';
   if (config.ogImage) r['/og/[...slug].png'] = 'og/[...slug].png.ts';
   if (config.notes) {
     r['/notes'] = 'notes/index.astro';

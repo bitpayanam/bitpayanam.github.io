@@ -1,0 +1,37 @@
+---
+// SPDX-License-Identifier: MIT
+// /journey/: a timeline from journey.yaml, oldest first.
+import { getCollection, render } from 'astro:content';
+import config from 'virtual:payanam/config';
+import Base from '../layouts/Base.astro';
+import { href } from '../utils.ts';
+
+const stops = (await getCollection('journey')).map((e) => e.data).sort((a, b) => a.when.localeCompare(b.when) || a.position - b.position);
+const page = (await getCollection('pages', ({ id }) => id === 'journey'))[0];
+const Content = page ? (await render(page)).Content : undefined;
+const title = page?.data.title ?? config.journey?.title ?? 'Journey';
+const last = stops.length - 1;
+---
+
+<Base title={title} description={page?.data.description ?? config.journey?.intro ?? 'The road so far.'}>
+  <div class="prose-wrap page" data-pagefind-body>
+    <h1>{title}</h1>
+    {config.journey?.intro && <p class="lead" style="margin-top:0.6rem">{config.journey.intro}</p>}
+    {Content && <div class="prose" style="margin-top:1.25rem"><Content /></div>}
+    {stops.length === 0 && <p class="muted" style="margin-top:2rem">Nothing here yet.</p>}
+    <ol class="journey">
+      {stops.map((s, i) => (
+        <li class:list={['journey-stop', i === last && 'is-now']}>
+          <span class="journey-when">{s.when}</span>
+          <span class="journey-mark" aria-hidden="true"></span>
+          <div class="journey-body">
+            {s.kind && <span class="journey-kind">{s.kind}</span>}
+            <strong>{s.title}</strong>
+            {s.text && <p>{s.text}</p>}
+            {s.link && <a href={s.link.href.startsWith('/') ? href(s.link.href) : s.link.href}>{s.link.label}</a>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>

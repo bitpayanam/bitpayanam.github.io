@@ -276,6 +276,36 @@
   @media (prefers-reduced-motion: no-preference) { .note-preview { animation: fade-in 120ms ease-out; } }
   @keyframes fade-in { from { opacity: 0; transform: translateY(2px); } }
 
+  /* Today I learned */
+  .til-list { margin-top: 1.5rem; }
+  .til-entry { padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+  .til-entry .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin: 0; }
+  .til-entry h2 { margin: 0.4rem 0 0.6rem; font-size: var(--step-1); }
+  .til-entry h2 a { color: var(--text); text-decoration: none; }
+  .til-entry h2 a:hover { color: var(--accent); }
+  /* Journey timeline */
+  .journey { list-style: none; margin: 2rem 0 0; padding: 0; }
+  .journey-stop { position: relative; display: grid; grid-template-columns: 4.5rem 1.5rem 1fr; gap: 0.75rem; padding-bottom: 1.5rem; }
+  .journey-stop::before { content: ''; position: absolute; left: calc(5.25rem + 0.75rem - 1px); top: 1.5rem; bottom: 0; width: 2px; background: var(--line); }
+  .journey-stop:last-child::before { display: none; }
+  .journey-when { font-weight: 700; padding-top: 0.05rem; }
+  .journey-mark { justify-self: center; margin-top: 0.35rem; width: 0.8rem; height: 0.8rem; border-radius: 3px; transform: rotate(45deg); background: var(--accent); }
+  .journey-stop.is-now .journey-mark { background: transparent; border: 2px solid var(--accent); box-sizing: border-box; }
+  .journey-body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  .journey-body p { margin: 0.1rem 0 0; color: var(--muted); }
+  .journey-kind { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ok); }
+  @media (max-width: 30rem) { .journey-stop { grid-template-columns: 3.5rem 1.25rem 1fr; } .journey-stop::before { left: calc(4.125rem + 0.625rem - 1px); } }
+  /* Glossary */
+  .glossary-letters { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 1.5rem 0 0.5rem; }
+  .glossary-letters a { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: 10px; background: var(--chip); color: var(--text); font-weight: 700; text-decoration: none; }
+  .glossary-letters a:hover { background: var(--accent); color: var(--on-accent); }
+  .glossary-letter { margin: 2rem 0 0.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); font-size: var(--step-1); }
+  .glossary { margin: 0; display: flex; flex-direction: column; gap: 1rem; }
+  .glossary-entry { scroll-margin-top: 5rem; }
+  .glossary-entry:target { padding: 0.5rem 0.75rem; margin: -0.5rem -0.75rem; border-radius: 10px; background: color-mix(in oklab, var(--accent) 9%, transparent); }
+  .glossary dt { font-weight: 700; }
+  .glossary dd { margin: 0.2rem 0 0; line-height: 1.6; }
+
   /* MDX components: HexDump, BitField, FrameFields, Exchange */
   .pay-hexdump, .pay-bitfield, .pay-frame, .pay-exchange { margin: 1.5em 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .pay-hexdump > *, .pay-bitfield > *, .pay-frame > *, .pay-exchange > * { min-width: 0; max-width: 100%; }

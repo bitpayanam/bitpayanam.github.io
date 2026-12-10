@@ -109,3 +109,38 @@ export const noteSchema = z.object({
 });
 
 export const notesLoader = (base = './src/content/notes') => glob({ pattern: '**/*.{md,mdx}', base });
+
+/** A short "today I learned" entry. */
+export const tilSchema = z.object({
+  title: z.string(),
+  date: z.coerce.date(),
+  tags: z.array(z.string()).default([]),
+  draft: z.boolean().default(false),
+});
+export const tilLoader = (base = './src/content/til') => glob({ pattern: '**/*.{md,mdx}', base });
+
+/** One stop on the journey timeline (journey.yaml). */
+export const journeySchema = z.object({
+  /** A year ("2019") or a date ("2019-06"). */
+  when: z.union([z.string(), z.number()]).transform(String),
+  title: z.string(),
+  /** A short word for the kind of stop, e.g. work, learning, project. */
+  kind: z.string().optional(),
+  text: z.string().optional(),
+  link: z.object({ label: z.string(), href: z.string() }).optional(),
+  /** Set by the loader: the entry's place in the file. */
+  position: z.number().default(0),
+});
+export const journeyLoader = (path = './src/content/journey.yaml') => yamlList(path, (_e, i) => `stop-${i + 1}`);
+
+/** One term in glossary.yaml. Its anchor on /glossary/ is the term in lower case with dashes. */
+export const glossarySchema = z.object({
+  term: z.string(),
+  abbr: z.string().optional(),
+  definition: z.string(),
+  /** Other terms to see, by their term. */
+  see: z.array(z.string()).default([]),
+  position: z.number().default(0),
+});
+export const glossaryLoader = (path = './src/content/glossary.yaml') =>
+  yamlList(path, (e) => String(e.term ?? '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, ''));
