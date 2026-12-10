@@ -83,10 +83,16 @@ const onPaths = (await getPaths()).flatMap((p) => {
         {toc.length > 2 && (
           <details class="toc-mobile" data-pagefind-ignore>
             <summary>{t('onThisPage', lang)}</summary>
-            <ul class="stack" style="--gap:0.4rem;list-style:none;padding:0.75rem 0 0;margin:0">
+            <ul>
               {toc.map((h) => <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
             </ul>
           </details>
+          <script>
+            // Choosing a section folds the list away, so the reader lands on it.
+            document.querySelector('details.toc-mobile')?.addEventListener('click', (e) => {
+              if ((e.target as Element).closest('a')) (e.currentTarget as HTMLDetailsElement).open = false;
+            });
+          </script>
         )}
 
         <div class="prose" style="margin-top:2rem;max-width:var(--measure)">

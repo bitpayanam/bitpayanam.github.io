@@ -180,6 +180,11 @@ export interface OgStyle {
   pattern?: boolean | string;
   /** Width and height of the corner drawing, in px of the 1200×630 image. */
   patternSize?: number;
+  /**
+   * "left": title along the left edge, as wide as the image. "centre": everything in the middle 600 px, which
+   * survives the square and near-square crops chat apps make; the corner drawing then frames it from two corners.
+   */
+  layout?: 'left' | 'centre';
 }
 
 /** The theme's neutral corner: a dot grid with loops between the dots. */
@@ -205,6 +210,7 @@ const inner = (svg: string, s: OgStyle) => {
 };
 
 export async function ogPng(card: OgCard, style: OgStyle): Promise<Buffer> {
+  if (style.layout === 'centre') return ogPngCentre(card, style);
   const W = 1200, H = 630, PAD = 72;
   const hasPattern = style.pattern !== false;
   const S = Math.max(80, Math.min(400, style.patternSize ?? 200));
@@ -233,6 +239,43 @@ export async function ogPng(card: OgCard, style: OgStyle): Promise<Buffer> {
   ${meta ? meta.svg(PAD, metaY, style.muted) : ''}
   ${domain ? domain.svg(W - PAD - domain.width, metaY, style.muted) : ''}
   <rect y="${H - 10}" width="${W}" height="10" fill="${style.accent}"/>
+</svg>`;
+  return new Resvg(svg, { font: { loadSystemFonts: false }, fitTo: { mode: 'original' } }).render().asPng();
+}
+
+/** The centred layout: site, kicker, title and meta in the middle 600 px; the corner drawing top right and bottom left. */
+async function ogPngCentre(card: OgCard, style: OgStyle): Promise<Buffer> {
+  const W = 1200, H = 630, SAFE = 600;
+  const S = Math.max(80, Math.min(400, style.patternSize ?? 200));
+  const { size, lines } = await wrap(card.title, SAFE, [60, 54, 48, 42], 3);
+  const lineH = Math.round(size * (lines.some((l) => /[\u0B80-\u0BFF]/.test(l)) ? 1.4 : 1.22));
+  const pat = typeof style.pattern === 'string' ? inner(style.pattern, style) : style.pattern !== false ? inner(defaultPattern(style), style) : undefined;
+  const logo = style.logo ? inner(style.logo, style) : undefined;
+  const site = await shape(card.site, 28, 700);
+  const kicker = card.kicker ? await shape(card.kicker, 24, 700) : undefined;
+  const titleLines = await Promise.all(lines.map((l) => shape(l, size, 700)));
+  // Link previews show the site's address themselves, so the centred layout leaves it out; the line stays within 600 px.
+  let meta = card.meta ? await shape(card.meta, 24, 400) : undefined;
+  if (meta && meta.width > SAFE) meta = await shape(card.meta!, Math.floor((24 * SAFE) / meta.width), 400);
+  // The block of kicker + title sits in the middle, between the site row and the meta row.
+  const top = 72, siteY = top + 32, metaY = H - 62;
+  const blockH = (kicker ? 24 + 22 : 0) + size + (lines.length - 1) * lineH;
+  const blockTop = (siteY + 30 + metaY - 30) / 2 - blockH / 2;
+  const kickerY = blockTop + 24;
+  const titleTop = blockTop + (kicker ? 24 + 22 : 0) + size * 0.82;
+  const cx = (w: number) => (W - w) / 2;
+  const siteW = 44 + 16 + site.width;
+  const siteX = cx(siteW);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="${style.background}"/>
+  ${pat ? `<svg x="${W - S * 0.92}" y="${-S * 0.08}" width="${S}" height="${S}" viewBox="${pat.vb}">${pat.body}</svg>
+  <g transform="rotate(180 ${S * 0.42} ${H - S * 0.42})"><svg x="${-S * 0.08}" y="${H - S * 0.92}" width="${S}" height="${S}" viewBox="${pat.vb}">${pat.body}</svg></g>` : ''}
+  ${logo ? `<svg x="${siteX}" y="${top}" width="44" height="44" viewBox="${logo.vb}">${logo.body}</svg>` : `<circle cx="${siteX + 22}" cy="${top + 22}" r="18" fill="none" stroke="${style.text}" stroke-width="3"/><circle cx="${siteX + 22}" cy="${top + 22}" r="6" fill="${style.accent}"/>`}
+  ${site.svg(siteX + 60, siteY, style.text)}
+  ${kicker ? kicker.svg(cx(kicker.width), kickerY, style.accent2) : ''}
+  ${titleLines.map((t, i) => t.svg(cx(t.width), titleTop + i * lineH, style.text)).join('\n  ')}
+  ${meta ? meta.svg(cx(meta.width), metaY, style.muted) : ''}
+  <rect x="${(W - SAFE) / 2}" y="${H - 10}" width="${SAFE}" height="10" rx="5" fill="${style.accent}"/>
 </svg>`;
   return new Resvg(svg, { font: { loadSystemFonts: false }, fitTo: { mode: 'original' } }).render().asPng();
 }

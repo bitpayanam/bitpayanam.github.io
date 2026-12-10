@@ -66,7 +66,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | Linked notes with `[[wikilinks]]` | `notes`, `markdown.wikilinks` | `src/content/notes/` |
 | Today I learned | `til` | `src/content/til/` |
 | Journey timeline, glossary, links | `journey`, `glossary`, `links` | the `.yaml` files in `src/content/` |
-| Share images | `ogImage` | drawn for every page |
+| Share images (text centred, so chat apps' square crops keep the title) | `ogImage` | drawn for every page |
 | A second language | `locales` | posts with `lang:` in `src/content/posts/<lang>/` |
 | Menu style on phones | `menuStyle`: `card`, `panel` or `sheet` | |
 | Analytics, newsletter, comments | `analytics`, `newsletter`, `comments` | commented out at the end of the file |

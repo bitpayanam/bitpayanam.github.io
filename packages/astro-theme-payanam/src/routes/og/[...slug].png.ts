@@ -52,6 +52,7 @@ export async function GET({ props, site }: APIContext) {
       logo: config.logoSvg,
       pattern: o.pattern ?? false,
       patternSize: o.patternSize,
+      layout: o.layout,
     },
   );
   return new Response(png, { headers: { 'Content-Type': 'image/png' } });
