@@ -1,5 +1,6 @@
 ---
 title: 'Why Rust?'
+description: 'Memory safety without a garbage collector, data-race-free concurrency and C-like speed: why Rust is worth learning for embedded and automotive work.'
 date: 2025-04-09
 tags: [rust, safety-critical]
 author: true

@@ -1,11 +1,15 @@
 ---
 title: 'Building an ARM64 Linux System with BusyBox and QEMU'
+description: 'Build a Linux kernel and a static BusyBox userland for ARM64, pack them into an initramfs and boot them in QEMU, with GDB alongside.'
 date: 2026-03-06
 tags: [linux, arm64, kernel, qemu, embedded, busybox]
 series: 'arm64-linux-lab'
 seriesTitle: 'ARM64 Linux Lab'
 seriesOrder: 2
 author: true
+cover:
+  src: ./images/arm64-lab-stack.png
+  alt: 'The layers of the ARM64 Linux Lab, bottom to top: your laptop, a Docker container with the cross toolchain, the QEMU virt machine, the Linux kernel and the initramfs with BusyBox; the top three are highlighted.'
 confidence: tested
 check:
   - q: 'Why does BusyBox need `CONFIG_STATIC=y` here?'

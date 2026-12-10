@@ -1,5 +1,6 @@
 ---
 title: 'Essential Cryptography Resources for Embedded and Automotive Systems'
+description: 'Four places to learn cryptography from the ground up, with embedded and automotive security in mind.'
 date: 2024-10-19
 tags: [cybersecurity, cryptography, embedded-systems, automotive-security, useful-links]
 author: true

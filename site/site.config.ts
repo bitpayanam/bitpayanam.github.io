@@ -48,7 +48,13 @@ const config: PayanamConfig = {
     { label: 'About', href: '/about/' },
     { label: 'Now', href: '/now/' },
   ],
-  // hero: { title: '…', text: '…' },  // empty until you write it
+  hero: {
+    kicker: 'Learning in public',
+    title: 'Every bit has a story. Every journey has a lesson.',
+    text: 'Notes from an automotive embedded engineer on the road to software-defined vehicles: AUTOSAR diagnostics and communication, embedded Linux, and a home lab, written down as I learn.',
+    primary: { label: 'Start reading', href: '/posts/' },
+    secondary: { label: 'What I am on now', href: '/now/' },
+  },
   // currentStop: { text: 'What you are working on now', href: '/now/' },
   social: [
     { label: 'GitHub', href: 'https://github.com/bitpayanam' },
@@ -110,7 +116,7 @@ const config: PayanamConfig = {
   // Page slots: Uses and Colophon are pages (src/content/pages/, draft until written); these three are collections:
   // til: { title: 'Today I learned' },
   // journey: { title: 'Journey' },
-  // glossary: { title: 'Glossary' },
+  glossary: { title: 'Glossary' },
   // notes: { title: 'Notes', stageIcons: { seed: seedSvg, growing: growingSvg, settled: settledSvg } },
   // Turn these on when the accounts exist:
   // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.

@@ -1,11 +1,15 @@
 ---
 title: 'Docker Environment Setup for ARM64'
+description: 'One Dockerfile with the ARM64 cross toolchain and QEMU, and the Docker commands to build, enter, share files with and clean up the container.'
 date: 2026-03-06
 tags: [linux, docker, arm64, qemu]
 series: 'arm64-linux-lab'
 seriesTitle: 'ARM64 Linux Lab'
 seriesOrder: 1
 author: true
+cover:
+  src: ./images/arm64-lab-docker.png
+  alt: 'The layers of the ARM64 Linux Lab, bottom to top: your laptop, a Docker container with the cross toolchain, the QEMU virt machine, the Linux kernel and the initramfs with BusyBox; the Docker container is highlighted.'
 confidence: tested
 check:
   - q: 'How do you get back into the container after the first `docker run --name …`?'
