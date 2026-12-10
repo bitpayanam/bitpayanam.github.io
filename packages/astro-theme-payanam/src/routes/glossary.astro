@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content';
 import config from 'virtual:payanam/config';
 import Base from '../layouts/Base.astro';
 import { getPosts, href } from '../utils.ts';
+import { t as word } from '../i18n.ts';
 
 const entries = (await getCollection('glossary')).sort((a, b) => a.data.term.localeCompare(b.data.term));
 const posts = await getPosts();
@@ -12,6 +13,8 @@ const usedIn = (id: string) => posts.filter((p) => (p.body ?? '').includes(`/glo
 const byTerm = new Map(entries.map((e) => [e.data.term.toLowerCase(), e.id]));
 const letters = [...new Set(entries.map((e) => e.data.term[0].toUpperCase()))];
 const title = config.glossary?.title ?? 'Glossary';
+// Next to terms of your own, demo terms carry the Demo label.
+const mixed = entries.some((e) => e.data.demo) && entries.some((e) => !e.data.demo);
 ---
 
 <Base demo={entries.length > 0 && entries.every((e) => e.data.demo)} title={title} description={config.glossary?.intro ?? 'Terms used on this site, in plain words.'}>
@@ -32,7 +35,7 @@ const title = config.glossary?.title ?? 'Glossary';
             const n = usedIn(e.id);
             return (
               <div id={e.id} class="glossary-entry">
-                <dt>{e.data.term}{e.data.abbr && <span class="muted"> · {e.data.abbr}</span>}</dt>
+                <dt>{e.data.term}{e.data.abbr && <span class="muted"> · {e.data.abbr}</span>}{mixed && e.data.demo && <span class="demo-chip" style="margin-left:0.5rem">{word('demo')}</span>}</dt>
                 <dd>
                   {e.data.definition}
                   {e.data.see.length > 0 && <> See {e.data.see.map((t, i) => <>{i > 0 && ', '}{byTerm.has(t.toLowerCase()) ? <a href={`#${byTerm.get(t.toLowerCase())}`}>{t}</a> : t}</>)}.</>}
