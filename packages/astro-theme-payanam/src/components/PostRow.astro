@@ -22,6 +22,6 @@ const short = d.toLocaleDateString(loc === 'ta' ? 'ta-IN' : loc ?? 'en-GB', {
 
 <a class="row" href={postUrl(post)} lang={loc}>
   <time class="row-date" datetime={d.toISOString()}>{short}</time>
-  <span class="row-title">{post.data.title}</span>
+  <span class="row-title">{post.data.title}{post.data.demo && <span class="demo-chip">{t('demo', loc)}</span>}</span>
   <span class="meta">{post.data.tags.slice(0, 3).join(' · ')}{post.data.tags.length ? ' · ' : ''}{loc ? t('minRead', loc, { n: readingMinutes(post.body) }) : `${readingMinutes(post.body)} min`}</span>
 </a>

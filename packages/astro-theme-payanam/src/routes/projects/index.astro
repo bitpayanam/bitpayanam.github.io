@@ -11,7 +11,7 @@ const title = config.projects?.title ?? 'Projects';
 const groups = PROJECT_GROUPS.map(([status, label]) => ({ status, label, items: projects.filter((p) => p.data.status === status) })).filter((g) => g.items.length);
 ---
 
-<Base title={title} description={config.projects?.intro ?? 'Things being built, paused, planned and finished.'}>
+<Base demo={projects.length > 0 && projects.every((p) => p.data.demo)} title={title} description={config.projects?.intro ?? 'Things being built, paused, planned and finished.'}>
   <div class="wrap page">
     <h1>{title}</h1>
     {config.projects?.intro && <p class="lead" style="margin-top:0.6rem">{config.projects.intro}</p>}

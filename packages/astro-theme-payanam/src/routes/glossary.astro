@@ -14,7 +14,7 @@ const letters = [...new Set(entries.map((e) => e.data.term[0].toUpperCase()))];
 const title = config.glossary?.title ?? 'Glossary';
 ---
 
-<Base title={title} description={config.glossary?.intro ?? 'Terms used on this site, in plain words.'}>
+<Base demo={entries.length > 0 && entries.every((e) => e.data.demo)} title={title} description={config.glossary?.intro ?? 'Terms used on this site, in plain words.'}>
   <div class="prose-wrap page" data-pagefind-body>
     <h1>{title}</h1>
     {config.glossary?.intro && <p class="lead" style="margin-top:0.6rem">{config.glossary.intro}</p>}

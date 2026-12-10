@@ -115,6 +115,12 @@ export interface PayanamConfig {
     /** [[note-id]] and [[note-id|label]] links to garden notes. */
     wikilinks?: boolean;
   };
+  /**
+   * Demo content shown next to your own while you try the theme out, e.g. { content: '../starter/src/content' }.
+   * Wrap each collection's loader in withDemo() in src/content.config.ts. Demo pages carry a "Demo" label, are kept out of
+   * search engines, the sitemap and the RSS feed, and all go away when this option is removed.
+   */
+  demo?: { content: string };
   /** /links/: your GitHub stars plus notes from the `links` collection. Off when left out. */
   links?: {
     /** GitHub user whose public stars are listed (fetched when the site is built). */

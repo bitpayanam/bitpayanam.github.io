@@ -28,7 +28,7 @@ const idx = series.findIndex((p) => p.id === post.id);
 const prev = idx > 0 ? series[idx - 1] : undefined;
 const next = idx >= 0 && idx < series.length - 1 ? series[idx + 1] : undefined;
 const seriesName = post.data.seriesTitle ?? series.find((p) => p.data.seriesTitle)?.data.seriesTitle ?? post.data.series;
-const editUrl = config.editBaseUrl && post.filePath ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
+const editUrl = config.editBaseUrl && post.filePath && !post.data.demo ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
 const giscus = config.comments?.giscus;
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const onPaths = (await getPaths()).flatMap((p) => {
@@ -38,6 +38,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
 ---
 
 <Base
+  demo={post.data.demo}
   jsonLd={{
     '@type': 'BlogPosting',
     headline: post.data.title,

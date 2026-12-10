@@ -25,7 +25,7 @@ interface Props {
 const { name, posts } = Astro.props;
 ---
 
-<Base title={`Tag: ${name}`} description={`Posts tagged ${name}.`}>
+<Base demo={posts.length > 0 && posts.every((p) => p.data.demo)} title={`Tag: ${name}`} description={`Posts tagged ${name}.`}>
   <div class="wrap page"><div style="max-width:56rem">
     <p class="meta"><a href={href('/tags/')}>All tags</a></p>
     <h1 style="margin:0.5rem 0 1.5rem">{name}</h1>

@@ -14,7 +14,7 @@ const graph = opts.graph !== false && garden.notes.length > 1 ? layoutGraph(gard
 const counts = Object.fromEntries((Object.keys(STAGES) as Stage[]).map((s) => [s, garden.notes.filter((n) => n.data.stage === s).length]));
 ---
 
-<Base title={title} description={opts.intro ?? 'Short notes that link to each other and grow over time.'}>
+<Base demo={garden.notes.length > 0 && garden.notes.every((n) => n.data.demo)} title={title} description={opts.intro ?? 'Short notes that link to each other and grow over time.'}>
   <div class="wrap page">
     <h1>{title}</h1>
     {opts.intro && <p class="lead" style="margin-top:0.6rem">{opts.intro}</p>}

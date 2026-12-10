@@ -7,6 +7,33 @@ import settledSvg from './src/assets/stages/settled.svg?raw';
 // Share-image corner: the logo's loop around each dot of a 3 × 3 pulli grid.
 import ogKolamSvg from './src/assets/og-kolam.svg?raw';
 
+// DEMO: the starter's demo posts, paths, projects, notes, TIL, journey, glossary, links and a Tamil post, shown next to
+// your own so every feature can be seen working. Each demo page carries a "Demo" label and stays out of search engines,
+// the sitemap and the RSS feed. Set DEMO to false to take them all out; drop this block once the real sections exist.
+const DEMO = true;
+const demoSections: Partial<PayanamConfig> = DEMO
+  ? {
+      demo: { content: '../starter/src/content' },
+      paths: { title: 'Paths' },
+      projects: { title: 'Lab', slug: 'lab' },
+      notes: { title: 'Notes', stageIcons: { seed: seedSvg, growing: growingSvg, settled: settledSvg } },
+      til: { title: 'Today I learned' },
+      journey: { title: 'Journey' },
+      glossary: { title: 'Glossary' },
+      links: { title: 'Useful links' },
+      locales: { ta: { label: 'தமிழ்' } },
+      navMore: [
+        { label: 'Paths', href: '/paths/' },
+        { label: 'Lab', href: '/lab/' },
+        { label: 'Notes', href: '/notes/' },
+        { label: 'Today I learned', href: '/til/' },
+        { label: 'Journey', href: '/journey/' },
+        { label: 'Glossary', href: '/glossary/' },
+        { label: 'Useful links', href: '/links/' },
+      ],
+    }
+  : {};
+
 const config: PayanamConfig = {
   title: 'A Bit Payanam',
   tagline: 'பயணங்கள் · journeys',
@@ -51,7 +78,10 @@ const config: PayanamConfig = {
     math: true,
     // A YouTube address alone on its line becomes a video; nothing loads from YouTube until it is played.
     youtube: true,
+    // [[wikilinks]] between garden notes (on with the demo notes).
+    wikilinks: DEMO,
   },
+  ...demoSections,
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
   // links: { githubUser: 'rakurame96', title: 'Useful links' },
   // Learning paths, once the first one is written in src/content/paths/ (add { label: 'Paths', href: '/paths/' } to nav):

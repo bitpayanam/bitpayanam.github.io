@@ -13,7 +13,7 @@ const lc = config.locales?.[locale];
 const posts = await getPosts(locale);
 ---
 
-<Base title={lc?.title ?? config.title} description={lc?.description ?? config.description} locale={locale} alternates={[{ lang: config.lang ?? 'en', href: href('/') }]}>
+<Base demo={posts.length > 0 && posts.every((p) => p.data.demo)} title={lc?.title ?? config.title} description={lc?.description ?? config.description} locale={locale} alternates={[{ lang: config.lang ?? 'en', href: href('/') }]}>
   <div class="wrap page">
     <h1>{lc?.title ?? config.title}</h1>
     {lc?.description && <p class="lead" style="margin-top:0.6rem">{lc.description}</p>}

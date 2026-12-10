@@ -18,7 +18,7 @@ const related = project.data.posts.map((id) => posts.find((p) => p.id === id)).f
 const d = project.data;
 ---
 
-<Base og={`${projectsBase().slice(1)}/${project.id}`} title={d.title} description={d.description} math={Boolean(remarkPluginFrontmatter?.hasMath)}>
+<Base demo={d.demo} og={`${projectsBase().slice(1)}/${project.id}`} title={d.title} description={d.description} math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <article class="prose-wrap page" data-pagefind-body>
     <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>
       <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href(`${projectsBase()}/`)}>{config.projects?.title ?? 'Projects'}</a>

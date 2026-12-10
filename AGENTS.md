@@ -18,6 +18,7 @@ When moving or editing a post: keep its old slug as the file name, change format
   3. `starter/`: switched on in `site.config.ts`, a CC0 demo in `src/content/`, a row in the starter README's feature table.
 
   The feature is done when all three exist and both sites build with it.
+- **Demo content lives only in `starter/`.** The site shows it while `DEMO` is true in `site/site.config.ts` (theme option `demo`), labelled and kept out of search engines; it is never copied into `site/src/content/`.
 - The template should take a newcomer minutes to adopt: each feature is one line in `starter/site.config.ts`, choices (images, styles, layouts) are options rather than fixed, and the starter README's quick start stays three steps.
 - Publishing the theme and starter: see `docs/theme-and-template.md`. What to build next, and in which order: `docs/roadmap.md`.
 

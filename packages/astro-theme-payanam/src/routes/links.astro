@@ -52,7 +52,7 @@ const list = [...groups.entries()].filter(([, v]) => v.length > 0);
 const title = opts.title ?? 'Useful links';
 ---
 
-<Base title={title} description={opts.intro ?? 'Links worth keeping.'}>
+<Base demo={!stars?.length && entries.length > 0 && entries.every((e) => e.demo)} title={title} description={opts.intro ?? 'Links worth keeping.'}>
   <div class="wrap page">
     <h1>{title}</h1>
     {opts.intro && <p class="lead" style="margin-top:0.6rem">{opts.intro}</p>}

@@ -4,7 +4,8 @@ import expressiveCode from 'astro-expressive-code';
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
+import { resolve, join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import type { PayanamConfig } from './src/config.ts';
 import { markdownExtras, tablesPlugin } from './src/markdown/plugins.ts';
 import { closeMermaid } from './src/markdown/mermaid.ts';
@@ -86,7 +87,7 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
         const root = fileURLToPath(astroConfig.root);
 
         // Markdown extras run inside Astro's Sätteri processor (the default since Astro 7).
-        const extras = markdownExtras(config, { root, base: astroConfig.base.replace(/\/$/, ''), strict: command === 'build' });
+        const extras = markdownExtras(config, { root, base: astroConfig.base.replace(/\/$/, ''), strict: command === 'build', demo: config.demo?.content });
         const processor = astroConfig.markdown?.processor as
           | { name?: string; options?: { mdastPlugins: unknown[]; hastPlugins?: unknown[]; features: Record<string, boolean> } }
           | undefined;
@@ -123,7 +124,19 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
             }),
             // After Expressive Code, so code blocks in MDX get its frames too.
             mdx(),
-            sitemap(),
+            // Pages that ask search engines to stay away (demo pages, search, 404) stay out of the sitemap too.
+            sitemap({
+              filter: (page) => {
+                const base = astroConfig.base.replace(/\/$/, '');
+                const path = decodeURIComponent(new URL(page).pathname).slice(base.length);
+                try {
+                  const html = readFileSync(join(fileURLToPath(astroConfig.outDir), path, path.endsWith('/') ? 'index.html' : ''), 'utf8');
+                  return !/<meta name="robots" content="noindex"/.test(html);
+                } catch {
+                  return true;
+                }
+              },
+            }),
           ],
           vite: {
             plugins: [

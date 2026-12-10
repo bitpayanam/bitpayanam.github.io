@@ -425,6 +425,10 @@
   .pay-bytes > span { padding: 0.05rem 0.2rem; border-radius: 4px; }
   .pay-bytes > span + span { margin-left: 0.35rem; }
   .pay-step-note { font-size: 0.82rem; color: var(--muted); }
+  /* Demo pages (option demo): a note at the top and a small label in lists. */
+  .demo-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin-block: 1rem 0; font-size: 0.85rem; color: var(--muted); }
+  .demo-chip { display: inline-block; padding: 0.05rem 0.5rem; border: 1px dashed var(--accent); border-radius: 999px; color: var(--accent); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: 0.15em; }
+  .row-title .demo-chip { margin-left: 0.5rem; }
   /* YouTube videos: a still and a play button until pressed, then the player in the same 16:9 box. */
   .pay-video { margin: 1.5em 0; }
   .pay-video-play, .pay-video-frame { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); overflow: hidden; background: var(--chip); color: var(--text); text-decoration: none; }

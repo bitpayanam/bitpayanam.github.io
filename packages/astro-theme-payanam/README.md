@@ -88,6 +88,7 @@ Each is off until its option is set. Features that read a collection also need t
 | `markdown.mermaid` | ```` ```mermaid ```` blocks as SVG, light and dark. Needs `mermaid@11`, `playwright-core` and Chrome when building (`CHROME_PATH`) | |
 | `markdown.wavedrom` | ```` ```wavedrom ```` timing diagrams as SVG | |
 | `markdown.math` | `$…$` and `$$…$$` with KaTeX; the stylesheet loads only where maths appears | |
+| `demo` | `{ content: '../starter/src/content' }` lists another folder's posts, paths, projects, notes, TIL, journey, glossary and links next to your own, while you try features out. Wrap each loader in `withDemo()` in `src/content.config.ts`. Demo pages carry a "Demo" label and stay out of search engines, the sitemap and RSS; removing the option takes them all out | |
 | `markdown.youtube` | A YouTube address alone on its line (or `<YouTube>` in MDX) shows the video's still, stored with the site (about 15–30 KB, lazy), and a play button; the player loads from youtube-nocookie.com only when pressed. Listed on /privacy/ | |
 | `markdown.wikilinks` | `[[note-id]]` and `[[note-id\|label]]` links to notes | |
 | `paths: {}` | `/paths/`: learning paths with progress and a trail of stops | `paths` |
