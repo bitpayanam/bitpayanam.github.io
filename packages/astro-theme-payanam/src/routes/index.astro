@@ -4,15 +4,27 @@ import config from 'virtual:payanam/config';
 import Base from '../layouts/Base.astro';
 import PostRow from '../components/PostRow.astro';
 import Newsletter from '../components/Newsletter.astro';
+import RailWhereIAm from '../components/RailWhereIAm.astro';
+import RailYear from '../components/RailYear.astro';
 import { getPosts, href } from '../utils.ts';
+import { isOn, titleOf, nowFocus, currentPath, writingYear } from '../home.ts';
 
 const posts = await getPosts();
 const latest = posts.slice(0, config.homePosts ?? 3);
 const hero = config.hero;
+
+// Side columns (option homeRails): each block only when its content exists; none at all keeps the one-column page.
+const rails = config.homeRails ?? {};
+const opt = <T extends object>(b: boolean | T | undefined) => (typeof b === 'object' ? b : ({} as Partial<T>));
+const now = isOn(rails.now) ? await nowFocus(opt(rails.now).items ?? 4) : undefined;
+const path = isOn(rails.path) ? await currentPath(opt(rails.path).id) : undefined;
+const year = isOn(rails.year) ? await writingYear(Math.min(104, Math.max(13, opt(rails.year).weeks ?? 52))) : undefined;
+const hasLeft = !!(now || path);
+const grid = hasLeft || !!year;
 ---
 
 <Base>
-  <div class="wrap page stack" style="--gap:3.5rem">
+  <div class={grid ? 'page home-grid' : 'wrap page stack'} style={grid ? undefined : '--gap:3.5rem'}>
     {!hero && <h1 class="visually-hidden">{config.title}</h1>}
     {hero && (
       <section class="stack" style="--gap:1.25rem;max-width:46rem">
@@ -35,6 +47,8 @@ const hero = config.hero;
       </section>
     )}
 
+    {hasLeft && <RailWhereIAm now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} mark={rails.mark} />}
+
     <section class="stack" aria-labelledby="latest">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem">
         <h2 id="latest" style="font-size:var(--step-1)">Latest posts</h2>
@@ -46,6 +60,8 @@ const hero = config.hero;
         <p class="muted">The first posts are on their way.</p>
       )}
     </section>
+
+    {year && <RailYear weeks={year} title={titleOf(rails.year, 'A year of writing')} mark={rails.mark} />}
 
     <Newsletter />
   </div>

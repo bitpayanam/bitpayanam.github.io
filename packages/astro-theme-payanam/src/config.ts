@@ -38,6 +38,21 @@ export interface PayanamConfig {
   };
   /** A one-line "what I'm doing now" strip on the home page. */
   currentStop?: { text: string; href?: string };
+  /**
+   * Side columns on the home page, built from content you already keep. From 1280 px wide they sit in the margins
+   * beside the posts; on narrower screens "Where I am" follows the intro and the year follows the posts.
+   * A block shows only when its content exists. Off when left out.
+   */
+  homeRails?: {
+    /** Left: the first list on pages/now.md, one line per item (an item's bold opening when it has one). */
+    now?: boolean | { title?: string; items?: number };
+    /** Left: a learning path's stops, written and planned. Default: the first path in progress. Needs `paths`. */
+    path?: boolean | { title?: string; id?: string };
+    /** Right: the last weeks as a grid of dots, 13 to a row, with a ring round each week that has a post. */
+    year?: boolean | { title?: string; weeks?: number };
+    /** Shape of the rings round written stops and weeks: "circle" (default) or "diamond", a rounded square on its point. */
+    mark?: 'circle' | 'diamond';
+  };
   /** Links shown in the footer. */
   social?: Link[];
   /** Licence line in the footer, e.g. "Code MIT · Words CC BY 4.0". */

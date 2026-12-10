@@ -82,6 +82,7 @@ Each is off until its option is set. Features that read a collection also need t
 | --- | --- | --- |
 | `search: { dialog: true }` | Search in a dialog from the header button and Ctrl/Cmd-K; its files load on first open | |
 | `share: true` | A Share button on posts, under the title and at the end: the share sheet on phones, a copied link elsewhere | |
+| `homeRails` | Side columns on the home page: `now` (the first list on `pages/now.md`), `path` (a learning path's stops, written and planned; needs `paths`) and `year` (the last 52 weeks as a grid of dots, a ring round each week with a post). From 1280 px they sit beside the posts; on narrower screens "Where I am" follows the intro and the year follows the posts. `mark: 'diamond'` draws the rings as rounded squares on their points. Each block shows only when its content exists; the year moves on when the site is built, so a weekly scheduled build keeps it current | `pages`, `paths` |
 | `tocRail: 'centre'` | On wide screens, the contents list beside a post sits at the middle of the window instead of the top, held where its longest state is centred so it does not move while reading (default `'top'`) | |
 | `privacy: {}` | `/privacy/`: your words from `pages/privacy.md`, then the services switched on | |
 | `newsletter.provider` | "Sent with …" under the form; `/newsletter/thanks/` to redirect to | |

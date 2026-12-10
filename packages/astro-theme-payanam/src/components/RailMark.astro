@@ -1,0 +1,20 @@
+---
+// SPDX-License-Identifier: MIT
+// One ring in the home page side columns: a circle, or a rounded square set on its point (homeRails.mark).
+interface Props {
+  cx: number;
+  cy: number;
+  r: number;
+  class: string;
+  mark?: 'circle' | 'diamond';
+  style?: string;
+}
+const { cx, cy, r, class: cls, mark = 'circle', style } = Astro.props;
+const s = r * 1.62;
+---
+
+{mark === 'diamond' ? (
+  <rect class={cls} x={cx - s / 2} y={cy - s / 2} width={s} height={s} rx={s * 0.38} transform={`rotate(45 ${cx} ${cy})`} style={style}><slot /></rect>
+) : (
+  <circle class={cls} cx={cx} cy={cy} r={r} style={style}><slot /></circle>
+)}

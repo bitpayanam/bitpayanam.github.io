@@ -58,6 +58,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | --- | --- | --- |
 | Search (Ctrl/⌘ K) | `search` | built from every page |
 | Share button on posts (share sheet on phones, copy link elsewhere) | `share` | every post |
+| Home page side columns: what you are doing now, the path you are on, a year of writing | `homeRails` | `pages/now.md` (its first list), `src/content/paths/`, your posts |
 | Contents list beside posts centred in the window (wide screens) | `tocRail` | posts with 3+ headings |
 | Code blocks: language name, wrap on phones, copy button | `code` | ```` ```rust ```` fences |
 | Diagrams and maths | `markdown` (`mermaid`, `wavedrom`, `math`) | ```` ```mermaid ````, `$x^2$` |

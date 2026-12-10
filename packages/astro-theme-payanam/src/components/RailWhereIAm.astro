@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: MIT
+// Home page, left column: what I am doing now, and the learning path I am on. Option `homeRails.now` / `.path`.
+import type { NowFocus } from '../home.ts';
+import type { PathInfo } from '../utils.ts';
+import { href } from '../utils.ts';
+import { t } from '../i18n.ts';
+import RailMark from './RailMark.astro';
+
+interface Props {
+  now?: NowFocus;
+  nowTitle: string;
+  path?: PathInfo;
+  pathTitle: string;
+  mark?: 'circle' | 'diamond';
+}
+const { now, nowTitle, path, pathTitle, mark } = Astro.props;
+
+const updated = now?.updated?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+// The stops in a row: a ring round a dot for a written stop, an open dot for a planned one, joined by a dotted line.
+const stops = path?.stops ?? [];
+const step = 24;
+const width = Math.max(1, stops.length - 1) * step + 20;
+const next = stops.find((s) => !s.post);
+---
+
+<aside class="rail rail-left" aria-label="Where I am" data-pagefind-ignore>
+  {now && (
+    <section class="rail-block">
+      <h2 class="rail-title">
+        <a href={href('/now/')}>{nowTitle}</a>
+        {updated && <span class="rail-meta"> · {updated}</span>}
+        {now.demo && <span class="demo-chip">{t('demo')}</span>}
+      </h2>
+      <ul class="rail-list">
+        {now.items.map((item) => <li><a href={href('/now/')}>{item}</a></li>)}
+      </ul>
+    </section>
+  )}
+  {path && (
+    <section class="rail-block">
+      <h2 class="rail-title">{pathTitle}</h2>
+      <p class="rail-lead">
+        <a href={href(`/paths/${path.entry.id}/`)}>{path.entry.data.title}</a>
+        {path.entry.data.demo && <span class="demo-chip">{t('demo')}</span>}
+      </p>
+      <svg class="road" viewBox={`0 0 ${width} 24`} aria-hidden="true" style={`max-width:${width}px`}>
+        {stops.slice(0, -1).map((_, i) => (
+          <line class="road-line" x1={10 + i * step + 8} y1="12" x2={10 + (i + 1) * step - 8} y2="12" />
+        ))}
+        {stops.map((s, i) =>
+          s.post ? (
+            <g>
+              <RailMark class="ring" cx={10 + i * step} cy={12} r={7.5} mark={mark} />
+              <circle class="dot" cx={10 + i * step} cy="12" r="2.4" />
+            </g>
+          ) : (
+            <RailMark class="planned" cx={10 + i * step} cy={12} r={6.5} mark={mark} />
+          ),
+        )}
+      </svg>
+      <p class="rail-meta">
+        {path.written} of {stops.length} stops written{next && <>{' · next: '}<span class="rail-next">{next.title}</span></>}
+      </p>
+    </section>
+  )}
+</aside>
