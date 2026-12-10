@@ -5,6 +5,7 @@ A light, fast theme for Astro blogs that document a learning journey. "Payanam" 
 - Posts with series ("Stop 2 of 5"), tags, reading time, table of contents
 - Code blocks with titles, line highlights, diffs and a copy button (Expressive Code)
 - Full-text search (Pagefind), RSS, sitemap, 404
+- Markdown tables in a frame that scrolls sideways only when a table cannot fit (cells wrap first on phones)
 - Light and dark mode that follows the system, with a toggle
 - About, Now or any other page from a Markdown file
 - Optional newsletter form, cookieless analytics and giscus comments

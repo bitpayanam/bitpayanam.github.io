@@ -6,11 +6,18 @@ import { t } from '../i18n.ts';
 
 interface Props {
   post: Post;
+  /** Lists already grouped under year headings pass false; elsewhere a post from an earlier year shows its year. */
+  showYear?: boolean;
 }
-const { post } = Astro.props;
+const { post, showYear = true } = Astro.props;
 const d = post.data.date;
 const loc = localeOf(post);
-const short = d.toLocaleDateString(loc === 'ta' ? 'ta-IN' : loc ?? 'en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const short = d.toLocaleDateString(loc === 'ta' ? 'ta-IN' : loc ?? 'en-GB', {
+  day: 'numeric',
+  month: 'short',
+  ...(showYear && d.getUTCFullYear() !== new Date().getUTCFullYear() ? { year: 'numeric' as const } : {}),
+  timeZone: 'UTC',
+});
 ---
 
 <a class="row" href={postUrl(post)} lang={loc}>

@@ -21,7 +21,7 @@ for (const p of posts) byYear.set(p.data.date.getUTCFullYear(), [...(byYear.get(
     {[...byYear.entries()].map(([year, list]) => (
       <section aria-labelledby={`y${year}`} style="margin-top:2rem">
         <h2 id={`y${year}`} class="muted" style="font-size:0.95rem;padding-bottom:0.5rem;border-bottom:1px solid var(--line)">{year}</h2>
-        {list.map((post) => <PostRow post={post} />)}
+        {list.map((post) => <PostRow post={post} showYear={false} />)}
       </section>
     ))}
   </div>

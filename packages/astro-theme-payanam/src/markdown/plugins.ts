@@ -206,6 +206,35 @@ function wikilinkPlugin(env: PluginEnv) {
   };
 }
 
+/**
+ * Tables: each one in a frame that scrolls sideways when the table is wider than the column, so a phone shows a
+ * shadow at the cut edge instead of clipped text. The frame takes keyboard focus, so it scrolls without a mouse too,
+ * and is named after its column headings ("Table 2: Feature, Status, Notes") so screen readers can tell tables apart.
+ */
+type HNode = { type: string; tagName?: string; value?: string; children?: HNode[] };
+const textOf = (n: HNode): string => (n.type === 'text' ? n.value ?? '' : (n.children ?? []).map(textOf).join(''));
+const findAll = (n: HNode, tag: string): HNode[] =>
+  (n.children ?? []).flatMap((c) => (c.tagName === tag ? [c] : findAll(c, tag)));
+
+export function tablesPlugin() {
+  // A factory: Sätteri calls it once per document, so the numbering restarts on each page.
+  return () => {
+    let n = 0;
+    return {
+      name: 'payanam-tables',
+      element: {
+        filter: ['table'],
+        visit(node: HNode, ctx: { wrapNode: (node: HNode, parent: { raw: string }) => void }) {
+          n += 1;
+          const heads = findAll(node, 'th').map((th) => textOf(th).trim()).filter(Boolean).slice(0, 4);
+          const label = esc(`Table ${n}${heads.length ? `: ${heads.join(', ')}` : ''}`);
+          ctx.wrapNode(node, { raw: `<div class="table-scroll" tabindex="0" role="region" aria-label="${label}"></div>` });
+        },
+      },
+    };
+  };
+}
+
 /** Sätteri plugins and parser features for the switched-on extras. */
 export function markdownExtras(config: PayanamConfig, env: PluginEnv): { plugins: unknown[]; features: Record<string, boolean> } {
   const md = config.markdown ?? {};
