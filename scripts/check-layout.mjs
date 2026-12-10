@@ -140,12 +140,16 @@ const inspect = async (mobile) => {
     const c = cover.getBoundingClientRect(), t = prose.getBoundingClientRect();
     if (c.right > t.right + 1 || c.left < t.left - 1) out.push(`cover picture wider than the text (${Math.round(c.left)}–${Math.round(c.right)} vs ${Math.round(t.left)}–${Math.round(t.right)})`);
   }
-  const byline = document.querySelector('.post-byline'), share = document.querySelector('.share-compact'), date = byline?.parentElement.querySelector('time');
-  if (byline && date) {
-    const b = byline.getBoundingClientRect(), d = date.getBoundingClientRect();
-    // Narrow: the name has a row of its own. Wider: name, date and Share share one row.
-    if (vw < 576 && Math.abs(b.top - d.top) < 2) out.push('author line shares the date row on a narrow screen');
-    if (vw >= 576 && share && visible(share)) { const s = share.getBoundingClientRect(); if ((s.top + s.bottom) / 2 > d.bottom) out.push('author line pushes Share below the date'); }
+  // The date line: on narrow screens the author has a row of its own; Share stays on the date's row
+  // (at 320 px an "Updated" date may still push it down in wide fonts).
+  const date = document.querySelector('.post-date'), byline = document.querySelector('.post-byline'), share = date?.parentElement.querySelector('.share-compact');
+  if (date) {
+    const d = date.getBoundingClientRect();
+    if (byline && vw < 576 && Math.abs(byline.getBoundingClientRect().top - d.top) < 2) out.push('author line shares the date row on a narrow screen');
+    if (share && visible(share) && (vw >= 360 || date.querySelector('.date-label-published'))) {
+      const s = share.getBoundingClientRect();
+      if ((s.top + s.bottom) / 2 > d.bottom) out.push('Share drops below the date');
+    }
   }
   return out;
 };

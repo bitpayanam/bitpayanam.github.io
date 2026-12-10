@@ -46,7 +46,7 @@ tags: [notes]
 ---
 ```
 
-Optional fields: `updated`, `series`, `seriesTitle`, `seriesOrder`, `pinned`, `draft`, `image` (a share image of your own), `author` (`true` for your name in the date line, or a guest's name), `cover` (`src`, `alt`, optional `caption`: a picture under the title).
+Optional fields: `updated` (shown in place of the publish date), `series`, `seriesTitle`, `seriesOrder`, `pinned`, `draft`, `image` (a share image of your own), `author` (`true` for your name in the date line, or a guest's name), `cover` (`src`, `alt`, optional `caption`: a picture under the title).
 `writing-toolkit.md` shows every kind of Markdown a post can use: headings, quotes, footnotes, checklists, tables, code blocks.
 Use `.mdx` instead of `.md` to place components (byte dumps, bit fields, frames) in a post; `bytes-and-bits.mdx` shows how.
 

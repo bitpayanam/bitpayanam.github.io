@@ -92,8 +92,13 @@ const onPaths = (await getPaths()).flatMap((p) => {
           {authorName && (
             <span class="post-byline">{t('by', lang)} {authorUrl ? <a href={href(authorUrl)} rel="author">{authorName}</a> : <span class="post-author">{authorName}</span>}</span>
           )}
-          <time datetime={post.data.date.toISOString()}>{t('published', lang)} {formatDate(post.data.date, lang)}</time>
-          {post.data.updated && <time datetime={post.data.updated.toISOString()}>{t('updated', lang)} {formatDate(post.data.updated, lang)}</time>}
+          {/* One date: the update when there is one, else the publish date. On narrow screens "Published" is
+              left to screen readers, so the row fits; "Updated" always shows. JSON-LD keeps both dates. */}
+          {post.data.updated ? (
+            <time class="post-date" datetime={post.data.updated.toISOString()}><span class="date-label">{t('updated', lang)}</span> {formatDate(post.data.updated, lang)}</time>
+          ) : (
+            <time class="post-date" datetime={post.data.date.toISOString()}><span class="date-label date-label-published">{t('published', lang)}</span> {formatDate(post.data.date, lang)}</time>
+          )}
           <span>{t('minRead', lang, { n: readingMinutes(post.body) })}</span>
           {config.share && <ShareButton title={post.data.title} url={pageUrl} lang={lang} />}
         </div>
