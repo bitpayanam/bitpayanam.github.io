@@ -18,6 +18,8 @@ interface Props {
   math?: boolean;
   /** Which share image to use, e.g. "posts/my-post" for /og/posts/my-post.png. Default: the home page's. */
   og?: string;
+  /** A share image of the page's own (path or URL); wins over the drawn one. */
+  image?: string;
   /** Structured data for this page (with structuredData on). The home page describes the site and its author by default. */
   jsonLd?: Record<string, unknown>;
   /** The page's extra locale (e.g. "ta"); left out for the default language. */
@@ -27,7 +29,10 @@ interface Props {
 }
 
 const { title, description = config.description, type = 'website', noindex = false, noAnalytics = false, math = false, og = 'index' } = Astro.props;
-const ogImage = config.ogImage ? new URL(href(`/og/${og}.png`), Astro.site ?? Astro.url).href : undefined;
+const ogOpts = typeof config.ogImage === 'object' ? config.ogImage : {};
+const ownImage = Astro.props.image ?? ogOpts.image;
+const toAbs = (p: string) => (/^https?:\/\//.test(p) ? p : new URL(href(p), Astro.site ?? Astro.url).href);
+const ogImage = ownImage ? toAbs(ownImage) : config.ogImage ? toAbs(`/og/${og}.png`) : undefined;
 const abs = (p: string) => new URL(href(p), Astro.site ?? Astro.url).href;
 const sd = config.structuredData;
 const person = sd && {
@@ -81,8 +86,8 @@ const switchHref = switchLang
     {ogImage && (
       <>
         <meta property="og:image" content={ogImage} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        {!ownImage && <meta property="og:image:width" content="1200" />}
+        {!ownImage && <meta property="og:image:height" content="630" />}
         <meta property="og:image:alt" content={title ?? config.title} />
         <meta name="twitter:card" content="summary_large_image" />
       </>

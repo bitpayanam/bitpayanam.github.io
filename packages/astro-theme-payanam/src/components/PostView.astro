@@ -47,6 +47,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
     mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? Astro.url).href,
   }}
   og={`posts/${post.id}`}
+  image={post.data.image}
   locale={loc}
   alternates={alternates} title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <div class="post-layout page">

@@ -10,10 +10,13 @@ import { getNotes, STAGES } from '../../garden.ts';
 export const prerender = true;
 
 export async function getStaticPaths() {
+  // One image of the site's own for every page: nothing to draw.
+  if (typeof config.ogImage === 'object' && config.ogImage.image) return [];
   const cards: { slug: string; card: Omit<OgCard, 'site' | 'domain'> }[] = [];
   cards.push({ slug: 'index', card: { title: config.description ?? config.title, kicker: config.tagline } });
   const paths = await getPaths();
   for (const post of await getAllPosts()) {
+    if (post.data.image) continue;
     const onPath = paths.flatMap((p) => p.stops.filter((s) => s.post?.id === post.id).map((s) => `Stop ${s.n} of ${p.stops.length} · ${p.entry.data.title}`))[0];
     cards.push({
       slug: `posts/${post.id}`,
@@ -21,7 +24,7 @@ export async function getStaticPaths() {
     });
   }
   const reserved = reservedPageIds();
-  for (const page of await getCollection('pages', ({ id, data }) => !data.draft && !reserved.has(id))) {
+  for (const page of await getCollection('pages', ({ id, data }) => !data.draft && !data.image && !reserved.has(id))) {
     cards.push({ slug: page.id, card: { title: page.data.title } });
   }
   for (const n of await getNotes()) {
@@ -48,6 +51,7 @@ export async function GET({ props, site }: APIContext) {
       accent2: o.accent2 ?? '#1f6f4a',
       logo: config.logoSvg,
       pattern: o.pattern ?? false,
+      patternSize: o.patternSize,
     },
   );
   return new Response(png, { headers: { 'Content-Type': 'image/png' } });

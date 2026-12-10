@@ -154,8 +154,15 @@ export interface OgImageOptions {
   muted?: string;
   accent?: string;
   accent2?: string;
-  /** The top-right corner: true draws the theme's dot grid, false nothing, a string your own SVG (300×300 box). Default false. */
+  /** The top-right corner: true draws the theme's dot grid, false nothing, a string your own SVG (square viewBox). Default false. */
   pattern?: boolean | string;
+  /** Size of the corner drawing in px of the 1200×630 image, 80–400. Default 200. */
+  patternSize?: number;
+  /**
+   * Use one image of your own for every page instead of drawing them, e.g. "/share.png" in public/
+   * (1200×630 suggested). A page can still set its own with `image` in its front matter.
+   */
+  image?: string;
   /** Address shown in the corner, e.g. "you.github.io". Default: the host of `site`. */
   domain?: string;
 }

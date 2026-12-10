@@ -30,6 +30,8 @@ export const postSchema = z.object({
   lang: z.string().optional(),
   /** Id of the post this one translates; links the two versions. */
   translationOf: z.string().optional(),
+  /** Share image of your own for this post, e.g. "/images/my-post.png" in public/ or a full URL; replaces the drawn one. */
+  image: z.string().optional(),
 });
 
 /** Frontmatter for files in src/content/pages (about, now, uses…). Each becomes /<file-name>/. */
@@ -39,6 +41,8 @@ export const pageSchema = z.object({
   updated: z.coerce.date().optional(),
   /** Hidden pages are built only in `astro dev`, never published. */
   draft: z.boolean().default(false),
+  /** Share image of your own for this page; replaces the drawn one. */
+  image: z.string().optional(),
 });
 
 export const postsLoader = (base = './src/content/posts') =>

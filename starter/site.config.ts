@@ -36,7 +36,7 @@ const config: PayanamConfig = {
   licenseNote: 'Code MIT · Words CC BY 4.0',
   search: { dialog: true },
   structuredData: { authorUrl: '/about/' },
-  ogImage: true,
+  ogImage: { pattern: true },
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.
   locales: { ta: { label: 'தமிழ்' } },
   markdown: { mermaid: true, wavedrom: true, math: true, wikilinks: true },

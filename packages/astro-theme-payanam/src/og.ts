@@ -176,8 +176,10 @@ export interface OgStyle {
   accent2: string;
   /** Raw SVG for the logo (any viewBox), drawn 44 px high. */
   logo?: string;
-  /** false: no corner pattern; a string: your own SVG for the top-right corner (drawn in a 300×300 box). */
+  /** false: no corner pattern; a string: your own SVG for the top-right corner. */
   pattern?: boolean | string;
+  /** Width and height of the corner drawing, in px of the 1200×630 image. */
+  patternSize?: number;
 }
 
 /** The theme's neutral corner: a dot grid with loops between the dots. */
@@ -205,7 +207,9 @@ const inner = (svg: string, s: OgStyle) => {
 export async function ogPng(card: OgCard, style: OgStyle): Promise<Buffer> {
   const W = 1200, H = 630, PAD = 72;
   const hasPattern = style.pattern !== false;
-  const titleWidth = W - 2 * PAD - (hasPattern ? 150 : 0);
+  const S = Math.max(80, Math.min(400, style.patternSize ?? 200));
+  // A large corner reaches down into the title's lines; a small one sits beside the site name.
+  const titleWidth = W - 2 * PAD - (hasPattern && S > 240 ? S - 210 : 0);
   const { size, lines } = await wrap(card.title, titleWidth, [68, 60, 52, 46], 3);
   const lineH = Math.round(size * (lines.some((l) => /[\u0B80-\u0BFF]/.test(l)) ? 1.4 : 1.22));
   const metaY = H - PAD;
@@ -221,7 +225,7 @@ export async function ogPng(card: OgCard, style: OgStyle): Promise<Buffer> {
   const domain = card.domain ? await shape(card.domain, 26, 400) : undefined;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${style.background}"/>
-  ${pat ? `<svg x="${W - 330}" y="-30" width="360" height="360" viewBox="${pat.vb}">${pat.body}</svg>` : ''}
+  ${pat ? `<svg x="${W - S * 0.92}" y="${-S * 0.08}" width="${S}" height="${S}" viewBox="${pat.vb}">${pat.body}</svg>` : ''}
   ${logo ? `<svg x="${PAD}" y="${PAD}" width="44" height="44" viewBox="${logo.vb}">${logo.body}</svg>` : `<circle cx="${PAD + 22}" cy="${PAD + 22}" r="18" fill="none" stroke="${style.text}" stroke-width="3"/><circle cx="${PAD + 22}" cy="${PAD + 22}" r="6" fill="${style.accent}"/>`}
   ${site.svg(PAD + 62, PAD + 32, style.text)}
   ${kicker ? kicker.svg(PAD, kickerY, style.accent2) : ''}
