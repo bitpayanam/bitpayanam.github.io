@@ -1,0 +1,57 @@
+---
+title: 'Bytes and bits on the page'
+description: 'A hex dump, a register map, a frame layout and a request/response exchange, written as MDX components.'
+date: 2026-02-16
+tags: [meta, components]
+---
+
+import HexDump from 'astro-theme-payanam/components/HexDump.astro';
+import BitField from 'astro-theme-payanam/components/BitField.astro';
+import FrameFields from 'astro-theme-payanam/components/FrameFields.astro';
+import Exchange from 'astro-theme-payanam/components/Exchange.astro';
+
+This is a demo post. Each figure is a component in an `.mdx` file; it becomes plain HTML when the site is built, so it can be read aloud, copied and searched.
+
+## Hex dump
+
+<HexDump
+  bytes="7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 02 00 b7 00 01 00 00 00 40 00 40 00 00 00 00 00"
+  highlight={[[0, 4, 'magic number'], [16, 2, 'file type']]}
+  caption="The first 32 bytes of a small executable file."
+/>
+
+## Register
+
+<BitField
+  name="CTRL"
+  width={8}
+  offset="0x04"
+  reset="0x00"
+  fields={[
+    { bits: '4:3', name: 'MODE', access: 'RW', description: 'Operating mode.' },
+    { bits: 1, name: 'RST', access: 'W', description: 'Write 1 to reset the block.' },
+    { bits: 0, name: 'EN', access: 'RW', description: 'Turns the block on.' },
+  ]}
+/>
+
+## Frame layout
+
+<FrameFields
+  title="One character on a serial line (8N1 with parity)"
+  fields={[
+    { name: 'Start', size: 1, value: '0' },
+    { name: 'Data', size: 8, value: '0x41', highlight: true },
+    { name: 'Parity', size: 1, value: '0' },
+    { name: 'Stop', size: 1, value: '1' },
+  ]}
+/>
+
+## Request and response
+
+<Exchange
+  steps={[
+    { from: 'Host →', bytes: '10 02', parts: [{ bytes: 1, label: 'read command' }, { bytes: 1, label: 'register 0x02' }] },
+    { from: '← Sensor', kind: 'positive', bytes: '50 01 9A', parts: [{ bytes: 1, label: 'reply to read' }, { bytes: 2, label: 'value 0x019A' }] },
+    { from: '← Sensor', kind: 'negative', bytes: 'EE 03', note: 'error 3: unknown register' },
+  ]}
+/>

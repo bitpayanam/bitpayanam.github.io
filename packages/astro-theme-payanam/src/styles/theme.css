@@ -179,6 +179,51 @@
     details.toc-mobile { display: block; }
   }
 
+  /* MDX components: HexDump, BitField, FrameFields, Exchange */
+  .pay-hexdump, .pay-bitfield, .pay-frame, .pay-exchange { margin: 1.5em 0; display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .pay-hexdump > *, .pay-bitfield > *, .pay-frame > *, .pay-exchange > * { min-width: 0; max-width: 100%; }
+  .pay-scroll { position: relative; overflow-x: auto; }
+  .pay-scroll:focus-visible { outline-offset: 4px; }
+  .hl-0 { background: color-mix(in oklab, var(--accent) 18%, transparent); }
+  .hl-1 { background: color-mix(in oklab, var(--ok) 20%, transparent); }
+  .hl-2 { background: color-mix(in oklab, var(--text) 13%, transparent); }
+  .pay-hexdump table { border-collapse: collapse; font: 0.85rem/1.8 var(--mono); white-space: nowrap; }
+  .pay-hexdump th { font-weight: 400; color: var(--muted); padding: 0 0.3rem; text-align: left; }
+  .pay-hexdump thead th { font-size: 0.75rem; }
+  .pay-hexdump td { padding: 0 0.3rem; }
+  .pay-hexdump .gap { padding-left: 0.9rem; }
+  .pay-hexdump .asc { padding-left: 1.1rem; letter-spacing: 0.04em; }
+  .pay-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: var(--muted); }
+  .pay-legend .swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: -0.05rem; }
+  .pay-bitfield-title { margin: 0; font-size: 0.95rem; }
+  .pay-bits { display: grid; grid-template-columns: repeat(var(--n), minmax(1.9rem, 1fr)); min-width: min-content; font-size: 0.8rem; }
+  .pay-bitnum { text-align: center; color: var(--muted); font-family: var(--mono); font-size: 0.72rem; }
+  .pay-bitcell { grid-row: 2; min-height: 2.4rem; display: flex; align-items: center; justify-content: center; padding: 0.2rem; border: 1px solid var(--text); border-right-width: 0; font-family: var(--mono); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+  .pay-bitcell:first-of-type { border-radius: 6px 0 0 6px; }
+  .pay-bitcell:last-child { border-right-width: 1px; border-radius: 0 6px 6px 0; }
+  .pay-bitcell.reserved { color: var(--muted); font-weight: 400; background: var(--chip); }
+  .pay-fields { border-collapse: collapse; font-size: 0.9rem; width: 100%; }
+  .pay-fields th, .pay-fields td { padding: 0.4rem 0.6rem 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .pay-fields th { font-weight: 600; color: var(--muted); font-size: 0.8rem; }
+  .pay-frame-row { display: flex; margin: 0; padding: 0; list-style: none; border: 1px solid var(--text); border-radius: 6px; overflow: hidden; }
+  .pay-frame-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-width: 2.6rem; padding: 0.35rem 0.2rem; border-right: 1px solid var(--line); font-size: 0.78rem; text-align: center; }
+  .pay-frame-cell:last-child { border-right: 0; }
+  .pay-frame-name { font-weight: 600; }
+  .pay-frame-size { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; }
+  .pay-frame-value { font-family: var(--mono); font-size: 0.75rem; }
+  .pay-note { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .pay-exchange dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 1rem; align-items: start; }
+  .pay-step { display: contents; }
+  .pay-dir { justify-self: start; padding: 0.15rem 0.55rem; border-radius: 6px; background: var(--chip); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+  .pay-dir.positive { background: color-mix(in oklab, var(--ok) 16%, transparent); color: var(--ok); }
+  .pay-dir.negative { background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent); }
+  .pay-exchange dd { margin: 0; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  .pay-bytes { background: none; padding: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+  .pay-bytes > span { padding: 0.05rem 0.2rem; border-radius: 4px; }
+  .pay-bytes > span + span { margin-left: 0.35rem; }
+  .pay-step-note { font-size: 0.82rem; color: var(--muted); }
+  .pay-hexdump figcaption, .pay-bitfield figcaption, .pay-frame figcaption, .pay-exchange figcaption { font-size: 0.85rem; color: var(--muted); }
+
   /* KaTeX maths: display formulas scroll sideways instead of overflowing on phones */
   .math-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
   .math-error { color: var(--accent); }

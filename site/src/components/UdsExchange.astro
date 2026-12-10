@@ -1,0 +1,66 @@
+---
+// SPDX-License-Identifier: MIT
+// One diagnostic request with its positive and/or negative response, drawn with the theme's Exchange.
+// The response layout (service + 0x40, or 0x7F, service, code) follows ISO 14229-1; names come from the post.
+import Exchange from 'astro-theme-payanam/components/Exchange.astro';
+
+interface Props {
+  /** Service identifier, e.g. 0x22. */
+  service: number;
+  /** The post's name for the service. */
+  name: string;
+  /** Request parameters after the service byte, as hex text, e.g. "F1 90". */
+  params?: string;
+  /** What the parameters are, e.g. "data identifier 0xF190". */
+  paramsLabel?: string;
+  /** How many parameter bytes the positive response repeats. Default: all of them. */
+  echo?: number;
+  /** Data in the positive response after the repeated parameters, as hex text. Leave out for no positive response. */
+  response?: string;
+  responseLabel?: string;
+  /** A negative response: the code and the post's name for it. */
+  negative?: { code: number; label: string };
+  client?: string;
+  server?: string;
+  caption?: string;
+}
+const { service, name, params = '', paramsLabel = 'parameters', echo, response, responseLabel = 'data', negative, client = 'Tester →', server = '← ECU', caption } = Astro.props;
+const h = (n: number) => n.toString(16).toUpperCase().padStart(2, '0');
+const pBytes = params.replace(/0x/gi, '').match(/[0-9a-f]{2}/gi) ?? [];
+const rBytes = response?.replace(/0x/gi, '').match(/[0-9a-f]{2}/gi) ?? [];
+const echoed = pBytes.slice(0, echo ?? pBytes.length);
+const steps = [
+  {
+    from: client,
+    kind: 'request' as const,
+    bytes: [h(service), ...pBytes].join(' '),
+    parts: [{ bytes: 1, label: `service 0x${h(service)} ${name}` }, ...(pBytes.length ? [{ bytes: pBytes.length, label: paramsLabel }] : [])],
+  },
+];
+if (response !== undefined) {
+  steps.push({
+    from: server,
+    kind: 'positive' as any,
+    bytes: [h(service + 0x40), ...echoed, ...rBytes].join(' '),
+    parts: [
+      { bytes: 1, label: `positive response 0x${h(service + 0x40)} (0x${h(service)} + 0x40)` },
+      ...(echoed.length ? [{ bytes: echoed.length, label: paramsLabel }] : []),
+      ...(rBytes.length ? [{ bytes: rBytes.length, label: responseLabel }] : []),
+    ],
+  });
+}
+if (negative) {
+  steps.push({
+    from: server,
+    kind: 'negative' as any,
+    bytes: ['7F', h(service), h(negative.code)].join(' '),
+    parts: [
+      { bytes: 1, label: 'negative response' },
+      { bytes: 1, label: 'service' },
+      { bytes: 1, label: `code 0x${h(negative.code)} ${negative.label}` },
+    ],
+  });
+}
+---
+
+<Exchange steps={steps} caption={caption} note="Response layout as described in ISO 14229-1. Service and code names are the post's own." />

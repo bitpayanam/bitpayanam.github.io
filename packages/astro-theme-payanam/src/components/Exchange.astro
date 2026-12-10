@@ -1,0 +1,58 @@
+---
+// SPDX-License-Identifier: MIT
+// A request and its responses as bytes, each part named. Generic: any command/response protocol.
+interface Part { bytes: number; label: string }
+interface Step {
+  /** Who sends it, e.g. "Host →" or "← Device". */
+  from: string;
+  /** Bytes as hex text. */
+  bytes: string;
+  /** Names for consecutive groups of bytes, in order. */
+  parts?: Part[];
+  note?: string;
+  kind?: 'request' | 'positive' | 'negative';
+}
+interface Props {
+  steps: Step[];
+  caption?: string;
+  note?: string;
+}
+const { steps, caption, note } = Astro.props;
+const split = (s: Step) => {
+  const all = s.bytes.replace(/0x/gi, '').match(/[0-9a-f]{2}/gi)?.map((b) => b.toUpperCase()) ?? [];
+  const groups: { bytes: string[]; label?: string; tone: number }[] = [];
+  let i = 0;
+  (s.parts ?? []).forEach((p, t) => {
+    groups.push({ bytes: all.slice(i, i + p.bytes), label: p.label, tone: t % 2 });
+    i += p.bytes;
+  });
+  if (i < all.length) groups.push({ bytes: all.slice(i), tone: -1 });
+  return groups;
+};
+---
+
+<figure class="pay-exchange">
+  <dl>
+    {steps.map((s) => {
+      const groups = split(s);
+      return (
+        <div class="pay-step">
+          <dt class:list={['pay-dir', s.kind ?? 'request']}>{s.from}</dt>
+          <dd>
+            <code class="pay-bytes">
+              {groups.map((g) => g.tone >= 0 ? <span class={`hl-${g.tone}`} title={g.label}>{g.bytes.join(' ')}</span> : <span>{g.bytes.join(' ')}</span>)}
+            </code>
+            {(s.parts?.length || s.note) && (
+              <span class="pay-step-note">
+                {s.parts?.map((p, t) => <>{t > 0 && ' · '}{p.label}</>)}
+                {s.note && <>{s.parts?.length ? ' · ' : ''}{s.note}</>}
+              </span>
+            )}
+          </dd>
+        </div>
+      );
+    })}
+  </dl>
+  {note && <p class="pay-note">{note}</p>}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -2,6 +2,7 @@
 import type { AstroIntegration } from 'astro';
 import expressiveCode from 'astro-expressive-code';
 import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import type { PayanamConfig } from './src/config.ts';
@@ -84,6 +85,8 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
                 uiFontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
               },
             }),
+            // After Expressive Code, so code blocks in MDX get its frames too.
+            mdx(),
             sitemap(),
           ],
           vite: {
