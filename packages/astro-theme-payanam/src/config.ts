@@ -89,6 +89,12 @@ export interface PayanamConfig {
    * a copied link elsewhere. Its small script loads only on post pages. Default false.
    */
   share?: boolean;
+  /**
+   * Where the contents list beside a post sits on wide screens while it follows the reader:
+   * "top" of the window, or "centre", held at the height that centres its longest state, so it does
+   * not move as sections open. Without JavaScript it stays at the top. Default "top".
+   */
+  tocRail?: 'top' | 'centre';
   /** Markdown extras, all rendered when the site is built. Off when left out. */
   /** Code blocks (Expressive Code: highlighting per language and a copy button are always on). */
   code?: {

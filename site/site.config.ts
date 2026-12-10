@@ -63,6 +63,7 @@ const config: PayanamConfig = {
   search: { dialog: true },
   // A Share button on posts: under the title and at the end.
   share: true,
+  tocRail: 'centre',
   structuredData: { authorUrl: '/about/' },
   // A 1200×630 share image per page, in the Kolam palette: text in the middle (it survives the crops chat apps make),
   // framed by the Kolam drawing in two corners.

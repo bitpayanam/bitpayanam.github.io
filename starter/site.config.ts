@@ -37,6 +37,7 @@ const config: PayanamConfig = {
   search: { dialog: true },
   // A Share button on posts: under the title and at the end.
   share: true,
+  tocRail: 'centre',
   structuredData: { authorUrl: '/about/' },
   ogImage: { pattern: true, layout: 'centre' },
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.
