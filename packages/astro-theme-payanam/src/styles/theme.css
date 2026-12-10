@@ -181,6 +181,11 @@
   /* The theme switch in the menu shows only on the narrowest phones, where the header's icon gives way to the site name. */
   .theme-toggle-menu { display: none; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 1.02rem; font-weight: 500; text-align: left; cursor: pointer; }
   :is(.menu-panel, .menu-sheet) .theme-toggle-menu { grid-column: 1 / -1; }
+  /* Narrow phones: tighter gaps leave the site name room even in wider system fonts; buttons keep their 44 px. */
+  @media (max-width: 400px) {
+    .site-header .wrap { gap: 0.3rem; }
+    .brand { gap: 0.45rem; }
+  }
   @media (max-width: 359.98px) {
     .site-header .wrap > .theme-toggle-header { display: none; }
     .theme-toggle-menu { display: flex; }
