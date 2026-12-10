@@ -19,6 +19,8 @@
     "audit": "npm audit --audit-level=low"
   },
   "overrides": {
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
   }
 }
