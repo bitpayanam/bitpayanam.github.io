@@ -256,7 +256,7 @@
   .toc.follow .depth-3:not(.open) { display: none; }
   .toc a[aria-current] { color: var(--accent); font-weight: 600; }
   /* The contents list on narrow screens: folded, in the same quiet style as the list beside the post. */
-  details.toc-mobile { display: none; margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  details.toc-mobile { display: none; max-width: var(--measure); margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
   details.toc-mobile summary { display: flex; align-items: center; min-height: 44px; padding: 0 1rem; list-style: none; cursor: pointer; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   details.toc-mobile summary::-webkit-details-marker { display: none; }
   details.toc-mobile summary::after { content: ''; margin-left: auto; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }

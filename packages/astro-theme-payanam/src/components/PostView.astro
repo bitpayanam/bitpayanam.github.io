@@ -24,6 +24,10 @@ const alternates = others.map((p) => ({ lang: p.data.lang ?? config.lang ?? 'en'
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
 // The footnotes' heading is for screen readers only, so it stays out of the contents list.
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
+// Folded at the top of the post, the list keeps to the main headings, so it opens short; a post with
+// fewer than three main headings lists its sub-headings too.
+const tocMain = toc.filter((h) => h.depth === 2);
+const tocFolded = tocMain.length >= 3 ? tocMain : toc;
 const series = seriesOf(post, all);
 const idx = series.findIndex((p) => p.id === post.id);
 const prev = idx > 0 ? series[idx - 1] : undefined;
@@ -84,7 +88,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
           <details class="toc-mobile" data-pagefind-ignore>
             <summary>{t('onThisPage', lang)}</summary>
             <ul>
-              {toc.map((h) => <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+              {tocFolded.map((h) => <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
             </ul>
           </details>
           <script>
