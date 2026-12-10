@@ -241,6 +241,10 @@
   .toc a { color: var(--muted); text-decoration: none; }
   .toc a:hover { color: var(--accent); }
   .toc .depth-3 { padding-left: 0.9rem; }
+  /* Long lists: a quiet scrollbar; with JavaScript only the current section's sub-headings show. */
+  .toc { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .toc.follow .depth-3:not(.open) { display: none; }
+  .toc a[aria-current] { color: var(--accent); font-weight: 600; }
   details.toc-mobile { display: none; margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem 1rem; }
   details.toc-mobile summary { cursor: pointer; font-weight: 600; min-height: 2rem; }
   @media (max-width: 1279px) {
