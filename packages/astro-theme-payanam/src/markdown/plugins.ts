@@ -18,6 +18,16 @@ export interface PluginEnv {
   strict: boolean;
 }
 
+/**
+ * HTML for the tree. Markdown takes an html node as is. MDX has no such node, and HTML handed to it as markup is
+ * re-read as text (typographic quotes and dashes would break the CSS inside SVGs), so MDX gets the HTML as a string
+ * through Astro's <Fragment set:html>, which is written out unchanged.
+ */
+const htmlNode = (ctx: { sourceFormat?: string } | undefined, value: string) =>
+  ctx?.sourceFormat === 'mdx'
+    ? { raw: `<Fragment set:html={${JSON.stringify(value)}} />`, mdxExpressions: true }
+    : { type: 'html', value };
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Natural width of an SVG, so phones can show it at full size in a scrolling frame instead of shrinking the text. */
 const widthOf = (svg: string) => {
@@ -29,9 +39,12 @@ const titleOf = (meta?: string | null) => meta?.match(/title=(?:"([^"]*)"|'([^']
 
 function figure(kind: string, svgs: string, source: string, title?: string): string {
   const label = esc(title ?? `${kind} diagram`);
+  const natural = Math.max(0, ...[...svgs.matchAll(/--w:(\d+)px/g)].map((m) => Number(m[1])));
+  const wide = natural > 340;
   return (
     `<figure class="diagram diagram-${kind.toLowerCase()}">` +
-    `<div class="diagram-frame">${svgs.replaceAll('{label}', label)}</div>` +
+    (wide ? `<p class="scroll-hint" aria-hidden="true">Swipe sideways to see the whole diagram →</p>` : '') +
+    `<div class="diagram-frame"${wide ? ` tabindex="0" role="region" aria-label="${label}, scrolls sideways"` : ''}>${svgs.replaceAll('{label}', label)}</div>` +
     (title ? `<figcaption>${esc(title)}</figcaption>` : '') +
     `<details class="diagram-source" data-pagefind-ignore><summary>Diagram source</summary><pre><code>${esc(source)}</code></pre></details>` +
     `</figure>`
@@ -49,7 +62,7 @@ function diagramsPlugin(config: PayanamConfig, env: PluginEnv) {
     let waveIndex = 0;
     return {
       name: 'payanam-diagrams',
-      async code(node: { lang?: string | null; meta?: string | null; value: string }) {
+      async code(node: { lang?: string | null; meta?: string | null; value: string }, ctx: { sourceFormat?: string }) {
         const lang = node.lang?.toLowerCase();
         const title = titleOf(node.meta);
         if (lang === 'mermaid' && md.mermaid) {
@@ -59,20 +72,20 @@ function diagramsPlugin(config: PayanamConfig, env: PluginEnv) {
             const svgs =
               `<div class="diagram-light" role="img" aria-label="{label}"${widthOf(light)}>${light}</div>` +
               `<div class="diagram-dark" role="img" aria-label="{label}"${widthOf(dark)}>${dark}</div>`;
-            return { type: 'html', value: figure('Mermaid', svgs, node.value, title) };
+            return htmlNode(ctx, figure('Mermaid', svgs, node.value, title));
           } catch (err) {
             if (env.strict) throw err;
             console.warn('[payanam] Mermaid:', (err as Error).message);
-            return { type: 'html', value: failure('Mermaid diagram', node.value, err) };
+            return htmlNode(ctx, failure('Mermaid diagram', node.value, err));
           }
         }
         if (lang === 'wavedrom' && md.wavedrom) {
           try {
             const svg = renderWavedrom(node.value, waveIndex++);
-            return { type: 'html', value: figure('WaveDrom', `<div role="img" aria-label="{label}"${widthOf(svg)}>${svg}</div>`, node.value, title) };
+            return htmlNode(ctx, figure('WaveDrom', `<div role="img" aria-label="{label}"${widthOf(svg)}>${svg}</div>`, node.value, title));
           } catch (err) {
             if (env.strict) throw new Error(`WaveDrom: ${(err as Error).message}`);
-            return { type: 'html', value: failure('Timing diagram', node.value, err) };
+            return htmlNode(ctx, failure('Timing diagram', node.value, err));
           }
         }
         return undefined;
@@ -99,11 +112,11 @@ function mathPlugin(env: PluginEnv) {
       name: 'payanam-math',
       math(node: { value: string }, ctx: any) {
         mark(ctx);
-        return { type: 'html', value: `<div class="math-display">${render(node.value, true)}</div>` };
+        return htmlNode(ctx, `<div class="math-display">${render(node.value, true)}</div>`);
       },
       inlineMath(node: { value: string }, ctx: any) {
         mark(ctx);
-        return { type: 'html', value: render(node.value, false) };
+        return htmlNode(ctx, render(node.value, false));
       },
     };
   };
@@ -151,7 +164,7 @@ function wikilinkPlugin(env: PluginEnv) {
     const notes = scanNotes(dir);
     return {
       name: 'payanam-wikilinks',
-      text(node: { value: string }) {
+      text(node: { value: string }, ctx: { sourceFormat?: string }) {
         if (!node.value.includes('[[')) return undefined;
         WIKILINK.lastIndex = 0;
         if (!WIKILINK.test(node.value)) return undefined;
@@ -169,7 +182,7 @@ function wikilinkPlugin(env: PluginEnv) {
             ? `<a class="wikilink" href="${env.base}/notes/${note.id}/" data-note="${esc(note.id)}">${label}</a>`
             : `<span class="wikilink-missing" title="Not written yet">${label}</span>`;
         }
-        return { type: 'html', value: out };
+        return htmlNode(ctx, out);
       },
     };
   };

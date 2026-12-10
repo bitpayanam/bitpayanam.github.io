@@ -39,6 +39,7 @@ const meta = [offset && `offset ${offset}`, `${width} bits`, reset && `reset ${r
 
 <figure class="pay-bitfield">
   <p class="pay-bitfield-title"><code>{name}</code> <span class="muted">{meta}</span></p>
+  {width > 8 && <p class="scroll-hint" aria-hidden="true">Swipe sideways to see every bit →</p>}
   <div class="pay-scroll" tabindex="0" role="region" aria-label={`${name} bit layout`}>
     <div class="pay-bits" style={`--n:${width}`} aria-hidden="true">
       {Array.from({ length: width }, (_, i) => <span class="pay-bitnum">{width - 1 - i}</span>)}

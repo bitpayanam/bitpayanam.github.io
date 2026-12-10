@@ -19,37 +19,44 @@ const data: number[] = Array.isArray(bytes)
 const ranges: Range[] = highlight.map((h) => (Array.isArray(h) ? { start: h[0], length: h[1], label: h[2] } : h));
 const tone = (i: number) => ranges.findIndex((r) => i >= r.start && i < r.start + r.length);
 const hex = (n: number, w = 2) => n.toString(16).padStart(w, '0');
-const rows: number[][] = [];
-for (let i = 0; i < data.length; i += width) rows.push(data.slice(i, i + width).map((_, j) => i + j));
+const rowsOf = (w: number) => {
+  const out: number[][] = [];
+  for (let i = 0; i < data.length; i += w) out.push(data.slice(i, i + w).map((_, j) => i + j));
+  return out;
+};
+// Phones get 8 bytes a row so the dump fits without scrolling; only one of the two tables is ever shown.
+const layouts = width === 16 ? [{ w: 16, cls: 'hex-wide' }, { w: 8, cls: 'hex-narrow' }] : [{ w: width, cls: '' }];
 const addrWidth = Math.max(8, hex(offset + data.length).length);
 const ascii = (b: number) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '.');
 ---
 
 <figure class="pay-hexdump">
-  <div class="pay-scroll" tabindex="0" role="region" aria-label={caption ?? 'Hex dump'}>
+  {layouts.map(({ w, cls }) => (
+  <div class:list={['pay-scroll', cls]} tabindex="0" role="region" aria-label={caption ?? 'Hex dump'} data-pagefind-ignore={cls === 'hex-narrow' ? '' : undefined}>
     <table>
       <thead>
         <tr>
           <th scope="col">offset</th>
-          {Array.from({ length: width }, (_, j) => <th scope="col" class={j === width / 2 ? 'gap' : undefined}>{hex(j)}</th>)}
+          {Array.from({ length: w }, (_, j) => <th scope="col" class={j === w / 2 && w > 8 ? 'gap' : undefined}>{hex(j)}</th>)}
           <th scope="col" class="asc">text</th>
         </tr>
       </thead>
       <tbody>
-        {rows.map((row, r) => (
+        {rowsOf(w).map((row, r) => (
           <tr>
-            <th scope="row">{hex(offset + r * width, addrWidth)}</th>
+            <th scope="row">{hex(offset + r * w, addrWidth)}</th>
             {row.map((i, j) => {
               const t = tone(i);
-              return <td class:list={[j === width / 2 && 'gap', t >= 0 && `hl hl-${t % 3}`]} title={t >= 0 ? ranges[t].label : undefined}>{hex(data[i])}</td>;
+              return <td class:list={[j === w / 2 && w > 8 && 'gap', t >= 0 && `hl hl-${t % 3}`]} title={t >= 0 ? ranges[t].label : undefined}>{hex(data[i])}</td>;
             })}
-            {Array.from({ length: width - row.length }, () => <td></td>)}
+            {Array.from({ length: w - row.length }, () => <td></td>)}
             <td class="asc">{row.map((i) => { const t = tone(i); return t >= 0 ? <span class={`hl hl-${t % 3}`}>{ascii(data[i])}</span> : ascii(data[i]); })}</td>
           </tr>
         ))}
       </tbody>
     </table>
   </div>
+  ))}
   {ranges.length > 0 && (
     <ul class="pay-legend">
       {ranges.map((r, t) => (
