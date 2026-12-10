@@ -41,7 +41,9 @@ When moving or editing a post: keep its old slug as the file name, change format
 
 ## Done
 
-Every feature is in the three places above. Both `site` and `starter` build (`npm run build`, `npm run build:starter`), and `npm run check` (links and page weight for both, template cleanliness), `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, `npm run check:layout` passes (every page of both sites at 18 screen sizes, from 320 px phones to ultrawide: no sideways scrolling, nothing sticking out, 44 px tap targets on touch screens, a contents list that fits and shows the current section; `--quick --only /posts/` while working), and you look at the affected pages at phone and desktop width, in light and dark mode. A layout bug the check missed gets a new rule in `scripts/check-layout.mjs` along with its fix.
+Every feature is in the three places above. Both `site` and `starter` build (`npm run build`, `npm run build:starter`), and `npm run check` (links and page weight for both, template cleanliness), `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, `npm run check:layout` passes (every page of both sites at 24 screen sizes, from 320 px phones to ultrawide and split screens: no sideways scrolling, nothing sticking out, 44 px tap targets on touch screens, a contents list that fits and shows the current section; `--quick --only /posts/` while working), and you look at the affected pages at phone and desktop width, in light and dark mode. A layout bug the check missed gets a new rule in `scripts/check-layout.mjs` along with its fix.
+
+`npm run verify` runs all of the above on your own computer (Node and Chrome installed), as CI does; `npm run verify:quick` checks layout at 7 sizes and is what the optional pre-push hook runs (`git config core.hooksPath .githooks` once per clone).
 
 ## Gotchas
 

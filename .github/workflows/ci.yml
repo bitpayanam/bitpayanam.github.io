@@ -47,7 +47,7 @@ jobs:
         run: |
           node scripts/check-budget.mjs site/dist
           node scripts/check-budget.mjs starter/dist
-      - name: Layout on 18 screen sizes, from 320 px phones to ultrawide
+      - name: Layout on 24 screen sizes, from 320 px phones to ultrawide and split screens
         run: |
           node scripts/check-layout.mjs site/dist
           node scripts/check-layout.mjs starter/dist

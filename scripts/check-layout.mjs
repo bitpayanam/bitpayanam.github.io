@@ -18,7 +18,7 @@ const quick = args.includes('--quick');
 const shotsAt = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : undefined;
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined;
 
-// Device sizes in CSS pixels (width × height), from the smallest phones in use to ultrawide monitors.
+// Screen sizes in CSS pixels (width × height), from the smallest phones in use to ultrawide monitors and split screens.
 const SIZES = [
   ['phone-small', 320, 568, true], ['phone-android', 360, 780, true], ['phone-375', 375, 667, true],
   ['phone-390', 390, 844, true], ['phone-412', 412, 915, true], ['phone-large', 430, 932, true],
@@ -26,8 +26,11 @@ const SIZES = [
   ['tablet-large', 1024, 1366, true], ['laptop-720', 1280, 720, false], ['laptop-1366', 1366, 768, false],
   ['laptop-1440', 1440, 900, false], ['laptop-scaled', 1536, 730, false], ['desktop-1680', 1680, 1050, false],
   ['desktop-1920', 1920, 1080, false], ['desktop-2560', 2560, 1440, false], ['ultrawide', 3440, 1440, false],
+  // Split screens (a browser's split view, or windows snapped side by side or one above the other), browser bars taken off.
+  ['split-side-1536', 760, 650, false], ['split-side-1920', 952, 940, false], ['split-third-ultrawide', 1140, 1300, false],
+  ['split-stacked-1536', 1536, 300, false], ['split-stacked-1920', 1920, 420, false], ['split-quarter-1920', 952, 420, false],
 ];
-const QUICK = new Set(['phone-small', 'phone-390', 'tablet-portrait', 'laptop-scaled', 'desktop-1920']);
+const QUICK = new Set(['phone-small', 'phone-390', 'tablet-portrait', 'laptop-scaled', 'desktop-1920', 'split-side-1536', 'split-stacked-1536']);
 const sizes = quick ? SIZES.filter(([n]) => QUICK.has(n)) : SIZES;
 
 // Every built page, as a URL path.
@@ -95,7 +98,19 @@ const inspect = async (mobile) => {
     const r = b.getBoundingClientRect();
     if (visible(b) && (r.height < 43.5 || r.width < 24)) out.push(`tap target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(b)}`);
   }
-  // 6. The contents list beside a post fits the screen and shows where the reader is.
+  // 6. The menu, once open, fits the window or scrolls inside it, so every link can be reached.
+  const menuBtn = document.querySelector('.menu-btn');
+  const menu = document.getElementById('site-menu');
+  if (menuBtn && menu && visible(menuBtn) && menu.showPopover) {
+    menu.showPopover();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const m = menu.getBoundingClientRect();
+    if (m.bottom > vh + 1 || m.top < -1) out.push(`open menu runs off the window (${Math.round(m.top)}–${Math.round(m.bottom)} of ${vh}px)`);
+    if (menu.scrollHeight > menu.clientHeight + 1 && !['auto', 'scroll'].includes(getComputedStyle(menu).overflowY)) out.push('open menu is cut off and does not scroll');
+    if (m.right > vw + 1 || m.left < -1) out.push('open menu sticks out sideways');
+    menu.hidePopover();
+  }
+  // 7. The contents list beside a post fits the screen and shows where the reader is.
   const toc = document.querySelector('.toc');
   if (toc && visible(toc)) {
     const max = document.documentElement.scrollHeight - vh;
@@ -103,7 +118,9 @@ const inspect = async (mobile) => {
       scrollTo(0, y);
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const t = toc.getBoundingClientRect();
-      if (t.bottom > vh + 1) out.push(`contents list runs ${Math.round(t.bottom - vh)}px below the screen at y=${Math.round(y)}`);
+      // Once it sticks to the top (after the first scroll), the whole list box is on screen.
+      const stuck = Math.abs(t.top - parseFloat(getComputedStyle(toc).top)) < 2;
+      if (stuck && t.bottom > vh + 1) out.push(`contents list runs ${Math.round(t.bottom - vh)}px below the screen at y=${Math.round(y)}`);
       if (vh >= 700 && toc.scrollHeight > toc.clientHeight + 1) out.push(`contents list needs its own scrollbar at y=${Math.round(y)} (${toc.scrollHeight}/${toc.clientHeight}px)`);
       const cur = toc.querySelector('[aria-current]');
       if (!cur) out.push(`contents list marks no section at y=${Math.round(y)}`);
