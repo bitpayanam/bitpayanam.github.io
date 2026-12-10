@@ -2,29 +2,23 @@
 
 What is still to build, in the order it pays off. Each item is one pull request into `site`, and a feature is switched on only when there is content for it. Generic features go into the theme (`packages/astro-theme-payanam/`), personal ones into `site/`.
 
+## Built (December 2026)
+
+Everything from the earlier "Next" and "Later" lists is in the theme and switched on per feature in `site.config.ts`:
+search dialog, privacy page, Kit newsletter, useful links, Mermaid, WaveDrom, KaTeX, MDX components (CAN frame and
+UDS exchange in `site/`), learning paths, projects (`/lab/`), garden notes, share images, structured data, page slots
+(Uses, Colophon, TIL, Journey, Glossary) and Tamil pages.
+
+On the site today: search dialog, diagrams, maths, components, share images and structured data. The rest waits for
+content or accounts; `site.config.ts` and `src/content.config.ts` show each switch, commented out.
+
 ## Next
 
-1. **Analytics**: GoatCounter (cookieless, no consent banner), switched on with `analytics.goatcounter` in `site.config.ts`, plus a `/privacy` page.
-2. **Newsletter**: Kit (free plan) form, switched on with `newsletter` in `site.config.ts`.
-3. **Useful links**: weekly Action that reads GitHub stars and renders `/links`, with owner notes from a YAML file.
-
-## Later: content features
-
-| Feature | Notes |
-| --- | --- |
-| Diagrams (Mermaid) | Rendered to SVG at build time, so readers download no JavaScript |
-| Maths (KaTeX) | For CAN bit timing and similar |
-| Automotive components | CAN frame table, hex dump, UDS request/response, register bit-fields (MDX) |
-| Timing diagrams (WaveDrom) | Rendered to SVG at build time |
-| Learning paths page | Series grouped as paths with progress |
-| Lab / projects page | Project cards with status, hardware, repo |
-| Garden notes | Notes collection with wikilinks, backlinks and growth stages |
-| Hover previews, graph view | Only on garden pages, loaded on demand |
-| Ctrl/Cmd-K search box | Pagefind in a dialog; /search stays as fallback |
-| Social-share images | Generated at build time per post |
-| Structured data | JSON-LD for posts and the author |
-| Uses, TIL, Colophon, Journey, Glossary pages | Pages collection; empty until written |
-| Tamil language version | Astro i18n routing; check Pagefind's Tamil search first |
+1. **Accounts**: GoatCounter (then `analytics` and `privacy`), Kit (then `newsletter`).
+2. **Useful links**: after the stars clean-up, `links` with notes in `src/content/links.yaml`; a weekly workflow on
+   `main` re-runs Deploy site to refresh the stars.
+3. **Content-driven switches**: the first path, project, note, TIL entry, journey stop, glossary term or Tamil post
+   turns its feature on.
 
 ## After about three months live
 

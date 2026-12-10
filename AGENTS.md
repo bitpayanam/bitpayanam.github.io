@@ -22,6 +22,7 @@ When moving or editing a post: keep its old slug as the file name, change format
 - **Code blocks**: use a language the highlighter knows; otherwise `text` with a `title`.
 - **Accessible** (WCAG 2.2 AA): real links and buttons, 44 px touch targets, 4.5:1 text contrast, visible focus.
 - **Own assets**: icons and drawings are original or permissively licensed with a notice; third-party brands appear as text links. Standards (ISO, AUTOSAR) are paraphrased and cited.
+- **The site's own look**: theme features stay neutral; `site/` gives them the Kolam identity (palette, the logo's rounded loop and pulli dots in `src/styles/kolam.css` and `src/assets/`). Other sites may be studied for ideas, but they are not named in code, comments or commits.
 
 ## Git
 
@@ -32,7 +33,7 @@ When moving or editing a post: keep its old slug as the file name, change format
 
 ## Done
 
-Both `site` and `starter` build, and `npm run check` and `npm run licenses` pass (CI runs the same on every pull request). For a visible change, look at the affected pages at phone and desktop width, in light and dark mode.
+Both `site` and `starter` build, and `npm run check`, `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, look at the affected pages at phone and desktop width, in light and dark mode.
 
 ## Why things are this way
 

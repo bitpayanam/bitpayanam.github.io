@@ -8,7 +8,9 @@ A light, fast theme for Astro blogs that document a learning journey. "Payanam" 
 - Light and dark mode that follows the system, with a toggle
 - About, Now or any other page from a Markdown file
 - Optional newsletter form, cookieless analytics and giscus comments
-- No web fonts, native CSS only, about 5–11 KB per page (gzipped)
+- Optional extras, each off until switched on: search dialog, diagrams and maths drawn at build time,
+  MDX components, learning paths, projects, garden notes, share images, structured data, a second language
+- No web fonts, native CSS only, about 5–15 KB per page (gzipped)
 
 ## Quick start
 
@@ -69,6 +71,33 @@ All options are typed in [`src/config.ts`](src/config.ts). The main ones:
 | `customCss` | Your CSS files; override the colour tokens here |
 | `newsletter`, `analytics`, `comments` | Optional services, off by default |
 | `disableRoutes` | Skip a theme page, e.g. `['/']`, to write your own |
+
+### Optional features
+
+Each is off until its option is set. Features that read a collection also need that collection in
+`src/content.config.ts`, with the schema and loader exported from `astro-theme-payanam/content`.
+
+| Option | What it adds | Collection |
+| --- | --- | --- |
+| `search: { dialog: true }` | Search in a dialog from the header button and Ctrl/Cmd-K; its files load on first open | |
+| `privacy: {}` | `/privacy/`: your words from `pages/privacy.md`, then the services switched on | |
+| `newsletter.provider` | "Sent with …" under the form; `/newsletter/thanks/` to redirect to | |
+| `links: { githubUser }` | `/links/`: your public GitHub stars plus notes and groups | `links` (`links.yaml`) |
+| `markdown.mermaid` | ```` ```mermaid ```` blocks as SVG, light and dark. Needs `mermaid@11`, `playwright-core` and Chrome when building (`CHROME_PATH`) | |
+| `markdown.wavedrom` | ```` ```wavedrom ```` timing diagrams as SVG | |
+| `markdown.math` | `$…$` and `$$…$$` with KaTeX; the stylesheet loads only where maths appears | |
+| `markdown.wikilinks` | `[[note-id]]` and `[[note-id\|label]]` links to notes | |
+| `paths: {}` | `/paths/`: learning paths with progress and a trail of stops | `paths` |
+| `projects: { slug }` | Projects grouped by status, one page each | `projects` |
+| `notes: {}` | `/notes/`: garden notes with stages, backlinks, a graph and hover previews; `stageIcons` for your own icons | `notes` |
+| `til`, `journey`, `glossary` | Short entries, a timeline, a glossary with anchors | `til`, `journey` (`journey.yaml`), `glossary` (`glossary.yaml`) |
+| `ogImage` | A 1200×630 share image per page; `pattern` for your own corner drawing | |
+| `structuredData` | JSON-LD: WebSite and Person on the home page, BlogPosting on posts | |
+| `locales: { ta: { label: 'தமிழ்' } }` | Posts with `lang: ta` under `/ta/`, a language switch, `translationOf` links | |
+| `navMore` | Extra links that live only in the menu sheet | |
+
+MDX components, imported in `.mdx` posts: `HexDump`, `BitField`, `FrameFields` and `Exchange` from
+`astro-theme-payanam/components/<Name>.astro`. They render to plain HTML; wide ones scroll on phones.
 
 ### Colours
 
