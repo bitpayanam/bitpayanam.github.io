@@ -2,6 +2,7 @@
 title: 'Essential Cryptography Resources for Embedded and Automotive Systems'
 date: 2024-10-19
 tags: [cybersecurity, cryptography, embedded-systems, automotive-security, useful-links]
+author: true
 ---
 
 Learning **cybersecurity**, especially cryptography, is key for anyone interested in **automotive and embedded systems**. If you're eager to dive deeper into cryptography, here are four **free, must-have resources** that I highly recommend. These are gold mines of knowledge!

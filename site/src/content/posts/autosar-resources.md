@@ -2,6 +2,7 @@
 title: 'AUTOSAR and UDS Learning Resources for Beginners'
 date: 2024-10-21
 tags: [autosar, uds, automotive, useful-links]
+author: true
 ---
 
 ## AUTOSAR Online Videos for Beginners
