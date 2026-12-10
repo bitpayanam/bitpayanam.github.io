@@ -133,6 +133,24 @@ const inspect = async (mobile) => {
     }
     scrollTo(0, 0);
   }
+  // 8. A post's cover picture keeps to the text's width, and its author line never pushes Share off the date's row.
+  const cover = document.querySelector('.post-cover img');
+  const prose = document.querySelector('.prose');
+  if (cover && prose && visible(cover)) {
+    const c = cover.getBoundingClientRect(), t = prose.getBoundingClientRect();
+    if (c.right > t.right + 1 || c.left < t.left - 1) out.push(`cover picture wider than the text (${Math.round(c.left)}–${Math.round(c.right)} vs ${Math.round(t.left)}–${Math.round(t.right)})`);
+  }
+  // The date line: on narrow screens the author has a row of its own; Share always sits beside the date
+  // and reading time, never below them.
+  const date = document.querySelector('.post-date'), when = date?.closest('.post-when'), byline = document.querySelector('.post-byline'), share = date?.closest('.post-dateline')?.querySelector('.share-compact');
+  if (date && when) {
+    const d = date.getBoundingClientRect(), g = when.getBoundingClientRect();
+    if (byline && vw < 576 && Math.abs(byline.getBoundingClientRect().top - d.top) < 2) out.push('author line shares the date row on a narrow screen');
+    if (share && visible(share)) {
+      const s = share.getBoundingClientRect();
+      if (s.left < g.right - 1 || s.top >= g.bottom) out.push('Share drops below the date');
+    }
+  }
   return out;
 };
 

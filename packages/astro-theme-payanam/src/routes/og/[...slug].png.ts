@@ -16,7 +16,8 @@ export async function getStaticPaths() {
   cards.push({ slug: 'index', card: { title: config.description ?? config.title, kicker: config.tagline } });
   const paths = await getPaths();
   for (const post of await getAllPosts()) {
-    if (post.data.image) continue;
+    // A post with a share image of its own, or a cover (which becomes its share image), needs no drawn one.
+    if (post.data.image || post.data.cover) continue;
     const onPath = paths.flatMap((p) => p.stops.filter((s) => s.post?.id === post.id).map((s) => `Stop ${s.n} of ${p.stops.length} · ${p.entry.data.title}`))[0];
     cards.push({
       slug: `posts/${post.id}`,
