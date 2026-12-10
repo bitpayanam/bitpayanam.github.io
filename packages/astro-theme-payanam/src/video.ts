@@ -53,7 +53,7 @@ export function videoInfo(id: string): Promise<{ poster?: Buffer; title?: string
   return fetched.get(id)!;
 }
 
-/** Every video id named in the content folder: YouTube addresses and <YouTube id="…"> in Markdown and MDX. */
+/** Every video shown in the content folder: a YouTube address alone on its line, or <YouTube> in MDX. Links in text stay links. */
 export function videoIdsIn(dir = join(process.cwd(), 'src', 'content')): string[] {
   const ids = new Set<string>();
   const walk = (d: string) => {
@@ -64,8 +64,15 @@ export function videoIdsIn(dir = join(process.cwd(), 'src', 'content')): string[
       if (statSync(p).isDirectory()) walk(p);
       else if (/\.mdx?$/.test(n)) {
         const text = readFileSync(p, 'utf8');
-        for (const m of text.matchAll(URL_RE)) ids.add(m[1]);
-        for (const m of text.matchAll(/<YouTube\b[^>]*\bid=["']([\w-]{11})["']/g)) ids.add(m[1]);
+        for (const line of text.split('\n')) {
+          const bare = line.trim().replace(/^<(.*)>$/, '$1');
+          const v = /^https?:\/\/\S+$/.test(bare) ? parseYouTube(bare) : undefined;
+          if (v) ids.add(v.id);
+        }
+        for (const m of text.matchAll(/<YouTube\b[^>]*?\b(?:id|url)=["']([^"']+)["']/g)) {
+          const v = parseYouTube(m[1]);
+          if (v) ids.add(v.id);
+        }
       }
     }
   };
