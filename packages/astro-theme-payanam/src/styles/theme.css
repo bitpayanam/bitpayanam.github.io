@@ -108,9 +108,25 @@
   .prose li + li { margin-top: 0.35em; }
   .prose blockquote { padding: 0.9rem 1.1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
   .prose img { border-radius: var(--radius); }
-  .prose .table-scroll, .prose table { display: block; max-width: 100%; overflow-x: auto; }
+  /* Markdown tables sit in .table-scroll (added at build time): cells wrap first; only a table that still cannot fit scrolls
+     inside its frame, with a shadow at the cut edge. Tables written as raw HTML scroll on their own. */
+  .prose .table-scroll {
+    max-width: 100%; margin: 1.25em 0; overflow-x: auto; border-radius: 8px; scrollbar-width: thin;
+    background:
+      linear-gradient(to right, var(--bg) 40%, transparent) left / 1.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--bg) 40%, transparent) right / 1.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.2), transparent) left / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.2), transparent) right / 0.75rem 100% no-repeat scroll;
+  }
+  .prose .table-scroll:focus-visible { outline-offset: 3px; }
+  .prose .table-scroll > table { margin: 0; min-width: 100%; }
+  .prose :not(.table-scroll, .pay-scroll) > table { display: block; max-width: 100%; overflow-x: auto; }
   .prose table { border-collapse: collapse; font-size: 0.92em; }
   .prose th, .prose td { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  @media (max-width: 40rem) {
+    .prose th, .prose td { padding: 0.5rem 0.55rem; }
+    .prose td code { overflow-wrap: anywhere; }
+  }
   .prose th { background: var(--chip); }
   .prose hr { border: 0; border-top: 1px solid var(--line); }
 
@@ -138,7 +154,8 @@
   .menu-card .nav-sheet-close { position: absolute; top: 0.35rem; right: 0.35rem; opacity: 0; pointer-events: none; }
   .menu-card .nav-sheet-close:focus-within { opacity: 1; pointer-events: auto; }
   .menu-card a { padding: 0 0.5rem; }
-  .menu-card a + a { border-top: 1px solid var(--line); }
+  .menu-card a + a, .menu-card a + .theme-toggle-menu { border-top: 1px solid var(--line); }
+  .menu-card .theme-toggle-menu { width: 100%; padding: 0 0.5rem; }
   .nav-sheet.menu-panel, .nav-sheet.menu-sheet { width: 100%; max-width: none; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem max(1.25rem, calc((100vw - var(--column)) / 2)) 1rem; }
   .nav-sheet.menu-panel { inset: 4.1rem 0 auto 0; border-bottom: 1px solid var(--line); }
   .nav-sheet.menu-sheet { inset: auto 0 0 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
@@ -161,6 +178,13 @@
   .brand > span { min-width: 0; }
   .brand-name, .brand-tagline { overflow: hidden; text-overflow: ellipsis; }
   .has-more .search-kbd { display: none; }
+  /* The theme switch in the menu shows only on the narrowest phones, where the header's icon gives way to the site name. */
+  .theme-toggle-menu { display: none; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 1.02rem; font-weight: 500; text-align: left; cursor: pointer; }
+  :is(.menu-panel, .menu-sheet) .theme-toggle-menu { grid-column: 1 / -1; }
+  @media (max-width: 359.98px) {
+    .site-header .wrap > .theme-toggle-header { display: none; }
+    .theme-toggle-menu { display: flex; }
+  }
   .lang-switch { font-weight: 600; }
   .nav-sheet .nav-lang { display: none; }
   @media (max-width: 480px) {
@@ -201,7 +225,10 @@
   .site-footer { margin-top: 3rem; border-top: 1px solid var(--line); background: var(--surface); font-size: 0.9rem; }
   .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 2rem; }
   .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
-  .site-footer a { color: var(--text); }
+  .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text); }
+  /* Breadcrumb links: a 44 px tap area around the small text, without moving anything. */
+  nav[aria-label='Breadcrumb'] a { position: relative; }
+  nav[aria-label='Breadcrumb'] a::after { content: ''; position: absolute; inset: -0.7rem -0.35rem; }
 
   /* Newsletter */
   .newsletter { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 2rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
@@ -431,6 +458,20 @@
   .series-badge { display: inline-flex; padding: 0.2rem 0.75rem; border-radius: 999px; background: color-mix(in oklab, var(--ok) 9%, transparent); color: var(--ok); font-size: 0.8rem; font-weight: 600; text-decoration: none; }
   .series-nav { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
   .series-nav a { flex: 1 1 14rem; }
+  /* Share button (option `share`): a pill at the end of the line under the title, and a wide button after the post. */
+  .share-btn[hidden] { display: none; }
+  .share-btn { gap: 0.45rem; font: inherit; cursor: pointer; }
+  .share-compact { position: relative; display: inline-flex; align-items: center; margin-left: auto; min-height: 2rem; padding: 0 0.8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; }
+  .share-compact { margin-block: -0.3rem; }
+  .share-compact::before { content: ''; position: absolute; inset: -0.4rem -0.2rem; }
+  .share-compact svg { width: 16px; height: 16px; color: var(--accent); }
+  .share-compact:hover, .share-wide:hover { border-color: var(--accent); }
+  .share-btn.is-done { border-color: var(--ok); }
+  .share-btn.is-done svg { color: var(--ok); }
+  .share-end { margin-top: 2.5rem; }
+  .share-wide { width: 100%; gap: 0.6rem; }
+  .share-wide svg { color: var(--accent); }
+  .share-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 @media print {
@@ -443,3 +484,27 @@
 @media (min-width: 761px) {
   [data-code-wrap='phones'] .expressive-code pre.wrap .ec-line .code { white-space: pre; overflow-wrap: normal; }
 }
+
+/* Code blocks on phones: a size down from 14 px and narrower side padding, so a typical command line fits. */
+@media (max-width: 760px) {
+  .expressive-code { --ec-codeFontSize: 0.8125rem; --ec-codePadInl: 1rem; }
+}
+/* Copy button: a 44 px target with a small visible box and the theme's own copy icon, drawn centred in the box.
+   In a block with a title bar it sits in that bar, so it never covers the first line of code; untitled blocks
+   keep it in the top corner. `.frame` in each selector outranks Expressive Code's own button rules. */
+.expressive-code .frame .copy button { width: 2.75rem; height: 2.75rem; background: transparent; }
+.expressive-code .frame .copy button::before { display: none; }
+.expressive-code .frame .copy button div { inset: 0.6rem; border-radius: 6px; }
+.expressive-code .frame .copy button::after {
+  inset: 0; margin: auto; width: 1.25rem; height: 1.25rem;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11' height='11' rx='2'/%3E%3Cpath d='M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11' height='11' rx='2'/%3E%3Cpath d='M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E");
+  -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center;
+}
+.expressive-code .frame:is(.has-title, .is-terminal) .copy {
+  inset-block-start: 0;
+  inset-inline-end: 0.25rem;
+  block-size: calc(var(--ec-uiPadBlk) * 2 + var(--ec-uiFontSize) * var(--ec-uiLineHt, 1.65) + var(--ec-brdWd) * 2);
+  align-items: center;
+}
+.expressive-code .frame:is(.has-title, .is-terminal) .copy button { align-self: center; height: 2.25rem; }
+.expressive-code .frame:is(.has-title, .is-terminal) .copy button div { inset-block: 0.35rem; }

@@ -21,7 +21,9 @@ const bundle = href('/pagefind/');
     s.onload = () => {
       // eslint-disable-next-line no-undef
       new PagefindUI({ element: '#search', bundlePath: base, showSubResults: true, resetStyles: false });
-      el.querySelector('input')?.focus();
+      const input = el.querySelector('input');
+      input?.setAttribute('aria-label', 'Search the site');
+      input?.focus();
     };
     s.onerror = () => { el.textContent = 'Search index not built yet. Run the production build to create it.'; };
     document.head.append(s);

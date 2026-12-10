@@ -6,7 +6,7 @@ import mdx from '@astrojs/mdx';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import type { PayanamConfig } from './src/config.ts';
-import { markdownExtras } from './src/markdown/plugins.ts';
+import { markdownExtras, tablesPlugin } from './src/markdown/plugins.ts';
 import { closeMermaid } from './src/markdown/mermaid.ts';
 import { pluginLanguageLabel } from './src/code.ts';
 
@@ -87,10 +87,14 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
 
         // Markdown extras run inside Astro's Sätteri processor (the default since Astro 7).
         const extras = markdownExtras(config, { root, base: astroConfig.base.replace(/\/$/, ''), strict: command === 'build' });
+        const processor = astroConfig.markdown?.processor as
+          | { name?: string; options?: { mdastPlugins: unknown[]; hastPlugins?: unknown[]; features: Record<string, boolean> } }
+          | undefined;
+        // Tables scroll inside their own frame (always on; it changes no content).
+        if (processor?.name === 'satteri' && processor.options) {
+          processor.options.hastPlugins = [...(processor.options.hastPlugins ?? []), tablesPlugin()];
+        }
         if (extras.plugins.length || Object.keys(extras.features).length) {
-          const processor = astroConfig.markdown?.processor as
-            | { name?: string; options?: { mdastPlugins: unknown[]; features: Record<string, boolean> } }
-            | undefined;
           if (processor?.name === 'satteri' && processor.options) {
             processor.options.mdastPlugins.push(...extras.plugins);
             Object.assign(processor.options.features, extras.features);

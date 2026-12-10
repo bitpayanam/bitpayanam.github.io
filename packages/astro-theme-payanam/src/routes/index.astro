@@ -13,6 +13,7 @@ const hero = config.hero;
 
 <Base>
   <div class="wrap page stack" style="--gap:3.5rem">
+    {!hero && <h1 class="visually-hidden">{config.title}</h1>}
     {hero && (
       <section class="stack" style="--gap:1.25rem;max-width:46rem">
         {hero.kicker && <span class="eyebrow">{hero.kicker}</span>}
