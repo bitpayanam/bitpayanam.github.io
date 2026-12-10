@@ -113,6 +113,8 @@ export interface PayanamConfig {
     graph?: boolean;
     /** Previews of linked notes on hover and focus, on note pages only. Default true. */
     previews?: boolean;
+    /** Your own SVG icons for the stages (use currentColor). Default: simple circles. */
+    stageIcons?: Partial<Record<'seed' | 'growing' | 'settled', string>>;
   };
   /** /til/: short "today I learned" entries from the `til` collection. Off when left out. */
   til?: { title?: string; intro?: string };

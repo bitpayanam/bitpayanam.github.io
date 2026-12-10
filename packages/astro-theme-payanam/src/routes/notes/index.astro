@@ -1,0 +1,55 @@
+---
+// SPDX-License-Identifier: MIT
+// /notes/: the garden. A link graph drawn at build time, then every note with its stage.
+import config from 'virtual:payanam/config';
+import Base from '../../layouts/Base.astro';
+import StageIcon from '../../components/StageIcon.astro';
+import { getGarden, layoutGraph, STAGES, type Stage } from '../../garden.ts';
+import { href, formatDate } from '../../utils.ts';
+
+const garden = await getGarden();
+const opts = config.notes ?? {};
+const title = opts.title ?? 'Notes';
+const graph = opts.graph !== false && garden.notes.length > 1 ? layoutGraph(garden) : undefined;
+const counts = Object.fromEntries((Object.keys(STAGES) as Stage[]).map((s) => [s, garden.notes.filter((n) => n.data.stage === s).length]));
+---
+
+<Base title={title} description={opts.intro ?? 'Short notes that link to each other and grow over time.'}>
+  <div class="wrap page">
+    <h1>{title}</h1>
+    {opts.intro && <p class="lead" style="margin-top:0.6rem">{opts.intro}</p>}
+    <ul class="stage-legend" aria-label="Stages">
+      {(Object.keys(STAGES) as Stage[]).map((s) => (
+        <li><StageIcon stage={s} label /> <span class="muted">· {counts[s]}</span></li>
+      ))}
+    </ul>
+    {graph && (
+      <figure class="garden-graph">
+        <svg viewBox={`0 0 ${graph.width} ${graph.height}`} aria-hidden="true" focusable="false">
+          <g class="garden-edges">
+            {graph.edges.map(([a, b]) => <line x1={a.x.toFixed(1)} y1={a.y.toFixed(1)} x2={b.x.toFixed(1)} y2={b.y.toFixed(1)} />)}
+          </g>
+          {graph.nodes.map((n) => (
+            <a href={href(`/notes/${n.id}/`)} tabindex="-1" class={`garden-node stage-${n.stage}`}>
+              <circle cx={n.x.toFixed(1)} cy={n.y.toFixed(1)} r={n.r} />
+              <text x={(n.x + n.r + 5).toFixed(1)} y={(n.y + 4).toFixed(1)}>{n.title}</text>
+            </a>
+          ))}
+        </svg>
+        <figcaption>Each dot is a note; lines are links between notes. Bigger dots have more links. The same notes are listed below.</figcaption>
+      </figure>
+    )}
+    {garden.notes.length === 0 && <p class="muted" style="margin-top:2rem">No notes yet.</p>}
+    <ul class="note-list">
+      {garden.notes.map((n) => (
+        <li>
+          <a href={href(`/notes/${n.id}/`)}>
+            <StageIcon stage={n.data.stage} />
+            <span class="note-list-title">{n.data.title}</span>
+            <span class="meta">{n.data.tended ? `tended ${formatDate(n.data.tended)}` : `planted ${formatDate(n.data.planted)}`}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

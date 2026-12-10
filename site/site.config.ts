@@ -1,5 +1,9 @@
 import type { PayanamConfig } from 'astro-theme-payanam';
 import logoSvg from './src/assets/logo.svg?raw';
+// Garden stages drawn as a kolam taking shape: a dot under an open loop, a loop half drawn, a closed loop round its dots.
+import seedSvg from './src/assets/stages/seed.svg?raw';
+import growingSvg from './src/assets/stages/growing.svg?raw';
+import settledSvg from './src/assets/stages/settled.svg?raw';
 
 const config: PayanamConfig = {
   title: 'A Bit Payanam',
@@ -43,6 +47,9 @@ const config: PayanamConfig = {
   // paths: { title: 'Paths' },
   // Home-lab builds at /lab/, once the first is written in src/content/projects/ (add { label: 'Lab', href: '/lab/' } to nav):
   // projects: { title: 'Lab', slug: 'lab' },
+  // Garden notes, once the first is written in src/content/notes/ (add { label: 'Notes', href: '/notes/' } to nav
+  // and wikilinks: true under markdown):
+  // notes: { title: 'Notes', stageIcons: { seed: seedSvg, growing: growingSvg, settled: settledSvg } },
   // Turn these on when the accounts exist:
   // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.
   // Optionally let the form redirect after signing up to https://bitpayanam.github.io/newsletter/thanks/

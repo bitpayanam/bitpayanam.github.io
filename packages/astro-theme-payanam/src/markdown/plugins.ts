@@ -5,6 +5,9 @@ import type { PayanamConfig } from '../config.ts';
 import { renderMermaid } from './mermaid.ts';
 import { renderWavedrom } from './wavedrom.ts';
 import katex from 'katex';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { parse as parseYaml } from 'yaml';
 
 export interface PluginEnv {
   /** Project root, as a file path. */
@@ -106,12 +109,79 @@ function mathPlugin(env: PluginEnv) {
   };
 }
 
+/** Same rule as the content loader's ids: lower case, spaces to dashes, other punctuation dropped. */
+export const noteSlug = (s: string) =>
+  s
+    .trim()
+    .toLowerCase()
+    .replace(/\.(md|mdx)$/, '')
+    .split('/')
+    .map((seg) => seg.replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, ''))
+    .join('/');
+
+/** [[target]] or [[target|label]]; the target may be a note id or its title. */
+export const WIKILINK = /\[\[([^\[\]|]+?)(?:\|([^\[\]]+?))?\]\]/g;
+
+interface NoteRef { id: string; title: string }
+function scanNotes(dir: string): Map<string, NoteRef> {
+  const out = new Map<string, NoteRef>();
+  const walk = (d: string) => {
+    let names: string[] = [];
+    try { names = readdirSync(d); } catch { return; }
+    for (const n of names) {
+      const f = join(d, n);
+      if (statSync(f).isDirectory()) { walk(f); continue; }
+      if (!/\.(md|mdx)$/.test(n)) continue;
+      const id = noteSlug(relative(dir, f).replaceAll('\\', '/'));
+      const fm = readFileSync(f, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      let title = id;
+      try { title = String((fm && (parseYaml(fm[1]) as { title?: string })?.title) ?? id); } catch { /* keep the id */ }
+      const ref = { id, title };
+      out.set(id, ref);
+      out.set(noteSlug(title), ref);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+function wikilinkPlugin(env: PluginEnv) {
+  const dir = join(env.root, 'src', 'content', 'notes');
+  return () => {
+    const notes = scanNotes(dir);
+    return {
+      name: 'payanam-wikilinks',
+      text(node: { value: string }) {
+        if (!node.value.includes('[[')) return undefined;
+        WIKILINK.lastIndex = 0;
+        if (!WIKILINK.test(node.value)) return undefined;
+        WIKILINK.lastIndex = 0;
+        // split() with two groups gives [text, target, label, text, target, label, …]
+        const parts = node.value.split(WIKILINK);
+        let out = '';
+        for (let i = 0; i < parts.length; i += 3) {
+          out += esc(parts[i] ?? '');
+          if (i + 1 >= parts.length) break;
+          const target = parts[i + 1];
+          const note = notes.get(noteSlug(target));
+          const label = esc((parts[i + 2] ?? note?.title ?? target).trim());
+          out += note
+            ? `<a class="wikilink" href="${env.base}/notes/${note.id}/" data-note="${esc(note.id)}">${label}</a>`
+            : `<span class="wikilink-missing" title="Not written yet">${label}</span>`;
+        }
+        return { type: 'html', value: out };
+      },
+    };
+  };
+}
+
 /** Sätteri plugins and parser features for the switched-on extras. */
 export function markdownExtras(config: PayanamConfig, env: PluginEnv): { plugins: unknown[]; features: Record<string, boolean> } {
   const md = config.markdown ?? {};
   const plugins: unknown[] = [];
   const features: Record<string, boolean> = {};
   if (md.mermaid || md.wavedrom) plugins.push(diagramsPlugin(config, env));
+  if (md.wikilinks) plugins.push(wikilinkPlugin(env));
   if (md.math) {
     features.math = true;
     plugins.push(mathPlugin(env));

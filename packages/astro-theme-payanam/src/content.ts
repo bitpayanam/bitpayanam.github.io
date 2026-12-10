@@ -95,3 +95,17 @@ export const projectSchema = z.object({
 });
 
 export const projectsLoader = (base = './src/content/projects') => glob({ pattern: '**/*.{md,mdx}', base });
+
+/** A garden note: short, linked with [[note-id]], tended over time. */
+export const noteSchema = z.object({
+  title: z.string(),
+  description: z.string().optional(),
+  /** seed: rough · growing: being worked on · settled: stable. */
+  stage: z.enum(['seed', 'growing', 'settled']).default('seed'),
+  planted: z.coerce.date(),
+  tended: z.coerce.date().optional(),
+  tags: z.array(z.string()).default([]),
+  draft: z.boolean().default(false),
+});
+
+export const notesLoader = (base = './src/content/notes') => glob({ pattern: '**/*.{md,mdx}', base });

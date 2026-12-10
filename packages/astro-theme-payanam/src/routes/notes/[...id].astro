@@ -1,0 +1,100 @@
+---
+// SPDX-License-Identifier: MIT
+// One garden note: stage and dates, the note, the notes and posts that link here, and previews of linked notes.
+import { render } from 'astro:content';
+import config from 'virtual:payanam/config';
+import Base from '../../layouts/Base.astro';
+import StageIcon from '../../components/StageIcon.astro';
+import { getGarden, STAGES, type Note } from '../../garden.ts';
+import { WIKILINK } from '../../markdown/plugins.ts';
+import { href, formatDate, excerpt } from '../../utils.ts';
+
+export async function getStaticPaths() {
+  const garden = await getGarden();
+  return garden.notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props as { note: Note };
+const garden = await getGarden();
+const { Content, remarkPluginFrontmatter } = await render(note);
+const backlinks = garden.backlinks.get(note.id) ?? [];
+const previews = config.notes?.previews !== false
+  ? (garden.outgoing.get(note.id) ?? []).map((id) => garden.byId.get(id)!).filter(Boolean)
+  : [];
+const plain = (body?: string) => excerpt((body ?? '').replace(WIKILINK, (_: string, t: string, l?: string) => l ?? t), 180);
+const d = note.data;
+---
+
+<Base title={d.title} description={d.description ?? plain(note.body)} math={Boolean(remarkPluginFrontmatter?.hasMath)}>
+  <article class="prose-wrap page" data-pagefind-body>
+    <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>
+      <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href('/notes/')}>{config.notes?.title ?? 'Notes'}</a>
+    </nav>
+    <h1 style="margin:0 0 0.75rem">{d.title}</h1>
+    <div class="meta note-meta" data-pagefind-ignore>
+      <span class="stage-badge"><StageIcon stage={d.stage} label /></span>
+      <time datetime={d.planted.toISOString()}>Planted {formatDate(d.planted)}</time>
+      {d.tended && <time datetime={d.tended.toISOString()}>Tended {formatDate(d.tended)}</time>}
+    </div>
+    <div class="prose note-body" style="margin-top:1.5rem"><Content /></div>
+    {backlinks.length > 0 && (
+      <section class="backlinks" aria-labelledby="backlinks" data-pagefind-ignore>
+        <h2 id="backlinks">Linked from {backlinks.length} {backlinks.length === 1 ? 'page' : 'pages'}</h2>
+        {backlinks.map((b) => (
+          <a class="backlink" href={href(b.kind === 'note' ? `/notes/${b.id}/` : `/posts/${b.id}/`)}>
+            <strong>{b.title}</strong>
+            <span class="muted">{b.kind === 'post' && <span class="backlink-kind">Post</span>}{b.context}</span>
+          </a>
+        ))}
+      </section>
+    )}
+  </article>
+  {previews.map((p) => (
+    <template data-preview={p.id}>
+      <span class="note-preview-stage"><StageIcon stage={p.data.stage} label /></span>
+      <strong class="note-preview-title">{p.data.title}</strong>
+      <span class="note-preview-text">{p.data.description ?? plain(p.body)}</span>
+    </template>
+  ))}
+  {previews.length > 0 && (
+    <script is:inline>
+      (() => {
+        // Previews of linked notes on hover or keyboard focus. The text is already in this page, so nothing is fetched.
+        const box = document.createElement('div');
+        box.className = 'note-preview';
+        box.id = 'note-preview';
+        box.setAttribute('role', 'tooltip');
+        box.hidden = true;
+        document.body.append(box);
+        let timer, current;
+        const show = (a) => {
+          const t = document.querySelector(`template[data-preview="${CSS.escape(a.dataset.note)}"]`);
+          if (!t) return;
+          box.replaceChildren(t.content.cloneNode(true));
+          box.hidden = false;
+          const r = a.getBoundingClientRect();
+          const w = Math.min(320, window.innerWidth - 24);
+          box.style.width = w + 'px';
+          box.style.left = Math.max(12, Math.min(r.left + window.scrollX, window.scrollX + window.innerWidth - w - 12)) + 'px';
+          const below = r.bottom + 8 + box.offsetHeight < window.innerHeight;
+          box.style.top = (below ? r.bottom + 8 : r.top - box.offsetHeight - 8) + window.scrollY + 'px';
+          a.setAttribute('aria-describedby', 'note-preview');
+          current = a;
+        };
+        const hide = () => {
+          clearTimeout(timer);
+          box.hidden = true;
+          current?.removeAttribute('aria-describedby');
+          current = undefined;
+        };
+        for (const a of document.querySelectorAll('.note-body a.wikilink[data-note]')) {
+          a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; clearTimeout(timer); timer = setTimeout(() => show(a), 250); });
+          a.addEventListener('pointerleave', hide);
+          a.addEventListener('focus', () => show(a));
+          a.addEventListener('blur', hide);
+        }
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+      })();
+    </script>
+  )}
+</Base>

@@ -11,6 +11,7 @@ const config: PayanamConfig = {
     { label: 'Posts', href: '/posts/' },
     { label: 'Paths', href: '/paths/' },
     { label: 'Projects', href: '/projects/' },
+    { label: 'Notes', href: '/notes/' },
     { label: 'About', href: '/about/' },
   ],
   navMore: [
@@ -29,10 +30,11 @@ const config: PayanamConfig = {
   social: [{ label: 'GitHub', href: 'https://github.com/' }],
   licenseNote: 'Code MIT · Words CC BY 4.0',
   search: { dialog: true },
-  markdown: { mermaid: true, wavedrom: true, math: true },
+  markdown: { mermaid: true, wavedrom: true, math: true, wikilinks: true },
   // Add githubUser to list your public GitHub stars as well.
   paths: { intro: 'Posts in the order to read them.' },
   projects: { intro: 'Things on the bench, and things that left it.' },
+  notes: { intro: 'Short notes that link to each other and grow over time.' },
   links: { title: 'Useful links', intro: 'Tools and references I keep coming back to.' },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
   // newsletter: { action: 'https://app.kit.com/forms/123/subscriptions', pitch: 'One email a month.', provider: { label: 'Kit', href: 'https://kit.com/privacy' } },

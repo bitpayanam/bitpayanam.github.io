@@ -7,7 +7,7 @@ series: first-steps
 seriesOrder: 2
 ---
 
-This is a demo post. It shows a diff block and an inline `code` span.
+This is a demo post. It shows a diff block, an inline `code` span and a link to a garden note: both ends must agree on the [[baud-rate]].
 
 ## The reader
 

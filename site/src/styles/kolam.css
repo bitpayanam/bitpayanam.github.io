@@ -59,3 +59,9 @@
 .status-mark.is-done .status-dot::after {
   display: none;
 }
+
+/* Garden stage icons (src/assets/stages) are drawn on the logo's grid; a little larger so the dots read. */
+.stage-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
