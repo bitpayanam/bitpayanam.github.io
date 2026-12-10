@@ -93,11 +93,14 @@ const inspect = async (mobile) => {
     const p = img.parentElement.getBoundingClientRect(), r = img.getBoundingClientRect();
     if (visible(img) && r.width > p.width + 1 && !scrolls(img)) out.push(`picture wider than its column: ${img.alt.slice(0, 30)}`);
   }
-  // 5. Buttons are big enough to tap on touch screens.
-  if (mobile) for (const b of document.querySelectorAll('header button, header a, .nav-sheet a, .share-button, .site-footer a')) {
+  // 5. Buttons are big enough to tap on touch screens (the folded contents list is opened for this).
+  const folded = document.querySelector('details.toc-mobile');
+  if (folded) folded.open = true;
+  if (mobile) for (const b of document.querySelectorAll('header button, header a, .nav-sheet a, .share-button, .site-footer a, .toc-mobile summary, .toc-mobile a')) {
     const r = b.getBoundingClientRect();
     if (visible(b) && (r.height < 43.5 || r.width < 24)) out.push(`tap target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(b)}`);
   }
+  if (folded) folded.open = false;
   // 6. The menu, once open, fits the window or scrolls inside it, so every link can be reached.
   const menuBtn = document.querySelector('.menu-btn');
   const menu = document.getElementById('site-menu');
