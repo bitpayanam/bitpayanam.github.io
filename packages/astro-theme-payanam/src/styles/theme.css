@@ -133,7 +133,7 @@
   /* Header */
   .site-header { border-bottom: 1px solid var(--line); background: var(--bg); }
   .site-header .wrap { display: flex; align-items: center; gap: 0.75rem 1.25rem; min-height: 4rem; }
-  .brand { display: flex; align-items: center; gap: 0.6rem; color: var(--text); text-decoration: none; margin-right: auto; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; color: var(--text); text-decoration: none; margin-right: auto; }
   .brand svg { width: 28px; height: 28px; flex: none; }
   .brand-name { display: block; font-weight: 700; font-size: 1.05rem; line-height: 1.1; white-space: nowrap; }
   .brand-tagline { display: block; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
@@ -199,6 +199,11 @@
   @media (min-width: 1001px) {
     .has-more.nav-long .nav-sheet .nav-main { display: none; }
   }
+  /* A long header (many links, a language switch and a menu) keeps the site name whole: search shows as an icon,
+     and the language switch moves into the menu. */
+  .nav-long .search-label { display: none; }
+  .nav-long.has-more .lang-switch { display: none; }
+  .nav-long.has-more .nav-sheet .nav-lang { display: flex; }
   /* A longer menu moves into the menu sheet sooner. */
   @media (max-width: 1000px) {
     .nav-long .nav-inline, .nav-long .search-label { display: none; }
