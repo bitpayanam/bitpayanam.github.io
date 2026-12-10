@@ -13,3 +13,34 @@
     --ok: light-dark(#1f6f5c, #4fb39a);
   }
 }
+
+/* Kolam touches on theme features. Unlayered, so they win over the theme's layers. */
+
+/* Learning paths: each stop is the logo's rounded loop set on its point, with a pulli dot inside;
+   stops are joined by a row of dots, like the grid a kolam is drawn on. */
+.path-stop::before {
+  width: 4px;
+  left: calc(0.875rem - 2px);
+  background: radial-gradient(circle, var(--line) 1.4px, transparent 1.8px) center top / 4px 8px repeat-y;
+}
+.path-stop.is-written:not(.is-latest)::before {
+  background-image: radial-gradient(circle, var(--ok) 1.4px, transparent 1.8px);
+}
+.path-mark {
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-top: 0.35rem;
+  border-radius: 38%;
+  transform: rotate(45deg);
+}
+.path-stop.is-written .path-mark {
+  background: radial-gradient(circle, var(--bg) 0 1.7px, var(--ok) 2.1px);
+}
+.path-stop.is-latest .path-mark {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--bg) 0 1.7px, var(--accent) 2.1px);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.path-bar > span {
+  background: radial-gradient(circle, var(--bg) 1.2px, transparent 1.6px) 0 50% / 8px 8px repeat-x, var(--ok);
+}

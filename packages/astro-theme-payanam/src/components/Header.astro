@@ -15,7 +15,7 @@ const neutralMark =
   '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="3.5" fill="var(--accent)"/></svg>';
 ---
 
-<header class="site-header">
+<header class:list={["site-header", config.nav.length > 5 && "nav-long"]}>
   <div class="wrap">
     <a class="brand" href={href('/')}>
       <Fragment set:html={config.logoSvg ?? neutralMark} />

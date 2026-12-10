@@ -63,3 +63,19 @@ export const linkSchema = z.object({
 
 export const linksLoader = (path = './src/content/links.yaml') =>
   yamlList(path, (e, i) => String(e.repo ?? e.url ?? i));
+
+/** A learning path: an ordered list of stops. A stop is a post id, or a planned stop not written yet. */
+export const pathSchema = z.object({
+  title: z.string(),
+  description: z.string().optional(),
+  stops: z.array(
+    z.union([
+      z.string(),
+      z.object({ post: z.string().optional(), title: z.string().optional(), note: z.string().optional() }),
+    ]),
+  ),
+  order: z.number().default(0),
+  draft: z.boolean().default(false),
+});
+
+export const pathsLoader = (base = './src/content/paths') => glob({ pattern: '**/*.md', base });

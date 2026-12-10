@@ -76,3 +76,39 @@ export function reservedPageIds(): Set<string> {
   for (const code of Object.keys(config.locales ?? {})) ids.add(code);
   return ids;
 }
+
+export interface PathStop {
+  n: number;
+  title: string;
+  post?: Post;
+  note?: string;
+}
+export interface PathInfo {
+  entry: CollectionEntry<'paths'>;
+  stops: PathStop[];
+  written: number;
+  status: 'planned' | 'in-progress' | 'complete';
+}
+
+/** Learning paths with their stops resolved to posts (empty when paths are switched off). */
+export async function getPaths(): Promise<PathInfo[]> {
+  if (!config.paths) return [];
+  const posts = await getPosts();
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  const entries = await getCollection('paths', ({ data }) => import.meta.env.DEV || !data.draft);
+  return entries
+    .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title))
+    .map((entry) => {
+      const stops: PathStop[] = entry.data.stops.map((s, i) => {
+        const id = typeof s === 'string' ? s : s.post;
+        const post = id ? byId.get(id) : undefined;
+        const title = post?.data.title ?? (typeof s === 'string' ? s : s.title ?? s.post ?? `Stop ${i + 1}`);
+        return { n: i + 1, title, post, note: typeof s === 'string' ? undefined : s.note };
+      });
+      const written = stops.filter((s) => s.post).length;
+      const status = written === 0 ? 'planned' : written === stops.length ? 'complete' : 'in-progress';
+      return { entry, stops, written, status };
+    });
+}
+
+export const PATH_STATUS = { planned: 'Planned', 'in-progress': 'In progress', complete: 'Complete' } as const;

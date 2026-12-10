@@ -1,0 +1,43 @@
+---
+// SPDX-License-Identifier: MIT
+// /paths/<id>/: one learning path as a trail of stops. Written stops link to their posts; planned stops are text only.
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPaths, href, formatDate, PATH_STATUS, type PathInfo } from '../../utils.ts';
+import config from 'virtual:payanam/config';
+
+export async function getStaticPaths() {
+  return (await getPaths()).map((p) => ({ params: { id: p.entry.id }, props: { path: p } }));
+}
+
+const { path } = Astro.props as { path: PathInfo };
+const { Content } = await render(path.entry);
+const latest = [...path.stops].reverse().find((s) => s.post)?.n;
+---
+
+<Base title={path.entry.data.title} description={path.entry.data.description}>
+  <div class="prose-wrap page">
+    <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem">
+      <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href('/paths/')}>{config.paths?.title ?? 'Paths'}</a>
+    </nav>
+    <span class:list={['path-status', path.status]}>{PATH_STATUS[path.status]} · {path.written} of {path.stops.length} stops</span>
+    <h1 style="margin:0.9rem 0 0.75rem">{path.entry.data.title}</h1>
+    {path.entry.data.description && <p class="lead">{path.entry.data.description}</p>}
+    <div class="prose" style="margin-top:1.25rem" data-pagefind-body><Content /></div>
+    <ol class="path-trail">
+      {path.stops.map((s) => (
+        <li class:list={['path-stop', s.post ? 'is-written' : 'is-planned', s.n === latest && 'is-latest']}>
+          <span class="path-mark" aria-hidden="true"></span>
+          <div class="path-stop-body">
+            <span class="path-stop-num">
+              Stop {s.n}{s.n === latest && ' · latest'}{!s.post && ' · planned'}
+            </span>
+            {s.post ? <a href={href(`/posts/${s.post.id}/`)} class="path-stop-title">{s.title}</a> : <span class="path-stop-title">{s.title}</span>}
+            {s.post && <span class="meta">{formatDate(s.post.data.date)}</span>}
+            {s.note && <p class="muted">{s.note}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>

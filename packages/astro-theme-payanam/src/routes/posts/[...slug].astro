@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import config from 'virtual:payanam/config';
 import Base from '../../layouts/Base.astro';
 import Newsletter from '../../components/Newsletter.astro';
-import { getPosts, href, formatDate, readingMinutes, seriesOf, tagSlug, excerpt, type Post } from '../../utils.ts';
+import { getPosts, getPaths, href, formatDate, readingMinutes, seriesOf, tagSlug, excerpt, type Post } from '../../utils.ts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -26,6 +26,10 @@ const next = idx >= 0 && idx < series.length - 1 ? series[idx + 1] : undefined;
 const seriesName = post.data.seriesTitle ?? series.find((p) => p.data.seriesTitle)?.data.seriesTitle ?? post.data.series;
 const editUrl = config.editBaseUrl && post.filePath ? `${config.editBaseUrl.replace(/\/$/, '')}/${post.filePath}` : undefined;
 const giscus = config.comments?.giscus;
+const onPaths = (await getPaths()).flatMap((p) => {
+  const stop = p.stops.find((s) => s.post?.id === post.id);
+  return stop ? [{ id: p.entry.id, title: p.entry.data.title, n: stop.n, of: p.stops.length }] : [];
+});
 ---
 
 <Base title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
@@ -37,6 +41,9 @@ const giscus = config.comments?.giscus;
         {series.length > 1 && idx >= 0 && (
           <span class="series-badge" data-pagefind-ignore>Stop {idx + 1} of {series.length} · {seriesName}</span>
         )}
+        {onPaths.map((p) => (
+          <a class="series-badge path-badge" href={href(`/paths/${p.id}/`)} data-pagefind-ignore>Path · stop {p.n} of {p.of} · {p.title}</a>
+        ))}
         <h1 style="margin:0.9rem 0 0.75rem">{post.data.title}</h1>
         {post.data.description && <p class="lead" style="margin-bottom:1rem">{post.data.description}</p>}
         <div class="meta" style="padding-bottom:1.5rem;border-bottom:1px solid var(--line)" data-pagefind-ignore>

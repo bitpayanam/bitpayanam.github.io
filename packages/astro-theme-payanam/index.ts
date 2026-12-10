@@ -29,6 +29,10 @@ function featureRoutes(config: PayanamConfig): Record<string, string> {
   if (config.privacy) r['/privacy'] = 'privacy.astro';
   if (config.newsletter) r['/newsletter/thanks'] = 'newsletter/thanks.astro';
   if (config.links) r['/links'] = 'links.astro';
+  if (config.paths) {
+    r['/paths'] = 'paths/index.astro';
+    r['/paths/[id]'] = 'paths/[id].astro';
+  }
   if (config.markdown?.math) {
     r['/_payanam/katex/katex.css'] = 'katex/katex.css.ts';
     r['/_payanam/katex/fonts/[file]'] = 'katex/font.ts';

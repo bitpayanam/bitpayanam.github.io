@@ -1,0 +1,33 @@
+---
+// SPDX-License-Identifier: MIT
+// /paths/: every learning path with how far it has come.
+import config from 'virtual:payanam/config';
+import Base from '../../layouts/Base.astro';
+import { getPaths, href, PATH_STATUS } from '../../utils.ts';
+
+const paths = await getPaths();
+const title = config.paths?.title ?? 'Paths';
+---
+
+<Base title={title} description={config.paths?.intro ?? 'Learning paths: posts in order, from the first step on.'}>
+  <div class="wrap page">
+    <h1>{title}</h1>
+    {config.paths?.intro && <p class="lead" style="margin-top:0.6rem">{config.paths.intro}</p>}
+    <div class="stack" style="--gap:1rem;margin-top:2rem">
+      {paths.length === 0 && <p class="muted">No paths yet.</p>}
+      {paths.map((p) => (
+        <a class="card path-card" href={href(`/paths/${p.entry.id}/`)}>
+          <span class:list={['path-status', p.status]}>{PATH_STATUS[p.status]}</span>
+          <span class="card-title">{p.entry.data.title}</span>
+          {p.entry.data.description && <span class="muted">{p.entry.data.description}</span>}
+          <span class="path-progress">
+            <span class="path-bar" role="img" aria-label={`${p.written} of ${p.stops.length} stops written`}>
+              <span style={`width:${p.stops.length ? (100 * p.written) / p.stops.length : 0}%`}></span>
+            </span>
+            <span class="meta">{p.written} of {p.stops.length} stops</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

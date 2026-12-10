@@ -39,6 +39,8 @@ const config: PayanamConfig = {
   },
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
   // links: { githubUser: 'rakurame96', title: 'Useful links' },
+  // Learning paths, once the first one is written in src/content/paths/ (add { label: 'Paths', href: '/paths/' } to nav):
+  // paths: { title: 'Paths' },
   // Turn these on when the accounts exist:
   // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.
   // Optionally let the form redirect after signing up to https://bitpayanam.github.io/newsletter/thanks/

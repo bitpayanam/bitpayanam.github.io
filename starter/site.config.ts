@@ -10,6 +10,7 @@ const config: PayanamConfig = {
   nav: [
     { label: 'Posts', href: '/posts/' },
     { label: 'Tags', href: '/tags/' },
+    { label: 'Paths', href: '/paths/' },
     { label: 'Links', href: '/links/' },
     { label: 'About', href: '/about/' },
     { label: 'Now', href: '/now/' },
@@ -27,6 +28,7 @@ const config: PayanamConfig = {
   search: { dialog: true },
   markdown: { mermaid: true, wavedrom: true, math: true },
   // Add githubUser to list your public GitHub stars as well.
+  paths: { intro: 'Posts in the order to read them.' },
   links: { title: 'Useful links', intro: 'Tools and references I keep coming back to.' },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
   // newsletter: { action: 'https://app.kit.com/forms/123/subscriptions', pitch: 'One email a month.', provider: { label: 'Kit', href: 'https://kit.com/privacy' } },
