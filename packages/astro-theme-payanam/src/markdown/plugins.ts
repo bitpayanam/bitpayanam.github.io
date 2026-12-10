@@ -43,7 +43,7 @@ function figure(kind: string, svgs: string, source: string, title?: string): str
   const wide = natural > 340;
   return (
     `<figure class="diagram diagram-${kind.toLowerCase()}">` +
-    (wide ? `<p class="scroll-hint" aria-hidden="true">Swipe sideways to see the whole diagram →</p>` : '') +
+    (wide ? `<p class="scroll-hint${natural > 720 ? ' always' : ''}" aria-hidden="true">Swipe or scroll sideways to see the whole diagram →</p>` : '') +
     `<div class="diagram-frame"${wide ? ` tabindex="0" role="region" aria-label="${label}, scrolls sideways"` : ''}>${svgs.replaceAll('{label}', label)}</div>` +
     (title ? `<figcaption>${esc(title)}</figcaption>` : '') +
     `<details class="diagram-source" data-pagefind-ignore><summary>Diagram source</summary><pre><code>${esc(source)}</code></pre></details>` +

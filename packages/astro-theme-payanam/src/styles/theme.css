@@ -332,16 +332,13 @@
     scrollbar-width: thin;
   }
   .scroll-hint { display: none; margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .scroll-hint.always { display: block; }
   .hex-narrow { display: none; }
   @media (max-width: 40rem) {
     .scroll-hint { display: block; }
     .hex-wide { display: none; }
     .hex-narrow { display: block; }
     .pay-hexdump table { font-size: 0.8rem; }
-    /* Frames wrap onto several rows on phones instead of scrolling. */
-    .pay-frame .pay-scroll { overflow: visible; background: none; }
-    .pay-frame-row { flex-wrap: wrap; min-width: 0 !important; border-right: 0; border-bottom: 0; }
-    .pay-frame-cell { flex: 1 1 4.25rem !important; border-bottom: 1px solid var(--text); border-right: 1px solid var(--text); }
   }
   .pay-scroll:focus-visible { outline-offset: 4px; }
   .hl-0 { background: color-mix(in oklab, var(--accent) 18%, transparent); }
@@ -365,7 +362,7 @@
   .pay-fields { border-collapse: collapse; font-size: 0.9rem; width: 100%; }
   .pay-fields th, .pay-fields td { padding: 0.4rem 0.6rem 0.4rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   .pay-fields th { font-weight: 600; color: var(--muted); font-size: 0.8rem; }
-  .pay-frame-row { display: flex; margin: 0; padding: 0; list-style: none; border: 1px solid var(--text); border-radius: 6px; overflow: hidden; }
+  .pay-frame-row { display: flex; width: max-content; min-width: 100%; margin: 0; padding: 0; list-style: none; border: 1px solid var(--text); border-radius: 6px; overflow: hidden; }
   .pay-frame-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-width: 2.6rem; padding: 0.35rem 0.2rem; border-right: 1px solid var(--line); font-size: 0.78rem; text-align: center; }
   .pay-frame-cell:last-child { border-right: 0; }
   .pay-frame-name { font-weight: 600; }
