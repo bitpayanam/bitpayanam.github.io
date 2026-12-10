@@ -176,6 +176,18 @@ export const journeySchema = z.object({
 });
 export const journeyLoader = (path = './src/content/journey.yaml') => yamlList(path, (_e, i) => `stop-${i + 1}`);
 
+/** One question in questions.yaml: something you are trying to find out. `answer` is the id of the post that answers it. */
+export const questionSchema = z.object({
+  /** Set on entries that come from the demo content (option `demo`). */
+  demo: z.boolean().optional(),
+  question: z.string(),
+  answer: z.string().optional(),
+  asked: z.coerce.date().optional(),
+  position: z.number().default(0),
+});
+export const questionsLoader = (path = './src/content/questions.yaml') =>
+  yamlList(path, (e) => String(e.question ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60));
+
 /** One term in glossary.yaml. Its anchor on /glossary/ is the term in lower case with dashes. */
 export const glossarySchema = z.object({
   /** Set on entries that come from the demo content (option `demo`). */

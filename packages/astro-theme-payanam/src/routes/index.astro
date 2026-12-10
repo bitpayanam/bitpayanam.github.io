@@ -5,10 +5,10 @@ import Base from '../layouts/Base.astro';
 import PostRow from '../components/PostRow.astro';
 import Newsletter from '../components/Newsletter.astro';
 import RailWhereIAm from '../components/RailWhereIAm.astro';
-import RailYear from '../components/RailYear.astro';
+import RailSignals from '../components/RailSignals.astro';
 import JourneyLog from '../components/JourneyLog.astro';
 import { getPosts, href } from '../utils.ts';
-import { isOn, titleOf, nowFocus, currentPath, writingYear, journeyLog } from '../home.ts';
+import { isOn, titleOf, nowFocus, currentPath, writingYear, journeyLog, termOfTheWeek, questions, labBench } from '../home.ts';
 
 const posts = await getPosts();
 const latest = posts.slice(0, config.homePosts ?? 3);
@@ -20,10 +20,14 @@ const opt = <T extends object>(b: boolean | T | undefined) => (typeof b === 'obj
 const now = isOn(rails.now) ? await nowFocus(opt(rails.now).items ?? 4) : undefined;
 const path = isOn(rails.path) ? await currentPath(opt(rails.path).id) : undefined;
 const year = isOn(rails.year) ? await writingYear(Math.min(104, Math.max(13, opt(rails.year).weeks ?? 52))) : undefined;
-const hasLeft = !!(now || path);
+const asked = isOn(rails.questions) ? await questions(opt(rails.questions).items ?? 4) : [];
+const bench = isOn(rails.lab) ? await labBench(opt(rails.lab).items ?? 4) : [];
+const term = isOn(rails.term) ? await termOfTheWeek() : undefined;
+const hasLeft = !!(now || path || bench.length);
+const hasRight = !!(year || asked.length || term);
 const logOpt = config.homeLog;
 const log = isOn(logOpt) ? await journeyLog(opt(logOpt).entries ?? 8) : undefined;
-const grid = hasLeft || !!year;
+const grid = hasLeft || hasRight;
 ---
 
 <Base>
@@ -50,7 +54,7 @@ const grid = hasLeft || !!year;
       </section>
     )}
 
-    {hasLeft && <RailWhereIAm now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} />}
+    {hasLeft && <RailWhereIAm now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} bench={bench} benchTitle={titleOf(rails.lab, 'On the bench')} />}
 
     {log ? (
       <JourneyLog months={log} title={titleOf(logOpt, 'Journey log')} count={opt(logOpt).count ?? { one: 'entry', other: 'entries' }} />
@@ -68,7 +72,18 @@ const grid = hasLeft || !!year;
     </section>
     )}
 
-    {year && <RailYear weeks={year} title={titleOf(rails.year, 'A year of writing')} />}
+    {hasRight && (
+      <RailSignals
+        weeks={year}
+        questions={asked}
+        term={term}
+        titles={{
+          year: titleOf(rails.year, 'A year of writing'),
+          questions: titleOf(rails.questions, "Questions I'm chasing"),
+          term: titleOf(rails.term, 'Term of the week'),
+        }}
+      />
+    )}
 
     <Newsletter />
   </div>

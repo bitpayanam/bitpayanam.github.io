@@ -39,7 +39,7 @@ const config: PayanamConfig = {
   share: true,
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path you are on, and a year of writing.
-  homeRails: { now: true, path: true, year: true },
+  homeRails: { now: true, path: true, year: true, questions: true, lab: true, term: true },
   // The home page's stream as a journey log: posts, today-I-learned entries and notes, grouped by month.
   homeLog: true,
   structuredData: { authorUrl: '/about/' },

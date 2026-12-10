@@ -40,7 +40,7 @@ export interface PayanamConfig {
   currentStop?: { text: string; href?: string };
   /**
    * Side columns on the home page, built from content you already keep. From 1280 px wide they sit in the margins
-   * beside the posts; on narrower screens "Where I am" follows the intro and the year follows the posts.
+   * beside the posts; on narrower screens the left column follows the intro and the right one follows the posts.
    * A block shows only when its content exists. Off when left out.
    */
   homeRails?: {
@@ -50,6 +50,12 @@ export interface PayanamConfig {
     path?: boolean | { title?: string; id?: string };
     /** Right: the last weeks as a grid of dots, 13 to a row, with a ring round each week that has a post. */
     year?: boolean | { title?: string; weeks?: number };
+    /** Right: open questions from questions.yaml, then answered ones linked to the post that answers them. */
+    questions?: boolean | { title?: string; items?: number };
+    /** Left: projects being worked on (active, paused, ideas), with the date of their last post. Needs `projects`. */
+    lab?: boolean | { title?: string; items?: number };
+    /** Right: one glossary term, a new one each week the site is built. Needs `glossary`. */
+    term?: boolean | { title?: string };
   };
   /**
    * The home page's stream as a journey log: posts, "today I learned" entries and notes (when those options are on),

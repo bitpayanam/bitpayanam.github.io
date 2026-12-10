@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader, tilSchema, tilLoader, journeySchema, journeyLoader, glossarySchema, glossaryLoader } from 'astro-theme-payanam/content';
+import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader, tilSchema, tilLoader, journeySchema, journeyLoader, glossarySchema, glossaryLoader, questionSchema, questionsLoader } from 'astro-theme-payanam/content';
 
 export const collections = {
   posts: defineCollection({ loader: postsLoader(), schema: postSchema }),
@@ -11,4 +11,5 @@ export const collections = {
   til: defineCollection({ loader: tilLoader(), schema: tilSchema }),
   journey: defineCollection({ loader: journeyLoader(), schema: journeySchema }),
   glossary: defineCollection({ loader: glossaryLoader(), schema: glossarySchema }),
+  questions: defineCollection({ loader: questionsLoader(), schema: questionSchema }),
 };

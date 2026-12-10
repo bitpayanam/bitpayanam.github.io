@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defineCollection } from 'astro:content';
-import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader, tilSchema, tilLoader, journeySchema, journeyLoader, glossarySchema, glossaryLoader, withDemo } from 'astro-theme-payanam/content';
+import { postSchema, pageSchema, postsLoader, pagesLoader, linkSchema, linksLoader, pathSchema, pathsLoader, projectSchema, projectsLoader, noteSchema, notesLoader, tilSchema, tilLoader, journeySchema, journeyLoader, glossarySchema, glossaryLoader, questionSchema, questionsLoader, withDemo } from 'astro-theme-payanam/content';
 import siteConfig from '../site.config.ts';
 
 // While `demo` is set in site.config.ts, each collection also lists the starter's demo entries, marked as demo.
@@ -28,6 +28,9 @@ export const collections = {
     : {}),
   ...(demo || existsSync('./src/content/glossary.yaml')
     ? { glossary: defineCollection({ loader: withDemo(own('./src/content/glossary.yaml', glossaryLoader), demo && glossaryLoader(`${demo}/glossary.yaml`)), schema: glossarySchema }) }
+    : {}),
+  ...(demo || existsSync('./src/content/questions.yaml')
+    ? { questions: defineCollection({ loader: withDemo(own('./src/content/questions.yaml', questionsLoader), demo && questionsLoader(`${demo}/questions.yaml`)), schema: questionSchema }) }
     : {}),
   links: defineCollection({ loader: withDemo(linksLoader(), demo && linksLoader(`${demo}/links.yaml`)), schema: linkSchema }),
 };

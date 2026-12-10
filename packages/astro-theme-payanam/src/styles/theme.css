@@ -312,6 +312,20 @@
   .rail .ring { fill: none; stroke: var(--accent); stroke-width: 2; }
   .rail .dot { fill: var(--muted); }
   .rail .planned { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
+  .rail-questions { gap: 0.55rem; }
+  .rail-questions li { display: grid; gap: 0.1rem; }
+  .rail-q { color: var(--text); }
+  .rail-questions .is-answered .rail-q { color: var(--muted); }
+  .rail-answer { font-size: 0.85rem; color: var(--ok) !important; }
+  .rail-q .demo-chip, .rail-bench .demo-chip, .rail-lead .demo-chip { margin-left: 0.4rem; }
+  .rail-bench { gap: 0.5rem; }
+  .rail-bench li { display: grid; grid-template-columns: 0.7rem minmax(0, 1fr); column-gap: 0.55rem; align-items: baseline; }
+  .rail-bench li > .rail-meta { grid-column: 2; }
+  .bench-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--ok); align-self: center; }
+  .bench-dot.is-paused { background: none; border: 2px solid var(--muted); }
+  .bench-dot.is-idea { background: none; border: 2px dotted var(--muted); }
+  .rail-abbr { display: block; font-weight: 400; }
+  .rail-title .demo-chip { margin-left: 0.4rem; }
   .year-grid { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
   .year-grid .ring { pointer-events: all; }
   @media (pointer: coarse) {
@@ -320,6 +334,7 @@
   }
   @media (max-width: 1279px) {
     .rail-left { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .rail-right { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 2.5rem; align-items: start; }
   }
   @media (min-width: 1280px) {
     .home-grid > .rail { grid-row: 1 / -1; align-self: start; margin-top: 0; display: flex; flex-direction: column; gap: 2rem; box-sizing: border-box; }

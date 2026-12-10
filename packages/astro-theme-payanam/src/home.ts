@@ -2,7 +2,7 @@
 // Data for the home page's side columns (option `homeRails`) and journey log (option `homeLog`). Everything here runs when the site is built.
 import { getCollection } from 'astro:content';
 import config from 'virtual:payanam/config';
-import { getAllPosts, getPosts, getPaths, postUrl, href, seriesOf, excerpt, readingMinutes, type PathInfo } from './utils.ts';
+import { getAllPosts, getPosts, getPaths, getProjects, projectsBase, postUrl, href, seriesOf, excerpt, readingMinutes, type PathInfo } from './utils.ts';
 import { STAGES } from './garden.ts';
 
 const DAY = 86_400_000;
@@ -158,4 +158,88 @@ export async function journeyLog(limit = 8): Promise<LogMonth[]> {
     m.entries.push(e);
   }
   return months;
+}
+
+/** Own entries first, then demo ones. */
+const ownFirst = <T extends { data: { demo?: boolean } }>(list: T[]) => [...list.filter((e) => !e.data.demo), ...list.filter((e) => e.data.demo)];
+
+export interface Term {
+  term: string;
+  abbr?: string;
+  definition: string;
+  url: string;
+  demo: boolean;
+}
+
+/**
+ * One glossary term per week: the week number since 1970 picks it, so it changes when the site is built in a new
+ * week and the order follows glossary.yaml. Your own terms only, once you have any.
+ */
+export async function termOfTheWeek(now = new Date()): Promise<Term | undefined> {
+  if (!config.glossary) return undefined;
+  const all = (await getCollection('glossary')).sort((a, b) => a.data.position - b.data.position);
+  const own = all.filter((e) => !e.data.demo);
+  const pool = own.length ? own : all;
+  if (!pool.length) return undefined;
+  const e = pool[Math.floor(now.valueOf() / WEEK) % pool.length];
+  return { term: e.data.term, abbr: e.data.abbr, definition: e.data.definition, url: href(`/glossary/#${e.id}`), demo: !!e.data.demo };
+}
+
+export interface Question {
+  question: string;
+  answer?: { title: string; url: string };
+  demo: boolean;
+}
+
+/** Open questions first (newest asked first, else in file order), then answered ones; `max` in all. */
+export async function questions(max = 4): Promise<Question[]> {
+  let list;
+  try {
+    list = await getCollection('questions');
+  } catch {
+    return [];
+  }
+  const posts = await getAllPosts();
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  const rows = ownFirst(list).map((e) => {
+    const post = e.data.answer ? byId.get(e.data.answer) : undefined;
+    if (e.data.answer && !post) console.warn(`[payanam] questions.yaml: no post "${e.data.answer}" for "${e.data.question}".`);
+    return { e, post };
+  });
+  const open = rows.filter((r) => !r.post).sort((a, b) => (b.e.data.asked?.valueOf() ?? 0) - (a.e.data.asked?.valueOf() ?? 0) || a.e.data.position - b.e.data.position);
+  const answered = rows.filter((r) => r.post).sort((a, b) => b.post!.data.date.valueOf() - a.post!.data.date.valueOf());
+  return [...open, ...answered].slice(0, max).map(({ e, post }) => ({
+    question: e.data.question,
+    answer: post && { title: post.data.title, url: postUrl(post) },
+    demo: !!e.data.demo,
+  }));
+}
+
+export interface BenchItem {
+  title: string;
+  url: string;
+  status: 'active' | 'paused' | 'idea';
+  last?: Date;
+  demo: boolean;
+}
+
+/** Projects on the bench: active, then paused, then ideas (finished ones stay on the projects page). */
+export async function labBench(max = 4): Promise<BenchItem[]> {
+  if (!config.projects) return [];
+  const posts = new Map((await getAllPosts()).map((p) => [p.id, p]));
+  const rank = { active: 0, paused: 1, idea: 2 } as const;
+  return (await getProjects())
+    .filter((p) => p.data.status !== 'done')
+    .sort((a, b) => rank[a.data.status as keyof typeof rank] - rank[b.data.status as keyof typeof rank] || Number(!!a.data.demo) - Number(!!b.data.demo))
+    .slice(0, max)
+    .map((p) => {
+      const dates = p.data.posts.map((id) => posts.get(id)?.data.date).filter((d): d is Date => !!d);
+      return {
+        title: p.data.title,
+        url: href(`${projectsBase()}/${p.id}/`),
+        status: p.data.status as BenchItem['status'],
+        last: dates.length ? new Date(Math.max(...dates.map((d) => d.valueOf()))) : undefined,
+        demo: !!p.data.demo,
+      };
+    });
 }
