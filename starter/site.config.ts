@@ -38,7 +38,7 @@ const config: PayanamConfig = {
   // A Share button on posts: under the title and at the end.
   share: true,
   structuredData: { authorUrl: '/about/' },
-  ogImage: { pattern: true },
+  ogImage: { pattern: true, layout: 'centre' },
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.
   locales: { ta: { label: 'தமிழ்' } },
   code: { languageLabel: true, wrap: 'phones' },

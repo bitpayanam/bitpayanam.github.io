@@ -64,8 +64,9 @@ const config: PayanamConfig = {
   // A Share button on posts: under the title and at the end.
   share: true,
   structuredData: { authorUrl: '/about/' },
-  // A 1200×630 share image per page, in the Kolam palette, with a small Kolam corner.
-  ogImage: { background: '#f7f3ea', text: '#1c1b19', muted: '#5e584e', accent: '#a8441f', accent2: '#1f6f5c', pattern: ogKolamSvg, patternSize: 200 },
+  // A 1200×630 share image per page, in the Kolam palette: text in the middle (it survives the crops chat apps make),
+  // framed by the Kolam drawing in two corners.
+  ogImage: { background: '#f7f3ea', text: '#1c1b19', muted: '#5e584e', accent: '#a8441f', accent2: '#1f6f5c', pattern: ogKolamSvg, patternSize: 200, layout: 'centre' },
   // Code blocks: the language in each frame; long lines wrap on phones, scroll on wider screens.
   code: { languageLabel: true, wrap: 'phones' },
   markdown: {

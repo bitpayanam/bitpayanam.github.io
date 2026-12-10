@@ -95,7 +95,7 @@ Each is off until its option is set. Features that read a collection also need t
 | `projects: { slug }` | Projects grouped by status, one page each | `projects` |
 | `notes: {}` | `/notes/`: garden notes with stages, backlinks, a graph and hover previews; `stageIcons` for your own icons | `notes` |
 | `til`, `journey`, `glossary` | Short entries, a timeline, a glossary with anchors | `til`, `journey` (`journey.yaml`), `glossary` (`glossary.yaml`) |
-| `ogImage` | A 1200×630 share image per page. `pattern: true` adds a dot-grid corner, or pass your own SVG; `patternSize` (80–400, default 200); `image: '/share.png'` uses one image of yours for every page instead. A post or page can set its own with `image` in its front matter | |
+| `ogImage` | A 1200×630 share image per page. `pattern: true` adds a dot-grid corner, or pass your own SVG; `patternSize` (80–400, default 200); `layout: 'centre'` keeps the text in the middle 600 px, which survives the square crops chat apps make of link previews; `image: '/share.png'` uses one image of yours for every page instead. A post or page can set its own with `image` in its front matter | |
 | `code` | `languageLabel: true` shows the language in each code frame; `wrap: true` or `'phones'` wraps long lines (a block can still set `wrap` or `wrap=false`). Highlighting and the copy button are always on | |
 | `structuredData` | JSON-LD: WebSite and Person on the home page, BlogPosting on posts | |
 | `locales: { ta: { label: 'தமிழ்' } }` | Posts with `lang: ta` under `/ta/`, a language switch, `translationOf` links | |

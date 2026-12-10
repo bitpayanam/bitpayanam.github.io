@@ -191,6 +191,11 @@ export interface OgImageOptions {
   /** Size of the corner drawing in px of the 1200×630 image, 80–400. Default 200. */
   patternSize?: number;
   /**
+   * "left" (default): the title runs along the left edge. "centre": site, title and date sit in the middle 600 px,
+   * so they survive the square and near-square crops that chat apps make of link previews.
+   */
+  layout?: 'left' | 'centre';
+  /**
    * Use one image of your own for every page instead of drawing them, e.g. "/share.png" in public/
    * (1200×630 suggested). A page can still set its own with `image` in its front matter.
    */
