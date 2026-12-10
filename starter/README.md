@@ -47,6 +47,7 @@ tags: [notes]
 ```
 
 Optional fields: `updated`, `series`, `seriesTitle`, `seriesOrder`, `pinned`, `draft`, `image` (a share image of your own).
+`writing-toolkit.md` shows every kind of Markdown a post can use: headings, quotes, footnotes, checklists, tables, code blocks.
 Use `.mdx` instead of `.md` to place components (byte dumps, bit fields, frames) in a post; `bytes-and-bits.mdx` shows how.
 
 ## Features

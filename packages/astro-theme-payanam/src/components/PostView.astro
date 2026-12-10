@@ -22,7 +22,8 @@ const postsHome = loc ? `/${loc}/posts/` : '/posts/';
 const others = translationsOf(post, await getAllPosts());
 const alternates = others.map((p) => ({ lang: p.data.lang ?? config.lang ?? 'en', href: postUrl(p), title: p.data.title }));
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
-const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+// The footnotes' heading is for screen readers only, so it stays out of the contents list.
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
 const series = seriesOf(post, all);
 const idx = series.findIndex((p) => p.id === post.id);
 const prev = idx > 0 ? series[idx - 1] : undefined;

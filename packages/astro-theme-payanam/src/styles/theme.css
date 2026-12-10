@@ -61,7 +61,7 @@
   p { text-wrap: pretty; }
   code, kbd, pre { font-family: var(--mono); }
   :not(pre) > code { font-size: 0.9em; padding: 0.1em 0.35em; border-radius: 6px; background: var(--chip); }
-  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .visually-hidden, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .skip-link { position: absolute; left: 1rem; top: -4rem; padding: 0.5rem 1rem; background: var(--text); color: var(--bg); border-radius: 8px; z-index: 10; }
   .skip-link:focus { top: 1rem; }
   @media (prefers-reduced-motion: no-preference) {
@@ -425,6 +425,10 @@
   .pay-bytes > span { padding: 0.05rem 0.2rem; border-radius: 4px; }
   .pay-bytes > span + span { margin-left: 0.35rem; }
   .pay-step-note { font-size: 0.82rem; color: var(--muted); }
+  /* Checklists and footnotes from Markdown. */
+  .contains-task-list { list-style: none; padding-left: 0.25rem; }
+  .task-list-item input { width: 1.05em; height: 1.05em; margin: 0 0.5rem 0 0; vertical-align: -0.12em; accent-color: var(--accent); }
+  .footnotes { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }
   /* Demo pages (option demo): a note at the top and a small label in lists. */
   .demo-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin-block: 1rem 0; font-size: 0.85rem; color: var(--muted); }
   .demo-chip { display: inline-block; padding: 0.05rem 0.5rem; border: 1px dashed var(--accent); border-radius: 999px; color: var(--accent); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: 0.15em; }
