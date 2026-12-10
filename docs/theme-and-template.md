@@ -16,6 +16,25 @@ npm run check      # links, page weight, template cleanliness
 npm run licenses   # dependency licence allow-list
 ```
 
+## Moving the theme and starter out
+
+Suggested layout once they leave this repository (names checked free on npm on 10 Dec 2026: `astro-theme-payanam`, `payanam`, `create-payanam`):
+
+| Repository | Holds | From here |
+| --- | --- | --- |
+| `bitpayanam/payanam` | The theme package, its docs and checks, and the starter as its demo site (deployed to its own GitHub Pages) | `packages/astro-theme-payanam/`, `starter/`, `scripts/check-starter-clean.mjs`, copies of `check-links`, `check-budget`, `check-licenses`, this document |
+| `bitpayanam/payanam-starter` | The template people copy (**Template repository**, starter files at its root) | `starter/` contents, kept in step from `payanam` at each release |
+| this repository | The site only | `site/`, `scripts/check-links.mjs`, `check-budget.mjs`, `check-licenses.mjs`, workflows, `AGENTS.md`, `docs/roadmap.md`, `docs/custom-domain.md` |
+
+Steps:
+
+1. Create `payanam` with history: `git filter-repo --path packages/astro-theme-payanam --path starter --path scripts` on a fresh clone, then push.
+2. Publish the theme from there as `0.x` (`npm publish --access public`); while it is `0.x`, breaking changes are allowed.
+3. Here: `site/package.json` depends on `astro-theme-payanam` at that version (Dependabot then proposes updates, and Checks tests each one); remove `packages/` and `starter/` from the workspaces, the `build:starter` script, the starter steps in `ci.yml` and in `npm run check`, and `check-starter-clean.mjs`.
+4. Update `AGENTS.md`: a feature is built in `payanam` (theme, starter demo, docs), released, then switched on here; the "three places" rule becomes two repositories and one release.
+
+Until the theme is published, keeping all three here lets one pull request change the theme, the site and the starter together. Moving first means publishing the theme first (step 2), because the site can only use it from npm.
+
 ## Publishing (later)
 
 1. Publish the theme to npm: `npm publish --access public -w packages/astro-theme-payanam`.
