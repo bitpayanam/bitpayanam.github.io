@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // Home page, right column (options under `homeRails`): a year of writing, questions I am chasing and a glossary
 // term of the week. Drawn when the site is built; no script.
-import type { WritingWeek, Question, Term } from '../home.ts';
+import type { WritingWeek, Question, Term, BenchItem } from '../home.ts';
+import RailBench from './RailBench.astro';
 import { t } from '../i18n.ts';
 import RailMark from './RailMark.astro';
 
@@ -10,9 +11,10 @@ interface Props {
   weeks?: WritingWeek[];
   questions: Question[];
   term?: Term;
-  titles: { year: string; questions: string; term: string };
+  bench: BenchItem[];
+  titles: { year: string; questions: string; term: string; bench: string };
 }
-const { weeks, questions, term, titles } = Astro.props;
+const { weeks, questions, term, bench, titles } = Astro.props;
 // Demo entries: one label on the block when all of it is demo, else on each demo entry.
 const qDemo = questions.length > 0 && questions.every((q) => q.demo);
 
@@ -20,13 +22,15 @@ const COLS = 13;
 const CELL = 20;
 const rows = weeks ? Math.ceil(weeks.length / COLS) : 0;
 const written = weeks?.filter((w) => w.posts > 0).length ?? 0;
+const demoWeeks = weeks?.filter((w) => w.posts === 0 && w.demo > 0).length ?? 0;
 const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 const miles = weeks?.filter((w) => w.milestone).map((w) => ordinal(w.milestone!)) ?? [];
-const label = weeks && `${written} of the last ${weeks.length} weeks had a post. One dot per week, ${COLS} to a row, oldest first.${miles.length ? ` A larger loop marks the ${miles.join(' and ')} post.` : ''}`;
+const label = weeks && `${written} of the last ${weeks.length} weeks had a post${demoWeeks ? `; ${demoWeeks} more had only demo posts, drawn dashed` : ''}. One dot per week, ${COLS} to a row, oldest first.${miles.length ? ` A larger loop marks the ${miles.join(' and ')} post.` : ''}`;
 ---
 
 <aside class="rail rail-right" aria-label="Signals" data-pagefind-ignore>
+  {bench.length > 0 && <RailBench bench={bench} title={titles.bench} class="rail-narrow-only" />}
   {weeks && (
     <section class="rail-block">
       <h2 class="rail-title">{titles.year}</h2>
@@ -42,6 +46,11 @@ const label = weeks && `${written} of the last ${weeks.length} weeks had a post.
                   <title>Week of {day(w.start)}: {w.posts} {w.posts === 1 ? 'post' : 'posts'}</title>
                 </RailMark>
               )}
+              {n === 0 && w.demo > 0 && (
+                <RailMark class="demo-ring" cx={cx} cy={cy} r={6.4}>
+                  <title>Week of {day(w.start)}: demo posts only</title>
+                </RailMark>
+              )}
               {w.milestone && (
                 <RailMark class="milestone" cx={cx} cy={cy} r={9.6}>
                   <title>The {ordinal(w.milestone)} post</title>
@@ -52,7 +61,7 @@ const label = weeks && `${written} of the last ${weeks.length} weeks had a post.
           );
         })}
       </svg>
-      <p class="rail-meta">{written} of the last {weeks.length} weeks had a post · a row is {COLS} weeks</p>
+      <p class="rail-meta">{written} of the last {weeks.length} weeks had a post<br />{COLS} weeks to a row{demoWeeks > 0 && ' · demo weeks dashed'}</p>
     </section>
   )}
   {questions.length > 0 && (

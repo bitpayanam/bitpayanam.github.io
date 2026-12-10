@@ -45,7 +45,7 @@ export interface PayanamConfig {
    */
   homeRails?: {
     /** Left: the first list on pages/now.md, one line per item (an item's bold opening when it has one). */
-    now?: boolean | { title?: string; items?: number };
+    now?: boolean | { title?: string; items?: number; /** Days after which the build log warns that pages/now.md is old. Off when left out. */ warnAfter?: number };
     /** Left: a learning path's stops, written and planned. Default: the first path in progress. Needs `paths`. */
     path?: boolean | { title?: string; id?: string };
     /**
@@ -70,6 +70,8 @@ export interface PayanamConfig {
     entries?: number;
     /** Words for the count after each month, e.g. { one: 'stop', other: 'stops' }. Default entry / entries. */
     count?: { one: string; other: string };
+    /** "folded": demo entries (option `demo`) step aside for your own and are counted on one line. Default "mixed". */
+    demo?: 'mixed' | 'folded';
   };
   /**
    * A post's `confidence` (exploring, tested, settled) as a label above its title. `labels` changes the words,

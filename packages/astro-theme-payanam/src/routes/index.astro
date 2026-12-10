@@ -17,16 +17,16 @@ const hero = config.hero;
 // Side columns (option homeRails): each block only when its content exists; none at all keeps the one-column page.
 const rails = config.homeRails ?? {};
 const opt = <T extends object>(b: boolean | T | undefined) => (typeof b === 'object' ? b : ({} as Partial<T>));
-const now = isOn(rails.now) ? await nowFocus(opt(rails.now).items ?? 4) : undefined;
+const now = isOn(rails.now) ? await nowFocus(opt(rails.now).items ?? 4, opt(rails.now).warnAfter) : undefined;
 const path = isOn(rails.path) ? await currentPath(opt(rails.path).id) : undefined;
 const year = isOn(rails.year) ? await writingYear(Math.min(104, Math.max(13, opt(rails.year).weeks ?? 52))) : undefined;
 const asked = isOn(rails.questions) ? await questions(opt(rails.questions).items ?? 4) : [];
 const bench = isOn(rails.lab) ? await labBench(opt(rails.lab).items ?? 4) : [];
 const term = isOn(rails.term) ? await termOfTheWeek() : undefined;
 const hasLeft = !!(now || path || bench.length);
-const hasRight = !!(year || asked.length || term);
+const hasRight = !!(year || asked.length || term || bench.length);
 const logOpt = config.homeLog;
-const log = isOn(logOpt) ? await journeyLog(opt(logOpt).entries ?? 8) : undefined;
+const log = isOn(logOpt) ? await journeyLog(opt(logOpt).entries ?? 8, opt(logOpt).demo ?? 'mixed') : undefined;
 const grid = hasLeft || hasRight;
 ---
 
@@ -57,7 +57,7 @@ const grid = hasLeft || hasRight;
     {hasLeft && <RailWhereIAm now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} bench={bench} benchTitle={titleOf(rails.lab, 'On the bench')} />}
 
     {log ? (
-      <JourneyLog months={log} title={titleOf(logOpt, 'Journey log')} count={opt(logOpt).count ?? { one: 'entry', other: 'entries' }} />
+      <JourneyLog months={log.months} folded={log.folded} title={titleOf(logOpt, 'Journey log')} count={opt(logOpt).count ?? { one: 'entry', other: 'entries' }} />
     ) : (
     <section class="stack" aria-labelledby="latest">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem">
@@ -77,10 +77,12 @@ const grid = hasLeft || hasRight;
         weeks={year}
         questions={asked}
         term={term}
+        bench={bench}
         titles={{
           year: titleOf(rails.year, 'A year of writing'),
           questions: titleOf(rails.questions, "Questions I'm chasing"),
           term: titleOf(rails.term, 'Term of the week'),
+          bench: titleOf(rails.lab, 'On the bench'),
         }}
       />
     )}

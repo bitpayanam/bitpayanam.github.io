@@ -52,20 +52,14 @@ const coverImg = cover && !post.data.image ? await getImage({ src: cover.src, wi
 if (cover && cover.src.width < 1200) console.warn(`[payanam] ${post.id}: cover is ${cover.src.width} px wide; 1200 px or more stays sharp on large screens and in link previews.`);
 const coverShare = coverImg && new URL(coverImg.src, Astro.site ?? Astro.url).href;
 const coverShareSize = coverImg && { width: Number(coverImg.attributes.width), height: Number(coverImg.attributes.height) };
-// How sure the post is (option `confidence`), as a label above the title.
-const CONF_LABELS = { exploring: 'Exploring', tested: 'Tested', settled: 'Settled' } as const;
-const CONF_NOTES = {
-  exploring: 'Written while learning; parts may still change.',
-  tested: 'Tried for real; the steps worked as written.',
-  settled: 'Revisited since, and stable.',
-} as const;
+// How sure the post is (option `confidence`), as a label above the title, in the post's language.
 const confOpt = typeof config.confidence === 'object' ? config.confidence : {};
 const conf = config.confidence && post.data.confidence;
-const confLabel = conf && (confOpt.labels?.[conf] ?? CONF_LABELS[conf]);
-const confNote = conf && (confOpt.notes?.[conf] ?? CONF_NOTES[conf]);
+const confLabel = conf && (confOpt.labels?.[conf] ?? t(conf, lang));
+const confNote = conf && (confOpt.notes?.[conf] ?? t(`${conf}Note`, lang));
 // Questions to check yourself with (option `checkYourself`); `code` in them becomes code.
 const checks = config.checkYourself ? post.data.check : [];
-const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || 'Check yourself';
+const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || t('checkYourself', lang);
 const inline = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
 // The left margin on wide screens (option `postRail`), and "Read next" at the end on narrower ones: the next stop
@@ -77,13 +71,13 @@ const trail = !config.postRail
   ? undefined
   : myPath
     ? {
-        kind: 'On the road',
+        kind: t('onTheRoad', lang),
         title: myPath.entry.data.title,
         url: href(`/paths/${myPath.entry.id}/`),
         stops: myPath.stops.map((st) => ({ title: st.title, url: st.post && st.post.id !== post.id ? postUrl(st.post) : undefined, here: st.post?.id === post.id })),
       }
     : series.length > 1 && idx >= 0
-      ? { kind: 'Series', title: seriesName ?? '', stops: series.map((p) => ({ title: p.data.title, url: p.id === post.id ? undefined : postUrl(p), here: p.id === post.id })) }
+      ? { kind: t('series', lang), title: seriesName ?? '', stops: series.map((p) => ({ title: p.data.title, url: p.id === post.id ? undefined : postUrl(p), here: p.id === post.id })) }
       : undefined;
 const pathNext = myPath?.stops.slice(myPath.stops.findIndex((st) => st.post?.id === post.id) + 1).find((st) => st.post)?.post;
 // A post of your own never points to demo posts; posts already in the trail or the series card are left out.
@@ -95,8 +89,11 @@ const related = sameLang
   .filter((r) => r.shared > 0 && !taken.has(r.p.id))
   .sort((a, b) => b.shared - a.shared || b.p.data.date.valueOf() - a.p.data.date.valueOf())
   .map((r) => r.p);
-const readNext = config.postRail ? [...(pathNext && pathNext.id !== next?.id ? [pathNext] : []), ...related].slice(0, railOpt.readNext ?? 3) : [];
-const readNextTitle = railOpt.readNextTitle ?? 'Read next';
+const picked = config.postRail ? [...(pathNext && pathNext.id !== next?.id ? [pathNext] : []), ...related].slice(0, railOpt.readNext ?? 3) : [];
+// Nothing related and no trail: the two newest posts instead, under "Latest".
+const latestOnly = !!config.postRail && picked.length === 0 && !trail;
+const readNext = latestOnly ? sameLang.filter((p) => !taken.has(p.id)).slice(0, 2) : picked;
+const readNextTitle = latestOnly ? t('latest', lang) : (railOpt.readNextTitle ?? t('readNext', lang));
 const onPaths = (await getPaths()).flatMap((p) => {
   const stop = p.stops.find((s) => s.post?.id === post.id);
   return stop ? [{ id: p.entry.id, title: p.entry.data.title, n: stop.n, of: p.stops.length }] : [];
@@ -138,7 +135,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
               {confLabel}<span class="visually-hidden">: {confNote}</span>
             </span>
           )}
-          {series.length > 1 && idx >= 0 && (
+          {series.length > 1 && idx >= 0 && onPaths.length === 0 && (
             <span class="series-badge" data-pagefind-ignore>Stop {idx + 1} of {series.length} · {seriesName}</span>
           )}
           {onPaths.map((p) => (
@@ -189,6 +186,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
             <summary>{t('onThisPage', lang)}</summary>
             <ul>
               {tocFolded.map((h) => <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+              {checks.length > 0 && <li class="depth-2"><a href="#check-yourself">{checkTitle}</a></li>}
             </ul>
           </details>
           <script>
@@ -269,13 +267,14 @@ const onPaths = (await getPaths()).flatMap((p) => {
         </div>
       </article>
 
-      {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} />}
+      {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} lang={lang} />}
 
       {toc.length > 2 ? (
         <aside class="toc-rail" data-pagefind-ignore>
           <nav class="toc" aria-label="On this page" data-align={config.tocRail === 'centre' ? 'centre' : undefined}>
             <span class="eyebrow" style="color:var(--muted)">{t('onThisPage', lang)}</span>
             {toc.map((h) => <a class={`depth-${h.depth}`} href={`#${h.slug}`}>{h.text}</a>)}
+            {checks.length > 0 && <a class="depth-2" href="#check-yourself">{checkTitle}</a>}
           </nav>
           <script>
             // Follows the reader: marks the section in view and shows only that section's sub-headings,

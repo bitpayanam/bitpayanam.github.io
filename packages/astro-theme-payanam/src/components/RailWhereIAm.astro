@@ -7,6 +7,7 @@ import type { PathInfo } from '../utils.ts';
 import { href } from '../utils.ts';
 import { t } from '../i18n.ts';
 import RailMark from './RailMark.astro';
+import RailBench from './RailBench.astro';
 
 interface Props {
   now?: NowFocus;
@@ -17,10 +18,7 @@ interface Props {
   benchTitle: string;
 }
 const { now, nowTitle, path, pathTitle, bench, benchTitle } = Astro.props;
-const short = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const STATUS = { active: 'Active', paused: 'Paused', idea: 'Idea' } as const;
-// Demo entries: one label on the block when all of it is demo, else on each demo entry.
-const benchDemo = bench.length > 0 && bench.every((b) => b.demo);
+
 
 const updated = now?.updated?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -71,18 +69,5 @@ const next = stops.find((s) => !s.post);
       </p>
     </section>
   )}
-  {bench.length > 0 && (
-    <section class="rail-block">
-      <h2 class="rail-title">{benchTitle}{benchDemo && <span class="demo-chip">{t('demo')}</span>}</h2>
-      <ul class="rail-list rail-bench">
-        {bench.map((b) => (
-          <li>
-            <span class={`bench-dot is-${b.status}`} aria-hidden="true"></span>
-            <a href={b.url}>{b.title}</a>
-            <span class="rail-meta">{STATUS[b.status]}{b.last && ` · last post ${short(b.last)}`}{b.demo && !benchDemo && <span class="demo-chip">{t('demo')}</span>}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+  {bench.length > 0 && <RailBench bench={bench} title={benchTitle} class="rail-wide-only" />}
 </aside>

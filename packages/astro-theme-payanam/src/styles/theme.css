@@ -328,16 +328,20 @@
   .rail-title .demo-chip { margin-left: 0.4rem; }
   .year-grid { display: block; width: 100%; max-width: 22rem; height: auto; overflow: visible; }
   .year-grid .ring, .year-grid .milestone { pointer-events: all; }
+  .rail .demo-ring { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 2; opacity: 0.7; pointer-events: all; }
   .rail .milestone { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 2 2; }
   @media (pointer: coarse) {
     .rail-list a, .rail-lead a, .rail-title a { display: inline-flex; align-items: center; min-height: 44px; }
     .rail-list { gap: 0; }
   }
   @media (max-width: 1279px) {
+    .rail-wide-only { display: none !important; }
+    .rail-left:not(:has(.rail-block:not(.rail-wide-only))) { display: none; }
     .rail-left { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.25rem 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
     .rail-right { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 2rem 2.5rem; align-items: start; }
   }
   @media (min-width: 1280px) {
+    .rail-narrow-only { display: none !important; }
     .home-grid > .rail { grid-row: 1 / -1; align-self: start; margin-top: 0; display: flex; flex-direction: column; gap: 2rem; box-sizing: border-box; }
     .home-grid > .rail-left { grid-column: 1; justify-self: end; width: min(100%, 17rem); padding-inline: 1.25rem 2rem; }
     .home-grid > .rail-right { grid-column: 3; justify-self: start; width: min(100%, 18rem); padding-inline: 2rem 1.25rem; }
@@ -349,7 +353,11 @@
   .journey-log { display: flex; flex-direction: column; }
   .log-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
   .log-head h2 { font-size: var(--step-1); }
-  .log-head a { font-weight: 600; text-decoration: none; }
+  .log-head { flex-wrap: wrap; }
+  .log-ways { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; font-size: 0.95rem; }
+  .log-ways a { font-weight: 600; text-decoration: none; }
+  .log-ways a:hover { text-decoration: underline; }
+  .log-ways span { color: var(--muted); }
   .log-month + .log-month { margin-top: 1.75rem; }
   .log-month-head { display: flex; justify-content: space-between; gap: 1rem; margin: 1rem 0 0; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .log-list { list-style: none; margin: 0; padding: 0; }
@@ -362,8 +370,11 @@
   .log-post .log-title { font-size: 1.06rem; }
   .log-title:hover { color: var(--accent); text-decoration: underline; }
   .log-entry .demo-chip { margin-left: 0.5rem; }
+  .log-mark .note-ring { stroke-dasharray: 3 2.4; }
+  .log-place { margin: 0.15rem 0 0; font-size: 0.85rem; font-weight: 600; color: var(--ok); }
+  .log-folded { margin: 1rem 0 0; color: var(--muted); font-size: 0.93rem; }
   .log-text { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.93rem; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-  @media (pointer: coarse) { .log-title { display: inline-flex; align-items: center; min-height: 44px; } }
+  @media (pointer: coarse) { .log-title, .log-ways a, .log-folded a { display: inline-flex; align-items: center; min-height: 44px; } }
 
   /* How sure a post is (confidence) and questions to check yourself with (checkYourself). */
   .post-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }

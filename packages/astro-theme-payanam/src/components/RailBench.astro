@@ -1,0 +1,31 @@
+---
+// SPDX-License-Identifier: MIT
+// "On the bench": projects being worked on (option `homeRails.lab`). In the left column on wide screens and after
+// the posts on narrower ones, so the block is drawn in both places and CSS shows one.
+import type { BenchItem } from '../home.ts';
+import { t } from '../i18n.ts';
+
+interface Props {
+  bench: BenchItem[];
+  title: string;
+  class: string;
+}
+const { bench, title, class: cls } = Astro.props;
+const short = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const STATUS = { active: 'Active', paused: 'Paused', idea: 'Idea' } as const;
+// Demo entries: one label on the block when all of it is demo, else on each demo entry.
+const benchDemo = bench.every((b) => b.demo);
+---
+
+<section class:list={['rail-block', cls]}>
+  <h2 class="rail-title">{title}{benchDemo && <span class="demo-chip">{t('demo')}</span>}</h2>
+  <ul class="rail-list rail-bench">
+    {bench.map((b) => (
+      <li>
+        <span class={`bench-dot is-${b.status}`} aria-hidden="true"></span>
+        <a href={b.url}>{b.title}</a>
+        <span class="rail-meta">{STATUS[b.status]}{b.last && ` · last post ${short(b.last)}`}{b.demo && !benchDemo && <span class="demo-chip">{t('demo')}</span>}</span>
+      </li>
+    ))}
+  </ul>
+</section>

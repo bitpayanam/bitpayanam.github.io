@@ -31,7 +31,7 @@ export interface NowFocus {
  * The first list on pages/now.md, one short line per item: an item's bold opening ("**Linux internals.** …")
  * when it has one, else the item itself, shortened. Undefined when there is no Now page or it has no list.
  */
-export async function nowFocus(max = 4): Promise<NowFocus | undefined> {
+export async function nowFocus(max = 4, warnAfter?: number): Promise<NowFocus | undefined> {
   const page = (await getCollection('pages', ({ id, data }) => id === 'now' && (import.meta.env.DEV || !data.draft)))[0];
   if (!page?.body) return undefined;
   const lines = page.body.replace(/```[\s\S]*?```/g, '').split('\n');
@@ -52,7 +52,7 @@ export async function nowFocus(max = 4): Promise<NowFocus | undefined> {
   }
   if (!items.length) return undefined;
   const updated = page.data.updated;
-  if (updated && !page.data.demo && Date.now() - updated.valueOf() > 45 * DAY) {
+  if (warnAfter && updated && !page.data.demo && Date.now() - updated.valueOf() > warnAfter * DAY) {
     console.warn(`[payanam] pages/now.md was last updated ${Math.floor((Date.now() - updated.valueOf()) / DAY)} days ago.`);
   }
   return { items, updated, demo: !!page.data.demo };
@@ -67,7 +67,10 @@ export async function currentPath(id?: string): Promise<PathInfo | undefined> {
 
 export interface WritingWeek {
   start: Date;
+  /** Your own posts that week. */
   posts: number;
+  /** Demo posts that week (option `demo`); they never count toward milestones. */
+  demo: number;
   /** The 10th, 25th, 50th… post was published this week. */
   milestone?: number;
 }
@@ -80,14 +83,19 @@ export async function writingYear(weeks = 52, now = new Date(), milestones: numb
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const monday = today - ((new Date(today).getUTCDay() + 6) % 7) * DAY;
   const first = monday - (weeks - 1) * WEEK;
-  const out: WritingWeek[] = Array.from({ length: weeks }, (_, i) => ({ start: new Date(first + i * WEEK), posts: 0 }));
-  const posts = (await getAllPosts()).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
-  posts.forEach((post, k) => {
+  const out: WritingWeek[] = Array.from({ length: weeks }, (_, i) => ({ start: new Date(first + i * WEEK), posts: 0, demo: 0 }));
+  const all = (await getAllPosts()).sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+  let own = 0;
+  for (const post of all) {
+    if (!post.data.demo) own++;
     const i = Math.floor((post.data.date.valueOf() - first) / WEEK);
-    if (i < 0 || i >= weeks) return;
-    out[i].posts++;
-    if (milestones.includes(k + 1)) out[i].milestone = k + 1;
-  });
+    if (i < 0 || i >= weeks) continue;
+    if (post.data.demo) out[i].demo++;
+    else {
+      out[i].posts++;
+      if (milestones.includes(own)) out[i].milestone = own;
+    }
+  }
   return out;
 }
 
@@ -97,8 +105,10 @@ export interface LogEntry {
   date: Date;
   title: string;
   url: string;
-  /** "Post · ARM64 Linux Lab, stop 2 of 4", "Today I learned", "Note tended · Growing" … */
+  /** "7 min", "Today I learned", "Note tended · Growing" … (the mark already tells a post apart) */
   label: string;
+  /** For a post on a path or in a series: "ARM64 Linux Lab · stop 2 of 2", shown under the title. */
+  place?: string;
   /** Place in its path or series, so two entries of one day keep their order. */
   order: number;
   text?: string;
@@ -109,12 +119,18 @@ export interface LogMonth {
   name: string;
   entries: LogEntry[];
 }
+export interface Log {
+  months: LogMonth[];
+  /** Demo entries left out of the list and counted on one line instead (`homeLog.demo: 'folded'`). */
+  folded: number;
+}
 
 /**
  * The journey log: posts in the site's language, "today I learned" entries and garden notes (planted or tended),
  * newest first, the first `limit` of them grouped by month. TIL and notes come in only when their options are on.
+ * With `demo: 'folded'`, demo entries step aside for your own and are only counted.
  */
-export async function journeyLog(limit = 8): Promise<LogMonth[]> {
+export async function journeyLog(limit = 8, demo: 'mixed' | 'folded' = 'mixed'): Promise<Log> {
   const posts = await getPosts();
   const paths = await getPaths();
   const entries: LogEntry[] = posts.map((p) => {
@@ -122,14 +138,14 @@ export async function journeyLog(limit = 8): Promise<LogMonth[]> {
     const series = seriesOf(p, posts);
     const sIdx = series.findIndex((s) => s.id === p.id);
     const seriesName = p.data.seriesTitle ?? series.find((s) => s.data.seriesTitle)?.data.seriesTitle ?? p.data.series;
-    const label = onPath
-      ? `Post · ${onPath.x.entry.data.title}, stop ${onPath.stop!.n} of ${onPath.x.stops.length}`
+    const place = onPath
+      ? `${onPath.x.entry.data.title} · stop ${onPath.stop!.n} of ${onPath.x.stops.length}`
       : series.length > 1 && sIdx >= 0
-        ? `Post · ${seriesName}, stop ${sIdx + 1} of ${series.length}`
-        : 'Post';
+        ? `${seriesName} · stop ${sIdx + 1} of ${series.length}`
+        : undefined;
     const order = onPath ? onPath.stop!.n : sIdx + 1;
     const text = p.data.description ?? excerpt(p.body, 160);
-    return { kind: 'post', date: p.data.date, title: p.data.title, url: postUrl(p), label: `${label} · ${readingMinutes(p.body)} min`, text, order, demo: !!p.data.demo };
+    return { kind: 'post', date: p.data.date, title: p.data.title, url: postUrl(p), label: `${readingMinutes(p.body)} min`, place, text, order, demo: !!p.data.demo };
   });
   if (config.til) {
     const tils = await getCollection('til', ({ data }) => import.meta.env.DEV || !data.draft);
@@ -152,8 +168,12 @@ export async function journeyLog(limit = 8): Promise<LogMonth[]> {
   }
   // Newest first; on one day, posts before notes and TIL, and a later stop before an earlier one.
   entries.sort((a, b) => b.date.valueOf() - a.date.valueOf() || Number(b.kind === 'post') - Number(a.kind === 'post') || b.order - a.order);
+  // Folded: your own entries only, the demo ones counted on one line, unless there is nothing of your own yet.
+  const own = entries.filter((e) => !e.demo);
+  const fold = demo === 'folded' && own.length > 0;
+  const shown = fold ? own : entries;
   const months: LogMonth[] = [];
-  for (const e of entries.slice(0, limit)) {
+  for (const e of shown.slice(0, limit)) {
     const key = `${e.date.getUTCFullYear()}-${e.date.getUTCMonth()}`;
     let m = months.at(-1);
     if (!m || m.key !== key) {
@@ -162,7 +182,7 @@ export async function journeyLog(limit = 8): Promise<LogMonth[]> {
     }
     m.entries.push(e);
   }
-  return months;
+  return { months, folded: fold ? entries.length - own.length : 0 };
 }
 
 /** Own entries first, then demo ones. */
