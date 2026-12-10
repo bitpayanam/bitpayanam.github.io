@@ -59,6 +59,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | Search (Ctrl/⌘ K) | `search` | built from every page |
 | Share button on posts (share sheet on phones, copy link elsewhere) | `share` | every post |
 | Home page side columns: what you are doing now, the path you are on, a year of writing | `homeRails` | `pages/now.md` (its first list), `src/content/paths/`, your posts |
+| Home page stream as a journey log: posts, today I learned and notes by month | `homeLog` | your posts, `src/content/til/`, `src/content/notes/` |
 | Author name in the date line, per post | `author` in a post's front matter | `a-long-read.md` |
 | Cover picture under the title, per post (also its share image) | `cover` in a post's front matter | `a-long-read.md` |
 | Contents list beside posts centred in the window (wide screens) | `tocRail` | posts with 3+ headings |

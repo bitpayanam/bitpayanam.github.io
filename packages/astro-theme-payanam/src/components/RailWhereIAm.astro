@@ -12,9 +12,8 @@ interface Props {
   nowTitle: string;
   path?: PathInfo;
   pathTitle: string;
-  mark?: 'circle' | 'diamond';
 }
-const { now, nowTitle, path, pathTitle, mark } = Astro.props;
+const { now, nowTitle, path, pathTitle } = Astro.props;
 
 const updated = now?.updated?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -52,11 +51,11 @@ const next = stops.find((s) => !s.post);
         {stops.map((s, i) =>
           s.post ? (
             <g>
-              <RailMark class="ring" cx={10 + i * step} cy={12} r={7.5} mark={mark} />
+              <RailMark class="ring" cx={10 + i * step} cy={12} r={7.5} />
               <circle class="dot" cx={10 + i * step} cy="12" r="2.4" />
             </g>
           ) : (
-            <RailMark class="planned" cx={10 + i * step} cy={12} r={6.5} mark={mark} />
+            <RailMark class="planned" cx={10 + i * step} cy={12} r={6.5} />
           ),
         )}
       </svg>

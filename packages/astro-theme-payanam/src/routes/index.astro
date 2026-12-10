@@ -6,8 +6,9 @@ import PostRow from '../components/PostRow.astro';
 import Newsletter from '../components/Newsletter.astro';
 import RailWhereIAm from '../components/RailWhereIAm.astro';
 import RailYear from '../components/RailYear.astro';
+import JourneyLog from '../components/JourneyLog.astro';
 import { getPosts, href } from '../utils.ts';
-import { isOn, titleOf, nowFocus, currentPath, writingYear } from '../home.ts';
+import { isOn, titleOf, nowFocus, currentPath, writingYear, journeyLog } from '../home.ts';
 
 const posts = await getPosts();
 const latest = posts.slice(0, config.homePosts ?? 3);
@@ -20,6 +21,8 @@ const now = isOn(rails.now) ? await nowFocus(opt(rails.now).items ?? 4) : undefi
 const path = isOn(rails.path) ? await currentPath(opt(rails.path).id) : undefined;
 const year = isOn(rails.year) ? await writingYear(Math.min(104, Math.max(13, opt(rails.year).weeks ?? 52))) : undefined;
 const hasLeft = !!(now || path);
+const logOpt = config.homeLog;
+const log = isOn(logOpt) ? await journeyLog(opt(logOpt).entries ?? 8) : undefined;
 const grid = hasLeft || !!year;
 ---
 
@@ -47,8 +50,11 @@ const grid = hasLeft || !!year;
       </section>
     )}
 
-    {hasLeft && <RailWhereIAm now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} mark={rails.mark} />}
+    {hasLeft && <RailWhereIAm now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} />}
 
+    {log ? (
+      <JourneyLog months={log} title={titleOf(logOpt, 'Journey log')} count={opt(logOpt).count ?? { one: 'entry', other: 'entries' }} />
+    ) : (
     <section class="stack" aria-labelledby="latest">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:1rem">
         <h2 id="latest" style="font-size:var(--step-1)">Latest posts</h2>
@@ -60,8 +66,9 @@ const grid = hasLeft || !!year;
         <p class="muted">The first posts are on their way.</p>
       )}
     </section>
+    )}
 
-    {year && <RailYear weeks={year} title={titleOf(rails.year, 'A year of writing')} mark={rails.mark} />}
+    {year && <RailYear weeks={year} title={titleOf(rails.year, 'A year of writing')} />}
 
     <Newsletter />
   </div>

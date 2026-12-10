@@ -50,9 +50,20 @@ export interface PayanamConfig {
     path?: boolean | { title?: string; id?: string };
     /** Right: the last weeks as a grid of dots, 13 to a row, with a ring round each week that has a post. */
     year?: boolean | { title?: string; weeks?: number };
-    /** Shape of the rings round written stops and weeks: "circle" (default) or "diamond", a rounded square on its point. */
-    mark?: 'circle' | 'diamond';
   };
+  /**
+   * The home page's stream as a journey log: posts, "today I learned" entries and notes (when those options are on),
+   * newest first, grouped by month, each kind with its own mark. Off when left out: the home page lists the latest posts.
+   */
+  homeLog?: boolean | {
+    title?: string;
+    /** Entries shown. Default 8. */
+    entries?: number;
+    /** Words for the count after each month, e.g. { one: 'stop', other: 'stops' }. Default entry / entries. */
+    count?: { one: string; other: string };
+  };
+  /** Shape of the marks on the home page and posts (written stops, weeks, log entries): "circle" (default) or "diamond", a rounded square on its point. */
+  mark?: 'circle' | 'diamond';
   /** Links shown in the footer. */
   social?: Link[];
   /** Licence line in the footer, e.g. "Code MIT · Words CC BY 4.0". */

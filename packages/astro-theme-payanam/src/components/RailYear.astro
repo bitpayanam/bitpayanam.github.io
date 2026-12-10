@@ -8,9 +8,8 @@ import RailMark from './RailMark.astro';
 interface Props {
   weeks: WritingWeek[];
   title: string;
-  mark?: 'circle' | 'diamond';
 }
-const { weeks, title, mark } = Astro.props;
+const { weeks, title } = Astro.props;
 
 const COLS = 13;
 const CELL = 20;
@@ -31,7 +30,7 @@ const label = `${written} of the last ${weeks.length} weeks had a post. One dot 
         return (
           <g>
             {n > 0 && (
-              <RailMark class="ring" cx={cx} cy={cy} r={6.2 + n * 0.5} mark={mark} style={`stroke-width:${1.1 + n * 0.45}`}>
+              <RailMark class="ring" cx={cx} cy={cy} r={6.2 + n * 0.5} style={`stroke-width:${1.1 + n * 0.45}`}>
                 <title>Week of {day(w.start)}: {w.posts} {w.posts === 1 ? 'post' : 'posts'}</title>
               </RailMark>
             )}

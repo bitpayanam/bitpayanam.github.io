@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
-// Data for the side columns of the home page (option `homeRails`). Everything here runs when the site is built.
+// Data for the home page's side columns (option `homeRails`) and journey log (option `homeLog`). Everything here runs when the site is built.
 import { getCollection } from 'astro:content';
-import { getAllPosts, getPaths, type PathInfo } from './utils.ts';
+import config from 'virtual:payanam/config';
+import { getAllPosts, getPosts, getPaths, postUrl, href, seriesOf, excerpt, readingMinutes, type PathInfo } from './utils.ts';
+import { STAGES } from './garden.ts';
 
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
@@ -82,4 +84,78 @@ export async function writingYear(weeks = 52, now = new Date()): Promise<Writing
     if (i >= 0 && i < weeks) out[i].posts++;
   }
   return out;
+}
+
+export type LogKind = 'post' | 'til' | 'note';
+export interface LogEntry {
+  kind: LogKind;
+  date: Date;
+  title: string;
+  url: string;
+  /** "Post · ARM64 Linux Lab, stop 2 of 4", "Today I learned", "Note tended · Growing" … */
+  label: string;
+  /** Place in its path or series, so two entries of one day keep their order. */
+  order: number;
+  text?: string;
+  demo: boolean;
+}
+export interface LogMonth {
+  key: string;
+  name: string;
+  entries: LogEntry[];
+}
+
+/**
+ * The journey log: posts in the site's language, "today I learned" entries and garden notes (planted or tended),
+ * newest first, the first `limit` of them grouped by month. TIL and notes come in only when their options are on.
+ */
+export async function journeyLog(limit = 8): Promise<LogMonth[]> {
+  const posts = await getPosts();
+  const paths = await getPaths();
+  const entries: LogEntry[] = posts.map((p) => {
+    const onPath = paths.map((x) => ({ x, stop: x.stops.find((s) => s.post?.id === p.id) })).find((o) => o.stop);
+    const series = seriesOf(p, posts);
+    const sIdx = series.findIndex((s) => s.id === p.id);
+    const seriesName = p.data.seriesTitle ?? series.find((s) => s.data.seriesTitle)?.data.seriesTitle ?? p.data.series;
+    const label = onPath
+      ? `Post · ${onPath.x.entry.data.title}, stop ${onPath.stop!.n} of ${onPath.x.stops.length}`
+      : series.length > 1 && sIdx >= 0
+        ? `Post · ${seriesName}, stop ${sIdx + 1} of ${series.length}`
+        : 'Post';
+    const order = onPath ? onPath.stop!.n : sIdx + 1;
+    const text = p.data.description ?? excerpt(p.body, 160);
+    return { kind: 'post', date: p.data.date, title: p.data.title, url: postUrl(p), label: `${label} · ${readingMinutes(p.body)} min`, text, order, demo: !!p.data.demo };
+  });
+  if (config.til) {
+    const tils = await getCollection('til', ({ data }) => import.meta.env.DEV || !data.draft);
+    for (const e of tils) entries.push({ kind: 'til', date: e.data.date, title: e.data.title, url: href(`/til/${e.id}/`), label: config.til.title ?? 'Today I learned', order: 0, demo: !!e.data.demo });
+  }
+  if (config.notes) {
+    const notes = await getCollection('notes', ({ data }) => import.meta.env.DEV || !data.draft);
+    for (const n of notes) {
+      const tended = n.data.tended && n.data.tended > n.data.planted ? n.data.tended : undefined;
+      entries.push({
+        kind: 'note',
+        date: tended ?? n.data.planted,
+        title: n.data.title,
+        url: href(`/notes/${n.id}/`),
+        label: `${tended ? 'Note tended' : 'New note'} · ${STAGES[n.data.stage]}`,
+        order: 0,
+        demo: !!n.data.demo,
+      });
+    }
+  }
+  // Newest first; on one day, posts before notes and TIL, and a later stop before an earlier one.
+  entries.sort((a, b) => b.date.valueOf() - a.date.valueOf() || Number(b.kind === 'post') - Number(a.kind === 'post') || b.order - a.order);
+  const months: LogMonth[] = [];
+  for (const e of entries.slice(0, limit)) {
+    const key = `${e.date.getUTCFullYear()}-${e.date.getUTCMonth()}`;
+    let m = months.at(-1);
+    if (!m || m.key !== key) {
+      m = { key, name: e.date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }), entries: [] };
+      months.push(m);
+    }
+    m.entries.push(e);
+  }
+  return months;
 }

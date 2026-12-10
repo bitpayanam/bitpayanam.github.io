@@ -1,6 +1,9 @@
 ---
 // SPDX-License-Identifier: MIT
-// One ring in the home page side columns: a circle, or a rounded square set on its point (homeRails.mark).
+// One ring for the home page and posts: a circle, or a rounded square set on its point (option `mark`).
+// `half` draws only half of it, from the top round the right side.
+import config from 'virtual:payanam/config';
+
 interface Props {
   cx: number;
   cy: number;
@@ -8,13 +11,15 @@ interface Props {
   class: string;
   mark?: 'circle' | 'diamond';
   style?: string;
+  half?: boolean;
 }
-const { cx, cy, r, class: cls, mark = 'circle', style } = Astro.props;
+const { cx, cy, r, class: cls, mark = config.mark ?? 'circle', style, half } = Astro.props;
 const s = r * 1.62;
+const dash = half ? { pathLength: 100, 'stroke-dasharray': '50 50' } : {};
 ---
 
 {mark === 'diamond' ? (
-  <rect class={cls} x={cx - s / 2} y={cy - s / 2} width={s} height={s} rx={s * 0.38} transform={`rotate(45 ${cx} ${cy})`} style={style}><slot /></rect>
+  <rect class={cls} x={cx - s / 2} y={cy - s / 2} width={s} height={s} rx={s * 0.38} transform={`rotate(45 ${cx} ${cy})`} style={style} {...dash}><slot /></rect>
 ) : (
-  <circle class={cls} cx={cx} cy={cy} r={r} style={style}><slot /></circle>
+  <circle class={cls} cx={cx} cy={cy} r={r} style={style} transform={half ? `rotate(-90 ${cx} ${cy})` : undefined} {...dash}><slot /></circle>
 )}

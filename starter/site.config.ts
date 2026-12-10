@@ -40,6 +40,8 @@ const config: PayanamConfig = {
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path you are on, and a year of writing.
   homeRails: { now: true, path: true, year: true },
+  // The home page's stream as a journey log: posts, today-I-learned entries and notes, grouped by month.
+  homeLog: true,
   structuredData: { authorUrl: '/about/' },
   ogImage: { pattern: true, layout: 'centre' },
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.

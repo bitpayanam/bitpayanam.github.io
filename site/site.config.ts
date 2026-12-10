@@ -65,7 +65,11 @@ const config: PayanamConfig = {
   share: true,
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path I am on, and a year of writing.
-  homeRails: { now: true, path: true, year: true, mark: 'diamond' },
+  homeRails: { now: true, path: true, year: true },
+  // The home page's stream as a journey log: posts, today-I-learned entries and notes, by month.
+  homeLog: { count: { one: 'stop', other: 'stops' } },
+  // Marks on the home page and posts: the logo's rounded loop set on its point.
+  mark: 'diamond',
   structuredData: { authorUrl: '/about/' },
   // A 1200×630 share image per page, in the Kolam palette: text in the middle (it survives the crops chat apps make),
   // framed by the Kolam drawing in two corners.
