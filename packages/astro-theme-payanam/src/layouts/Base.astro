@@ -80,6 +80,7 @@ const switchHref = switchLang
     {canonical && <link rel="canonical" href={canonical} />}
     {config.googleSiteVerification && <meta name="google-site-verification" content={config.googleSiteVerification} />}
     {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={config.title} />
     <meta property="og:title" content={title ?? config.title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />

@@ -158,6 +158,13 @@ const inspect = async (mobile) => {
       if (s.left < g.right - 1 || s.top >= g.bottom) out.push('Share drops below the date');
     }
   }
+  // 9. Reading progress: empty at the top of the page (a lost scroll timeline would show it full).
+  const bar = document.querySelector('.read-progress');
+  if (bar && CSS.supports('animation-timeline: scroll()') && getComputedStyle(bar).display !== 'none') {
+    scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const cp = getComputedStyle(bar).clipPath;
+    if (!/inset\(0(px)? 100%/.test(cp)) out.push(`Reading progress not empty at the top (${cp})`);
+  }
   // 8. Back to top: hidden at the top of the page, shown (and 44 px) once the reader is two screens down,
   //    clear of the contents list it sits under on wide screens.
   const top = document.querySelector('.to-top');

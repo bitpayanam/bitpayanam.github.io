@@ -97,3 +97,6 @@
 
 /* Footer: a row of clay pulli dots, as in the logo. */
 .footer-dots span { background: var(--accent); opacity: 0.6; }
+
+/* Reading progress: a row of pulli dots in clay. */
+.read-progress { height: 5px; background: radial-gradient(circle, var(--accent) 1.6px, transparent 2px) 0 50% / 8px 5px repeat-x; }

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import type { PayanamConfig } from './src/config.ts';
-import { markdownExtras, tablesPlugin } from './src/markdown/plugins.ts';
+import { markdownExtras, tablesPlugin, headingLinksPlugin } from './src/markdown/plugins.ts';
 import { closeMermaid } from './src/markdown/mermaid.ts';
 import { pluginLanguageLabel } from './src/code.ts';
 
@@ -94,7 +94,7 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
           | undefined;
         // Tables scroll inside their own frame (always on; it changes no content).
         if (processor?.name === 'satteri' && processor.options) {
-          processor.options.hastPlugins = [...(processor.options.hastPlugins ?? []), tablesPlugin()];
+          processor.options.hastPlugins = [...(processor.options.hastPlugins ?? []), tablesPlugin(), ...(config.markdown?.headingLinks ? [headingLinksPlugin()] : [])];
         }
         if (extras.plugins.length || Object.keys(extras.features).length) {
           if (processor?.name === 'satteri' && processor.options) {
