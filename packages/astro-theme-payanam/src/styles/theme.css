@@ -84,17 +84,22 @@
     /* Beside a post on wide screens it sits at the bottom of the screen under the contents list, centred on it,
        where the pointer already is; elsewhere (and in windows under 45em tall, where the list fills the height) at the bottom right. */
     @supports (anchor-name: --a) {
-      @media (min-width: 80em) and (min-height: 45em) {
+      @media (min-width: 68.75em) and (min-height: 45em) {
         .post-layout > .toc-rail .toc { anchor-name: --payanam-toc; }
         :root:has(.post-layout > .toc-rail .toc) .to-top { position-anchor: --payanam-toc; left: calc(anchor(center) - 1.375rem); right: auto; }
       }
     }
-    /* Reading progress (option readingProgress): fills from the left with the scroll, where the contents list does not follow. */
-    @media (max-width: 79.9375em) {
-      .read-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: var(--accent); clip-path: inset(0 100% 0 0); animation: read-progress linear both; pointer-events: none; }
-      :root .read-progress { animation-timeline: scroll(root); }
-    }
+    /* Reading progress (option readingProgress): a line at the top of the screen that fills with the scroll; where the
+       contents list sits beside the post, its rule fills instead (one signal, where the eye already is). */
+    .read-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: var(--accent); clip-path: inset(0 100% 0 0); animation: read-progress linear both; pointer-events: none; }
+    :root .read-progress { animation-timeline: scroll(root); }
     @keyframes read-progress { to { clip-path: inset(0 0 0 0); } }
+    @media (min-width: 68.75em) {
+      :root:has(.post-layout > .toc-rail .toc) .read-progress { display: none; }
+      :root:has(.read-progress) .post-layout > .toc-rail .toc::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); clip-path: inset(0 0 100% 0); animation: toc-progress linear both; pointer-events: none; }
+      :root:root:has(.read-progress) .post-layout > .toc-rail .toc::before { animation-timeline: scroll(root); }
+      @keyframes toc-progress { to { clip-path: inset(0 0 0 0); } }
+    }
     @keyframes to-top-in { from { opacity: 0; visibility: hidden; translate: 0 0.5rem; } to { opacity: 1; visibility: visible; translate: 0 0; } }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -288,9 +293,9 @@
   .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text); }
   /* The fuller footer (option footer). */
   .footer-full .wrap { display: block; padding-block: 2rem 1rem; }
-  .footer-dots { display: flex; justify-content: space-between; gap: 0.6rem; margin-bottom: 1.75rem; overflow: hidden; }
+  .footer-dots { display: flex; justify-content: space-between; gap: 0.6rem; margin-bottom: 1.25rem; overflow: hidden; }
   .footer-dots span { flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); opacity: 0.55; }
-  .footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1.5rem 2rem; }
+  .footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1.25rem 2rem; }
   .footer-brand { gap: 0.6rem; text-decoration: none; }
   .footer-brand strong { display: block; }
   .footer-mark { display: inline-flex; width: 1.75rem; height: 1.75rem; flex: none; }
@@ -306,7 +311,12 @@
   .footer-bottom p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
   .footer-bottom a { color: var(--muted); }
   @media (pointer: coarse) { .footer-full .footer-col a { min-height: 44px; } }
-  @media (max-width: 40rem) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-about { grid-column: 1 / -1; } }
+  /* Narrow screens: one column, each group's links in a row that wraps, so the footer stays short with 44 px targets. */
+  @media (max-width: 40rem) {
+    .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .footer-col ul { display: flex; flex-wrap: wrap; column-gap: 1.4rem; }
+    .footer-col h2 { margin-bottom: 0; }
+  }
   /* Breadcrumb links: a 44 px tap area around the small text, without moving anything. */
   nav[aria-label='Breadcrumb'] a { position: relative; }
   nav[aria-label='Breadcrumb'] a::after { content: ''; position: absolute; inset: -0.7rem -0.35rem; }
@@ -318,7 +328,9 @@
   .newsletter input { flex: 1 1 12rem; min-height: 3rem; padding: 0 0.9rem; border-radius: var(--radius); border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; }
 
   /* Table of contents */
-  .toc { position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.45rem; padding-left: 1rem; border-left: 2px solid var(--line); font-size: 0.85rem; line-height: 1.4; }
+  .toc { position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.45rem; padding-left: calc(1rem + 2px); background: linear-gradient(var(--line), var(--line)) 0 0 / 2px 100% no-repeat; font-size: 0.85rem; line-height: 1.4; }
+  /* Touch screens: rows at least 32 px tall (WCAG 2.2 AA asks 24), so a landscape tablet still fits the whole list. */
+  @media (pointer: coarse) { .toc { gap: 0; } .toc a { display: flex; align-items: center; min-height: 2rem; padding-block: 0.2rem; box-sizing: border-box; } }
   .toc a { color: var(--muted); text-decoration: none; }
   /* Short screens (laptops at 720 px and less): tighter spacing, so a long post's list still fits without its own scrollbar. */
   @media (max-height: 50em) { .toc { gap: 0.3rem; line-height: 1.3; } }
@@ -358,9 +370,14 @@
   .post-cover figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
   /* A section reached from a contents list keeps a little room above its heading. */
   .prose :is(h2, h3, h4)[id] { scroll-margin-top: 1rem; }
-  @media (max-width: 79.9375em) {
+  @media (max-width: 68.6875em) {
     .toc-rail { display: none; }
     details.toc-mobile { display: block; }
+  }
+  /* Landscape tablets and small laptops (68.75em–80em): text and contents list side by side, the pair centred. */
+  @media (min-width: 68.75em) and (max-width: 79.9375em) {
+    .post-layout:has(> .toc-rail .toc) { grid-template-columns: 1fr min(100% - 2.5rem - 15.5rem, var(--column)) 15.5rem 1fr; }
+    .post-layout > .toc-rail { padding-inline: 2rem 0; max-width: none; }
   }
 
   /* Home page side columns (homeRails): one column below 1280 px, the margins beside the posts above it. */

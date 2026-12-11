@@ -43,7 +43,7 @@ const neutralMark =
         {f.updated && <span>Updated <time datetime={new Date().toISOString().slice(0, 10)}>{built}</time></span>}
         {f.colophon && <a href={href(f.colophon)}>How this site is made</a>}
         {config.privacy && <a href={href('/privacy/')}>Privacy</a>}
-        <a href="#main">Back to top ↑</a>
+        {!config.toTop && <a href="#main">Back to top ↑</a>}
       </p>
     </div>
   </div>

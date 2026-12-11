@@ -28,7 +28,7 @@ When moving or editing a post: keep its old slug as the file name, change format
 - **One centred column**: header, pages, lists and footer share one centred column (`.wrap`, `--column`); post pages put the contents list in the right margin (`.post-layout`). Layouts are fluid from 320 px phones to ultrawide screens.
 - **Type scale**: `--step-0` to `--step-3` in `theme.css` (body 17 px on wide screens, 16 px on phones). Size changes are chosen by rendering the alternatives side by side first.
 - **Code blocks**: use a language the highlighter knows; otherwise `text` with a `title`.
-- **Accessible** (WCAG 2.2 AA): real links and buttons, 44 px touch targets (sub-entries of a contents list: 32 px), 4.5:1 text contrast, visible focus.
+- **Accessible** (WCAG 2.2 AA): real links and buttons, 44 px touch targets (sub-entries of a folded contents list, and entries of the list beside a post: 32 px), 4.5:1 text contrast, visible focus.
 - **Own assets**: icons and drawings are original or permissively licensed with a notice; third-party brands appear as text links. Standards (ISO, AUTOSAR) are paraphrased and cited.
 - **The site's own look**: theme features stay neutral; `site/` gives them the Kolam identity (palette, the logo's rounded loop and pulli dots in `src/styles/kolam.css` and `src/assets/`). Other sites may be studied for ideas, but they are not named in code, comments or commits.
 
@@ -41,7 +41,7 @@ When moving or editing a post: keep its old slug as the file name, change format
 
 ## Done
 
-Every feature is in the three places above. Both `site` and `starter` build (`npm run build`, `npm run build:starter`), and `npm run check` (links and page weight for both, template cleanliness), `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, `npm run check:layout` passes (every page of both sites at 24 screen sizes, from 320 px phones to ultrawide and split screens: no sideways scrolling, nothing sticking out, 44 px tap targets on touch screens, a contents list that fits and shows the current section; `--quick --only /posts/` while working), and you look at the affected pages at phone and desktop width, in light and dark mode. A layout bug the check missed gets a new rule in `scripts/check-layout.mjs` along with its fix.
+Every feature is in the three places above. Both `site` and `starter` build (`npm run build`, `npm run build:starter`), and `npm run check` (links and page weight for both, template cleanliness), `npm run licenses` and `npm run audit` pass (CI runs the same on every pull request; a plugin with a known vulnerability is not added). For a visible change, `npm run check:layout` passes (every page of both sites at 29 screen sizes, from 320 px phones to ultrawide and split screens: no sideways scrolling, nothing sticking out, 44 px tap targets on touch screens, a contents list that fits and shows the current section; `--quick --only /posts/` while working), and you look at the affected pages at phone and desktop width, in light and dark mode. A layout bug the check missed gets a new rule in `scripts/check-layout.mjs` along with its fix.
 
 `npm run verify` runs all of the above on your own computer (Node and Chrome installed), as CI does; `npm run verify:quick` checks layout at 7 sizes and is what the optional pre-push hook runs (`git config core.hooksPath .githooks` once per clone).
 

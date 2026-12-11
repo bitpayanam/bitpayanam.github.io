@@ -100,3 +100,6 @@
 
 /* Reading progress: a row of pulli dots in clay. */
 .read-progress { height: 5px; background: radial-gradient(circle, var(--accent) 1.6px, transparent 2px) 0 50% / 8px 5px repeat-x; }
+/* Beside the post the contents list's rule is a column of pulli dots, filled in clay as the reader goes. */
+.post-layout > .toc-rail .toc { background: radial-gradient(circle, var(--line) 1.5px, transparent 2px) 0 0 / 4px 8px repeat-y; }
+:root:has(.read-progress) .post-layout > .toc-rail .toc::before { width: 4px; background: radial-gradient(circle, var(--accent) 1.5px, transparent 2px) 0 0 / 4px 8px repeat-y; }

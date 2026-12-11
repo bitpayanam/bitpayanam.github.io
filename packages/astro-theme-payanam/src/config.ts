@@ -164,8 +164,8 @@ export interface PayanamConfig {
    */
   toTop?: boolean;
   /**
-   * A thin line at the top of the screen on posts that fills as the reader scrolls, where the contents list does not
-   * follow beside the post (phones, tablets, narrow windows). CSS only, like toTop. Default false.
+   * How far through a post the reader is: a thin line at the top of the screen that fills as they scroll; where the
+   * contents list sits beside the post, its rule fills instead, top to bottom. CSS only, like toTop. Default false.
    */
   readingProgress?: boolean;
   /**
