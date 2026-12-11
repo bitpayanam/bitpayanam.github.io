@@ -105,6 +105,8 @@ const config: PayanamConfig = {
     youtube: true,
     // [[wikilinks]] between garden notes (on with the demo notes).
     wikilinks: DEMO,
+    // The first mention of a glossary term in a page links to it, with its definition on hover or focus.
+    glossaryTerms: true,
   },
   ...demoSections,
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.

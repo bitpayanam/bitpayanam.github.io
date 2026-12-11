@@ -189,6 +189,11 @@ export interface PayanamConfig {
     math?: boolean;
     /** [[note-id]] and [[note-id|label]] links to garden notes. */
     wikilinks?: boolean;
+    /**
+     * The first mention of each term from src/content/glossary.yaml in a page links to the glossary, and shows the
+     * term's definition in a small box on hover or keyboard focus (Escape closes it). Not in headings, links or code.
+     */
+    glossaryTerms?: boolean;
   };
   /**
    * Demo content shown next to your own while you try the theme out, e.g. { content: '../starter/src/content' }.

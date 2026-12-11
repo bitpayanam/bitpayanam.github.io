@@ -56,7 +56,7 @@ const config: PayanamConfig = {
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.
   locales: { ta: { label: 'தமிழ்' } },
   code: { languageLabel: true, wrap: 'phones' },
-  markdown: { mermaid: true, wavedrom: true, math: true, wikilinks: true, youtube: true },
+  markdown: { mermaid: true, wavedrom: true, math: true, wikilinks: true, youtube: true, glossaryTerms: true },
   // Add githubUser to list your public GitHub stars as well.
   paths: { intro: 'Posts in the order to read them.' },
   projects: { intro: 'Things on the bench, and things that left it.' },

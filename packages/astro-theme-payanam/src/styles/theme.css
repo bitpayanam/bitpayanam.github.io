@@ -448,6 +448,13 @@
   @media (max-width: 36rem) { .slashes > div { grid-template-columns: 1fr; } }
   @media (pointer: coarse) { .slashes dt a { display: inline-flex; align-items: center; min-height: 44px; } }
 
+  /* Glossary terms in text (markdown.glossaryTerms): a dotted link, its definition in a box on hover or focus. */
+  .prose a.term { position: relative; color: inherit; text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .prose a.term::after { content: attr(data-def); display: none; position: absolute; left: 0; top: calc(100% + 0.35rem); z-index: 30; width: max-content; max-width: min(20rem, 80vw); padding: 0.55rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px rgb(0 0 0 / 0.12); color: var(--text); font-size: 0.85rem; font-weight: 400; font-style: normal; line-height: 1.45; text-align: left; white-space: normal; }
+  @media (hover: hover) { .prose a.term:hover::after { display: block; } }
+  .prose a.term:focus-visible::after { display: block; }
+  .prose a.term.term-hide::after { display: none; }
+
   /* Learning paths */
   .path-status { display: inline-flex; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .path-status.in-progress, .path-status.complete { color: var(--ok); }
