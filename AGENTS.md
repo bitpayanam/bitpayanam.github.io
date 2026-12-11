@@ -51,7 +51,7 @@ Every feature is in the three places above. Both `site` and `starter` build (`np
 - Theme CSS sits in cascade layers, so Expressive Code's unlayered styles beat it; a rule that must win over them goes after the layers, at the end of `theme.css`.
 - To apply an npm `overrides` entry to a package already in the lock file, run `npm update <package>`; hand-editing `package-lock.json` drops packages.
 - Build-time fetches (GitHub stars, YouTube stills) fall back quietly when offline; check them on a CI build, not only locally.
-- GitHub's runner draws `system-ui` text in a wider font than phones do, so a header that just fits locally can fail the layout check in CI: leave room, and reproduce with a forced `DejaVu Sans`.
+- GitHub's runner draws `system-ui` text in a wider font than phones do, so a header that just fits locally can fail the layout check in CI: leave room, and reproduce with `node scripts/check-layout.mjs site/dist --wide-font`.
 - `starter/` takes its address from `GITHUB_REPOSITORY` on Actions; `npm run fresh -w starter` removes its demo content.
 
 ## Why things are this way

@@ -4,6 +4,7 @@
 //   --quick  eight sizes instead of all of them (one with larger browser text)
 //   --shots  also save a screenshot of each page type at each size
 //   --only   check only the pages whose path contains this text, e.g. --only /posts/
+//   --wide-font  draw text in DejaVu Sans, as GitHub's runner does (wider than phone fonts), to see CI failures locally
 // Needs Chrome: CHROME_PATH, else /usr/bin/google-chrome, else the installed "chrome" channel.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
@@ -17,6 +18,7 @@ const base = (args.find((a) => a.startsWith('/') && !flagValues.has(a)) ?? '').r
 const quick = args.includes('--quick');
 const shotsAt = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : undefined;
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined;
+const wideFont = args.includes('--wide-font');
 
 // Screen sizes in CSS pixels (width × height), from the smallest phones in use to ultrawide monitors and split screens.
 const SIZES = [
@@ -171,6 +173,7 @@ for (const [label, w, h, mobile, textPx] of sizes) {
   if (textPx) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: textPx, fixed: Math.round(textPx * 0.8125) } });
   for (const p of pages) {
     await page.goto(origin + p, { waitUntil: 'load' });
+    if (wideFont) await page.addStyleTag({ content: ':root:root { --font: "DejaVu Sans", sans-serif; }' });
     await page.waitForTimeout(60);
     for (const msg of await page.evaluate(inspect, mobile)) problems.push(`${label} ${w}×${h}  ${p}  ${msg}`);
     n++;

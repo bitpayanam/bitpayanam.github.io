@@ -57,6 +57,8 @@
   a:hover { color: var(--accent-strong); }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   h1, h2, h3 { line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: break-word; }
+  /* Balanced lines overlook an inline code chip's padding and let it stick out; such headings wrap as prose does. */
+  :is(h1, h2, h3):has(code) { text-wrap: pretty; }
   h1 { font-size: var(--step-3); }
   h2 { font-size: var(--step-2); }
   h3 { font-size: var(--step-1); }
@@ -289,6 +291,8 @@
   /* Table of contents */
   .toc { position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.45rem; padding-left: 1rem; border-left: 2px solid var(--line); font-size: 0.85rem; line-height: 1.4; }
   .toc a { color: var(--muted); text-decoration: none; }
+  /* Short screens (laptops at 720 px and less): tighter spacing, so a long post's list still fits without its own scrollbar. */
+  @media (max-height: 50em) { .toc { gap: 0.3rem; line-height: 1.3; } }
   .toc a:hover { color: var(--accent); }
   .toc .depth-3 { padding-left: 0.9rem; }
   /* Long lists: a quiet scrollbar; with JavaScript only the current section's sub-headings show. */
@@ -402,7 +406,7 @@
   .log-ways a:hover { text-decoration: underline; }
   .log-ways span { color: var(--muted); }
   .log-month + .log-month { margin-top: 1.75rem; }
-  .log-month-head { display: flex; justify-content: space-between; gap: 1rem; margin: 1rem 0 0; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+  .log-month-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; margin: 1rem 0 0; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
   .log-list { list-style: none; margin: 0; padding: 0; }
   .log-entry { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.85rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
   .log-mark { width: 1.5rem; height: 1.5rem; margin-top: 0.1rem; overflow: visible; }
