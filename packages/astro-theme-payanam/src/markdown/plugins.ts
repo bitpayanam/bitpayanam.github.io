@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Markdown extras for Astro's Sätteri processor. Everything renders when the site is built; pages get HTML and SVG only.
+import Slugger from 'github-slugger';
 import { createHash } from 'node:crypto';
 import type { PayanamConfig } from '../config.ts';
 import { renderMermaid } from './mermaid.ts';
@@ -217,6 +218,43 @@ type HNode = { type: string; tagName?: string; value?: string; children?: HNode[
 const textOf = (n: HNode): string => (n.type === 'text' ? n.value ?? '' : (n.children ?? []).map(textOf).join(''));
 const findAll = (n: HNode, tag: string): HNode[] =>
   (n.children ?? []).flatMap((c) => (c.tagName === tag ? [c] : findAll(c, tag)));
+
+/**
+ * Section links: a small link icon after each h2–h4 heading, pointing at the heading's own address (#id), shown when
+ * the pointer is over the heading. Hidden from screen readers and the Tab order: the contents list already links
+ * every section. Ids are made here with the same slugger Astro uses (Astro keeps an id that is already set).
+ */
+export function headingLinksPlugin() {
+  return () => {
+    const slugger = new Slugger();
+    return {
+      name: 'payanam-heading-links',
+      element: {
+        filter: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+        visit(node: HNode & { properties?: Record<string, unknown> }, ctx: { textContent: (n: HNode) => string; setProperty: (n: HNode, k: string, v: unknown) => void; appendChild: (n: HNode, c: object) => void }) {
+          let id = node.properties?.id;
+          if (typeof id !== 'string') {
+            id = slugger.slug(ctx.textContent(node));
+            ctx.setProperty(node, 'id', id);
+          }
+          if (!['h2', 'h3', 'h4'].includes(node.tagName ?? '')) return;
+          const el = (tagName: string, properties: Record<string, unknown>, children: unknown[] = []) => ({ type: 'element', tagName, properties, children });
+          ctx.appendChild(
+            node,
+            el('a', { className: ['heading-link'], href: `#${id}`, ariaHidden: 'true', tabIndex: -1 }, [
+              el('svg', { width: '16', height: '16', viewBox: '0 0 24 24' }, [
+                el('path', {
+                  d: 'M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6',
+                  fill: 'none', stroke: 'currentColor', strokeWidth: '2', strokeLinecap: 'round', strokeLinejoin: 'round',
+                }),
+              ]),
+            ]),
+          );
+        },
+      },
+    };
+  };
+}
 
 export function tablesPlugin() {
   // A factory: Sätteri calls it once per document, so the numbering restarts on each page.

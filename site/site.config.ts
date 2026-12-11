@@ -80,6 +80,7 @@ const config: PayanamConfig = {
   // A Share button on posts: under the title and at the end.
   share: true,
   toTop: true,
+  readingProgress: true,
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,
   checkYourself: true,
@@ -114,6 +115,7 @@ const config: PayanamConfig = {
     wikilinks: DEMO,
     // The first mention of a glossary term in a page links to it, with its definition on hover or focus.
     glossaryTerms: true,
+    headingLinks: true,
   },
   ...demoSections,
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.

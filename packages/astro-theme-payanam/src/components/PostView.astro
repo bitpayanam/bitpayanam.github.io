@@ -120,8 +120,9 @@ const onPaths = (await getPaths()).flatMap((p) => {
   locale={loc}
   alternates={alternates} title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <div class="post-layout page">
+      {config.readingProgress && <div class="read-progress" aria-hidden="true"></div>}
       <article class="post-main" lang={post.data.lang} data-pagefind-body>
-        <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>
+        <nav aria-label="Breadcrumb" class="meta breadcrumbs" style="margin-bottom:1.25rem" data-pagefind-ignore>
           <a href={href(home)}>{t('home', lang)}</a><span aria-hidden="true">/</span><a href={href(postsHome)}>{t('posts', lang)}</a>
         </nav>
         {(conf || (series.length > 1 && idx >= 0) || onPaths.length > 0) && (
@@ -225,7 +226,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
         )}
 
         {readNext.length > 0 && (
-          <nav class="read-next" aria-label={readNextTitle} data-pagefind-ignore>
+          <nav class="read-next related" aria-label={readNextTitle} data-pagefind-ignore>
             <h2 class="rail-title">{readNextTitle}</h2>
             <ul>
               {readNext.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}

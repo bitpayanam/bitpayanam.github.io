@@ -164,6 +164,11 @@ export interface PayanamConfig {
    */
   toTop?: boolean;
   /**
+   * A thin line at the top of the screen on posts that fills as the reader scrolls, where the contents list does not
+   * follow beside the post (phones, tablets, narrow windows). CSS only, like toTop. Default false.
+   */
+  readingProgress?: boolean;
+  /**
    * Where the contents list beside a post sits on wide screens while it follows the reader:
    * "top" of the window, or "centre", held at the height that centres its longest state, so it does
    * not move as sections open. Without JavaScript it stays at the top. Default "top".
@@ -199,6 +204,11 @@ export interface PayanamConfig {
      * term's definition in a small box on hover or keyboard focus (Escape closes it). Not in headings, links or code.
      */
     glossaryTerms?: boolean;
+    /**
+     * A small link icon after each h2–h4 heading of a Markdown page, shown on hover, so a reader can copy a link to that
+     * one section. Not on touch screens, where the contents list links every section.
+     */
+    headingLinks?: boolean;
   };
   /**
    * Demo content shown next to your own while you try the theme out, e.g. { content: '../starter/src/content' }.

@@ -16,7 +16,7 @@ const { Content, remarkPluginFrontmatter } = await render(entry);
 
 <Base demo={entry.data.demo} title={entry.data.title} description={excerpt(entry.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <article class="prose-wrap page" data-pagefind-body>
-    <nav aria-label="Breadcrumb" class="meta" style="margin-bottom:1.25rem" data-pagefind-ignore>
+    <nav aria-label="Breadcrumb" class="meta breadcrumbs" style="margin-bottom:1.25rem" data-pagefind-ignore>
       <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href('/til/')}>{config.til?.title ?? 'Today I learned'}</a>
     </nav>
     <h1 style="margin:0 0 0.75rem">{entry.data.title}</h1>
