@@ -25,7 +25,7 @@ const SIZES = [
   ['phone-small', 320, 568, true], ['phone-android', 360, 780, true], ['phone-375', 375, 667, true],
   ['phone-390', 390, 844, true], ['phone-412', 412, 915, true], ['phone-large', 430, 932, true],
   ['tablet-portrait', 768, 1024, true], ['tablet-820', 820, 1180, true], ['tablet-landscape', 1024, 768, true],
-  ['tablet-large', 1024, 1366, true], ['laptop-720', 1280, 720, false], ['laptop-1366', 1366, 768, false],
+  ['tablet-large', 1024, 1366, true], ['tablet-air-landscape', 1180, 820, true], ['tablet-pro-landscape', 1366, 1024, true], ['laptop-720', 1280, 720, false], ['laptop-1366', 1366, 768, false],
   ['laptop-1440', 1440, 900, false], ['laptop-scaled', 1536, 730, false], ['desktop-1680', 1680, 1050, false],
   ['desktop-1920', 1920, 1080, false], ['desktop-2560', 2560, 1440, false], ['ultrawide', 3440, 1440, false],
   // Split screens (a browser's split view, or windows snapped side by side or one above the other), browser bars taken off.
@@ -103,10 +103,11 @@ const inspect = async (mobile) => {
   // 5. Buttons are big enough to tap on touch screens (the folded contents list is opened for this).
   const folded = document.querySelector('details.toc-mobile');
   if (folded) folded.open = true;
-  if (mobile) for (const b of document.querySelectorAll('header button, header a, .nav-sheet a, .share-button, .site-footer a, .toc-mobile summary, .toc-mobile a')) {
+  if (mobile) for (const b of document.querySelectorAll('header button, header a, .nav-sheet a, .share-button, .site-footer a, .toc-mobile summary, .toc-mobile a, .toc-rail .toc a')) {
     const r = b.getBoundingClientRect();
-    // Sub-entries of the contents list may be 32 px tall (WCAG 2.2 AA asks 24); everything else 44 px.
-    const min = b.closest('.toc-mobile .depth-3') ? 31.5 : 43.5;
+    // Sub-entries of the folded contents list, and every entry of the list beside a post, may be 32 px tall (WCAG 2.2 AA
+    // asks 24), so a landscape tablet fits the whole list; everything else 44 px.
+    const min = b.closest('.toc-mobile .depth-3, .toc-rail') ? 31.5 : 43.5;
     if (visible(b) && (r.height < min || r.width < 24)) out.push(`tap target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(b)}`);
   }
   if (folded) folded.open = false;
@@ -164,6 +165,13 @@ const inspect = async (mobile) => {
     scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const cp = getComputedStyle(bar).clipPath;
     if (!/inset\(0(px)? 100%/.test(cp)) out.push(`Reading progress not empty at the top (${cp})`);
+  }
+  //    Beside a post the contents list's rule carries it instead: empty at the top too.
+  const railList = document.querySelector('.toc-rail .toc');
+  if (bar && railList && visible(railList) && CSS.supports('animation-timeline: scroll()')) {
+    scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const fill = getComputedStyle(railList, '::before');
+    if (fill.content !== 'none' && !/inset\(0(px)? 0(px)? 100%/.test(fill.clipPath)) out.push(`Contents list progress not empty at the top (${fill.clipPath})`);
   }
   // 8. Back to top: hidden at the top of the page, shown (and 44 px) once the reader is two screens down,
   //    clear of the contents list it sits under on wide screens.
