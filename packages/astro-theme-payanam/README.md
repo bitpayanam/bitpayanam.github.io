@@ -131,6 +131,12 @@ Override the tokens in a CSS file listed in `customCss`:
 }
 ```
 
+## Reading comfort
+
+- **Text size**: every breakpoint is in em, so when a reader makes the browser's text larger (browser settings, Safari's aA menu, Chrome's text scaling), the side columns step back until there is room for them, and nothing runs off the page. The layout check covers 125 %, 150 % and 200 % text.
+- **Contrast**: when the reader's system asks for more contrast (`prefers-contrast: more`), secondary text and rules take the text colour. No switch is needed.
+- Light and dark follow the system, with the switch in the header.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE). Third-party packages keep their own licences; see THIRD_PARTY_NOTICES.md in the repository.

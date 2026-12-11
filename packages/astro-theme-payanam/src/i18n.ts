@@ -71,7 +71,7 @@ const WORDS = {
     onTheRoad: 'பயணத்தில்',
     series: 'தொடர்',
     thisPost: '(இந்தப் பதிவு)',
-    planned: '(திட்டமிட்டது)',
+    planned: '(பின் வரும் பதிவு)',
   },
 } as const;
 

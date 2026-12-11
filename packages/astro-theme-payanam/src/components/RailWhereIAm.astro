@@ -37,8 +37,9 @@ const next = stops.find((s) => !s.post);
         {updated && <span class="rail-meta"> · {updated}</span>}
         {now.demo && <span class="demo-chip">{t('demo')}</span>}
       </h2>
-      <ul class="rail-list">
-        {now.items.map((item) => <li><a href={href('/now/')}>{item}</a></li>)}
+      {/* Every line leads to the same page, so the heading is the one link; the lines stay plain text. */}
+      <ul class="rail-now">
+        {now.items.map((item) => <li>{item}</li>)}
       </ul>
     </section>
   )}
