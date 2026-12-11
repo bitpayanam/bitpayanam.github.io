@@ -56,5 +56,19 @@ export async function GET({ props, site }: APIContext) {
       layout: o.layout,
     },
   );
-  return new Response(png, { headers: { 'Content-Type': 'image/png' } });
+  return new Response(await smaller(png), { headers: { 'Content-Type': 'image/png' } });
+}
+
+/**
+ * Share images are flat colours and text, so an 8-bit palette PNG looks the same at about 40 % of the size.
+ * Uses sharp, which Astro installs for its images; without it the image is sent as drawn.
+ */
+async function smaller(png: Uint8Array): Promise<Uint8Array> {
+  try {
+    const sharp = (await import('sharp')).default;
+    const out = await sharp(png).png({ palette: true, colours: 256, effort: 10, compressionLevel: 9 }).toBuffer();
+    return out.length < png.length ? new Uint8Array(out) : png;
+  } catch {
+    return png;
+  }
 }
