@@ -40,6 +40,7 @@ const { inMenu = false } = Astro.props;
             const next = current() === 'dark' ? 'light' : 'dark';
             root.dataset.theme = next;
             try { localStorage.setItem('theme', next); } catch {}
+            for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = m.dataset[next];
             label();
           });
         }

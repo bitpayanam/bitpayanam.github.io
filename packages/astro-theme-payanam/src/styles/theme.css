@@ -89,17 +89,23 @@
         :root:has(.post-layout > .toc-rail .toc) .to-top { position-anchor: --payanam-toc; left: calc(anchor(center) - 1.375rem); right: auto; }
       }
     }
-    /* Reading progress (option readingProgress): a line at the top of the screen that fills with the scroll; where the
-       contents list sits beside the post, its rule fills instead (one signal, where the eye already is). */
+    /* Reading progress (option readingProgress) follows the post's text, not the page: empty until the text's top reaches
+       the top of the screen, full when its last line reaches the bottom (the end of the reading, before tags and comments).
+       A line at the top of the screen; where the contents list sits beside the post, its rule fills instead (wide: 'contents',
+       the default), as well ('both') or not ('top'). */
+    .post-layout { timeline-scope: --payanam-read; }
+    .post-main > .post-body { view-timeline: --payanam-read block; }
     .read-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: var(--accent); clip-path: inset(0 100% 0 0); animation: read-progress linear both; pointer-events: none; }
-    :root .read-progress { animation-timeline: scroll(root); }
+    :root .read-progress { animation-timeline: --payanam-read; animation-range: exit-crossing 0% entry-crossing 100%; }
     @keyframes read-progress { to { clip-path: inset(0 0 0 0); } }
     @media (min-width: 68.75em) {
-      :root:has(.post-layout > .toc-rail .toc) .read-progress { display: none; }
-      :root:has(.read-progress) .post-layout > .toc-rail .toc::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); clip-path: inset(0 0 100% 0); animation: toc-progress linear both; pointer-events: none; }
-      :root:root:has(.read-progress) .post-layout > .toc-rail .toc::before { animation-timeline: scroll(root); }
+      :root:has(.post-layout > .toc-rail .toc) .read-progress[data-wide='contents'] { display: none; }
+      :root:has(.read-progress:not([data-wide='top'])) .post-layout > .toc-rail .toc::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); clip-path: inset(0 0 100% 0); animation: toc-progress linear both; pointer-events: none; }
+      :root:root:has(.read-progress:not([data-wide='top'])) .post-layout > .toc-rail .toc::before { animation-timeline: --payanam-read; animation-range: exit-crossing 0% entry-crossing 100%; }
       @keyframes toc-progress { to { clip-path: inset(0 0 0 0); } }
     }
+    /* Narrow screens: room under the footer, so the floating button never covers its last line. */
+    @media (max-width: 68.6875em) { :root:has(.to-top) .site-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } }
     @keyframes to-top-in { from { opacity: 0; visibility: hidden; translate: 0 0.5rem; } to { opacity: 1; visibility: visible; translate: 0 0; } }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -530,6 +536,8 @@
   @media (hover: hover) { .prose a.term:hover::after { display: block; } }
   .prose a.term:focus-visible::after { display: block; }
   .prose a.term.term-hide::after { display: none; }
+  /* Near the right edge of the column the box opens to the left of the word's end instead (set by the terms' small script). */
+  .prose a.term.term-end::after { left: auto; right: 0; }
 
   /* Learning paths */
   .path-status { display: inline-flex; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -774,7 +782,9 @@
   .share-btn.is-done { border-color: var(--ok); }
   .share-btn.is-done svg { color: var(--ok); }
   .share-end { margin-top: 2.5rem; }
-  .share-wide { width: 100%; gap: 0.6rem; }
+  /* Centred and only as wide as its words, so the end of a post stays light and the Back to top button never sits on it. */
+  .share-end { display: flex; justify-content: center; }
+  .share-wide { gap: 0.6rem; padding-inline: 1.4rem; }
   .share-wide svg { color: var(--accent); }
   .share-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }

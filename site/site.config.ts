@@ -80,6 +80,8 @@ const config: PayanamConfig = {
   // A Share button on posts: under the title and at the end.
   share: true,
   toTop: true,
+  browserColors: { light: '#f7f3ea', dark: '#0e1a17' },
+  touchIcon: true,
   readingProgress: true,
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,

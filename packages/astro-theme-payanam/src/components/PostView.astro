@@ -120,7 +120,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
   locale={loc}
   alternates={alternates} title={post.data.title} description={post.data.description ?? excerpt(post.body)} type="article" math={Boolean(remarkPluginFrontmatter?.hasMath)}>
   <div class="post-layout page">
-      {config.readingProgress && <div class="read-progress" aria-hidden="true"></div>}
+      {config.readingProgress && <div class="read-progress" aria-hidden="true" data-wide={(typeof config.readingProgress === 'object' && config.readingProgress.wide) || 'contents'}></div>}
       <article class="post-main" lang={post.data.lang} data-pagefind-body>
         <nav aria-label="Breadcrumb" class="meta breadcrumbs" style="margin-bottom:1.25rem" data-pagefind-ignore>
           <a href={href(home)}>{t('home', lang)}</a><span aria-hidden="true">/</span><a href={href(postsHome)}>{t('posts', lang)}</a>
@@ -198,7 +198,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </script>
         )}
 
-        <div class="prose" style="margin-top:2rem;max-width:var(--measure)">
+        <div class="prose post-body" style="margin-top:2rem;max-width:var(--measure)">
           <Content />
         </div>
 

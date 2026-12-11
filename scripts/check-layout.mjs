@@ -173,6 +173,34 @@ const inspect = async (mobile) => {
     const fill = getComputedStyle(railList, '::before');
     if (fill.content !== 'none' && !/inset\(0(px)? 0(px)? 100%/.test(fill.clipPath)) out.push(`Contents list progress not empty at the top (${fill.clipPath})`);
   }
+  //    And full once the text's last line is on screen, whatever follows it (tags, footer); for text taller than the
+  //    screen (shorter text needs no progress and keeps the line empty until its top passes the top of the screen).
+  const text = document.querySelector('.post-main > .post-body');
+  if (bar && text && text.getBoundingClientRect().height > vh && CSS.supports('animation-timeline: scroll()')) {
+    const end = text.getBoundingClientRect().bottom + scrollY - vh + 2;
+    if (end > vh && end < document.documentElement.scrollHeight - vh) {
+      scrollTo(0, end); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const lineOn = getComputedStyle(bar).display !== 'none';
+      const fill = lineOn ? getComputedStyle(bar).clipPath : railList && visible(railList) ? getComputedStyle(railList, '::before').clipPath : '';
+      if (fill && !/^inset\(0(px)?( 0(px)?)*\)$|inset\(0(px)? 0(px)? 0%\)|inset\(0(px)? 0%/.test(fill)) out.push(`Reading progress not full at the end of the text (${fill})`);
+      scrollTo(0, 0);
+    }
+  }
+  // 10. Glossary boxes (shown on hover with a mouse): each one stays on screen, opening leftward near the right edge.
+  const terms = [...document.querySelectorAll('.prose a.term')];
+  if (terms.length && !mobile) {
+    const show = document.createElement('style');
+    show.textContent = '.prose a.term::after { display: block !important; }';
+    document.head.append(show);
+    for (const t of terms) {
+      t.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+      const w = parseFloat(getComputedStyle(t, '::after').width);
+      const b = t.getBoundingClientRect();
+      const left = t.classList.contains('term-end') ? b.right - w : b.left;
+      if (left < -1 || left + w > vw + 1) out.push(`Glossary box for "${t.textContent}" runs off screen`);
+    }
+    show.remove();
+  }
   // 8. Back to top: hidden at the top of the page, shown (and 44 px) once the reader is two screens down,
   //    clear of the contents list it sits under on wide screens.
   const top = document.querySelector('.to-top');
