@@ -121,8 +121,8 @@ export interface LogMonth {
 }
 export interface Log {
   months: LogMonth[];
-  /** Demo entries left out of the list and counted on one line instead (`homeLog.demo: 'folded'`). */
-  folded: number;
+  /** Demo entries left out of the list and counted on one line instead, by kind (`homeLog.demo: 'folded'`). */
+  folded: Record<LogKind, number>;
 }
 
 /**
@@ -182,7 +182,9 @@ export async function journeyLog(limit = 8, demo: 'mixed' | 'folded' = 'mixed'):
     }
     m.entries.push(e);
   }
-  return { months, folded: fold ? entries.length - own.length : 0 };
+  const folded: Record<LogKind, number> = { post: 0, note: 0, til: 0 };
+  if (fold) for (const e of entries) if (e.demo) folded[e.kind] += 1;
+  return { months, folded };
 }
 
 export interface Term {

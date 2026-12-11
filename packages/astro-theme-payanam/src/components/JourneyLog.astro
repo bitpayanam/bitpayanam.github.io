@@ -9,7 +9,7 @@ import RailMark from './RailMark.astro';
 
 interface Props {
   months: LogMonth[];
-  folded: number;
+  folded: Record<LogKind, number>;
   title: string;
   count: { one: string; other: string };
 }
@@ -20,6 +20,14 @@ const ways = [
   ...(config.notes ? [{ label: config.notes.title ?? 'Notes', url: href('/notes/') }] : []),
   ...(config.til ? [{ label: config.til.title ?? 'Today I learned', url: href('/til/') }] : []),
 ];
+// Demo entries left out above, counted by kind, each with a way to where they are.
+const where: Record<LogKind, { label: string; url: string }> = {
+  post: { label: t('posts'), url: href('/posts/') },
+  note: { label: config.notes?.title ?? 'Notes', url: href('/notes/') },
+  til: { label: config.til?.title ?? 'Today I learned', url: href('/til/') },
+};
+const foldedKinds = (['post', 'note', 'til'] as const).filter((k) => folded[k] > 0);
+const foldedTotal = foldedKinds.reduce((n, k) => n + folded[k], 0);
 const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const marks: Record<LogKind, { ring?: string }> = { post: { ring: 'ring' }, til: {}, note: { ring: 'ring note-ring' } };
 ---
@@ -51,7 +59,7 @@ const marks: Record<LogKind, { ring?: string }> = { post: { ring: 'ring' }, til:
       </ol>
     </section>
   ))}
-  {folded > 0 && (
-    <p class="log-folded">+ {folded} demo {folded === 1 ? 'entry' : 'entries'} · <a href={href('/posts/')}>see them in {t('posts')}</a></p>
+  {foldedTotal > 0 && (
+    <p class="log-folded">+ {foldedTotal} demo {foldedTotal === 1 ? 'entry' : 'entries'}: {foldedKinds.map((k, i) => <>{i > 0 && ' · '}{folded[k]} in <a href={where[k].url}>{where[k].label}</a></>)}</p>
   )}
 </section>
