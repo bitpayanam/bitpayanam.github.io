@@ -237,6 +237,67 @@ export function tablesPlugin() {
   };
 }
 
+/**
+ * Glossary terms: the first mention of each term of src/content/glossary.yaml in a page becomes a link to its entry on
+ * /glossary/, carrying the definition for the box shown on hover and focus (CSS) and for screen readers
+ * (aria-description). Terms match whole words, case as written; text in headings, links and code is left alone.
+ */
+function glossaryTermsPlugin(env: PluginEnv) {
+  type Term = { term: string; id: string; definition: string };
+  let terms: Term[] = [];
+  try {
+    const list = parseYaml(readFileSync(join(env.root, 'src', 'content', 'glossary.yaml'), 'utf8')) as { term?: string; definition?: string }[];
+    terms = (list ?? [])
+      .filter((e) => e?.term && e?.definition)
+      .map((e) => ({
+        term: String(e.term),
+        id: String(e.term).toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, ''),
+        definition: String(e.definition),
+      }))
+      // Longer terms first, so "PDU Router" wins over "PDU".
+      .sort((a, b) => b.term.length - a.term.length);
+  } catch {
+    terms = [];
+  }
+  const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Each term as written, and with a small first letter when it is a capitalised word ("Ownership" → "ownership").
+  const byTerm = new Map<string, Term>();
+  for (const t of terms) {
+    byTerm.set(t.term, t);
+    if (/^\p{Lu}\p{Ll}/u.test(t.term)) byTerm.set(t.term[0].toLowerCase() + t.term.slice(1), t);
+  }
+  const forms = [...byTerm.keys()].sort((a, b) => b.length - a.length);
+  const pattern = forms.length ? new RegExp(`(?<![\\p{L}\\p{N}_-])(${forms.map(reEsc).join('|')})(?![\\p{L}\\p{N}_-])`, 'gu') : null;
+  // Escape closes the box under the pointer or keyboard focus until the pointer leaves or focus moves (WCAG 1.4.13).
+  const script = '<script>(()=>{if(window.__terms)return;window.__terms=1;addEventListener("keydown",e=>{if(e.key!=="Escape")return;const a=document.activeElement,t=document.querySelector("a.term:hover")||(a&&a.matches&&a.matches("a.term")?a:null);if(!t)return;t.classList.add("term-hide");const off=()=>{t.classList.remove("term-hide");t.removeEventListener("pointerleave",off);t.removeEventListener("blur",off)};t.addEventListener("pointerleave",off);t.addEventListener("blur",off)})})()</script>';
+  const SKIP = new Set(['heading', 'link', 'linkReference', 'inlineCode', 'code', 'mdxJsxTextElement', 'mdxJsxFlowElement', 'tableCell']);
+  return () => {
+    const used = new Set<string>();
+    return {
+      name: 'payanam-glossary-terms',
+      text(node: { value: string }, ctx: { sourceFormat?: string; parent: (n: unknown) => { type: string } | undefined }) {
+        if (!pattern || used.size === terms.length) return undefined;
+        pattern.lastIndex = 0;
+        if (!pattern.test(node.value)) return undefined;
+        for (let p = ctx.parent(node) as { type: string } | undefined; p; p = ctx.parent(p) as { type: string } | undefined) {
+          if (SKIP.has(p.type)) return undefined;
+        }
+        let changed = false;
+        pattern.lastIndex = 0;
+        const out = esc(node.value).replace(new RegExp(pattern.source, 'gu'), (m) => {
+          const t = byTerm.get(m);
+          if (!t || used.has(t.id)) return m;
+          used.add(t.id);
+          changed = true;
+          const first = used.size === 1 ? script : '';
+          return `<a class="term" href="${env.base}/glossary/#${esc(t.id)}" data-def="${esc(t.definition)}" aria-description="${esc(t.definition)}">${m}</a>${first}`;
+        });
+        return changed ? htmlNode(ctx, out) : undefined;
+      },
+    };
+  };
+}
+
 /** Sätteri plugins and parser features for the switched-on extras. */
 export function markdownExtras(config: PayanamConfig, env: PluginEnv): { plugins: unknown[]; features: Record<string, boolean> } {
   const md = config.markdown ?? {};
@@ -244,6 +305,7 @@ export function markdownExtras(config: PayanamConfig, env: PluginEnv): { plugins
   const features: Record<string, boolean> = {};
   if (md.mermaid || md.wavedrom) plugins.push(diagramsPlugin(config, env));
   if (md.wikilinks) plugins.push(wikilinkPlugin(env));
+  if (md.glossaryTerms) plugins.push(glossaryTermsPlugin(env));
   if (md.youtube) plugins.push(youtubePlugin(env));
   if (md.math) {
     features.math = true;

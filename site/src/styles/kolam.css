@@ -87,3 +87,6 @@
 /* Home page side columns, journey log and a post's left margin: loops in the logo's green round clay pulli dots, as on the learning paths. */
 :is(.rail, .log-mark, .post-rail) .ring { stroke: var(--ok); }
 :is(.rail, .log-mark, .post-rail) .dot { fill: var(--accent); }
+
+/* Footer: a row of clay pulli dots, as in the logo. */
+.footer-dots span { background: var(--accent); opacity: 0.6; }
