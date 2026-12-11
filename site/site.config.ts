@@ -51,7 +51,7 @@ const config: PayanamConfig = {
   hero: {
     kicker: 'Learning in public',
     title: 'Every bit has a story. Every journey has a lesson.',
-    text: 'Notes from an automotive embedded engineer on the road to software-defined vehicles: AUTOSAR diagnostics and communication, embedded Linux, and a home lab, written down as I learn.',
+    text: 'I work on automotive embedded software and write down what I learn, one bit at a time: AUTOSAR, embedded Linux and Rust, with the small labs and resources that helped along the way.',
     primary: { label: 'Start reading', href: '/posts/' },
     secondary: { label: 'What I am on now', href: '/now/' },
   },
