@@ -260,13 +260,9 @@ function glossaryTermsPlugin(env: PluginEnv) {
     terms = [];
   }
   const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // Each term as written, and with a small first letter when it is a capitalised word ("Ownership" → "ownership").
-  const byTerm = new Map<string, Term>();
-  for (const t of terms) {
-    byTerm.set(t.term, t);
-    if (/^\p{Lu}\p{Ll}/u.test(t.term)) byTerm.set(t.term[0].toLowerCase() + t.term.slice(1), t);
-  }
-  const forms = [...byTerm.keys()].sort((a, b) => b.length - a.length);
+  // Each term exactly as written: "Ownership" (the Rust rule) is not "ownership" (of a company).
+  const byTerm = new Map<string, Term>(terms.map((t) => [t.term, t]));
+  const forms = [...byTerm.keys()];
   const pattern = forms.length ? new RegExp(`(?<![\\p{L}\\p{N}_-])(${forms.map(reEsc).join('|')})(?![\\p{L}\\p{N}_-])`, 'gu') : null;
   // Escape closes the box under the pointer or keyboard focus until the pointer leaves or focus moves (WCAG 1.4.13).
   const script = '<script>(()=>{if(window.__terms)return;window.__terms=1;addEventListener("keydown",e=>{if(e.key!=="Escape")return;const a=document.activeElement,t=document.querySelector("a.term:hover")||(a&&a.matches&&a.matches("a.term")?a:null);if(!t)return;t.classList.add("term-hide");const off=()=>{t.classList.remove("term-hide");t.removeEventListener("pointerleave",off);t.removeEventListener("blur",off)};t.addEventListener("pointerleave",off);t.addEventListener("blur",off)})})()</script>';
