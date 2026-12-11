@@ -38,7 +38,7 @@
   abbr: diagnostic trouble code
   definition: A code an ECU stores when it detects a fault, which a tester can read and clear over diagnostics.
   see: [UDS]
-- term: Cross-compiler
+- term: cross-compiler
   definition: A compiler that runs on one architecture, the host (for example x86_64), and builds programs for another, the target (for example ARM64).
   see: [QEMU]
 - term: QEMU
