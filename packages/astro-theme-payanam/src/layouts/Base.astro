@@ -104,14 +104,24 @@ const switchHref = switchLang
       </>
     )}
     <meta name="color-scheme" content="light dark" />
+    {config.browserColors && (
+      <>
+        <meta name="theme-color" content={config.browserColors.light} media="(prefers-color-scheme: light)" data-light={config.browserColors.light} data-dark={config.browserColors.dark} />
+        <meta name="theme-color" content={config.browserColors.dark} media="(prefers-color-scheme: dark)" data-light={config.browserColors.light} data-dark={config.browserColors.dark} />
+      </>
+    )}
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    {config.touchIcon && <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />}
     <link rel="alternate" type="application/rss+xml" title={config.title} href={href('/rss.xml')} />
     <link rel="sitemap" href={href('/sitemap-index.xml')} />
     {math && config.markdown?.math && <link rel="stylesheet" href={href('/_payanam/katex/katex.css')} />}
     <script is:inline>
       try {
         const t = localStorage.getItem('theme');
-        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t;
+          for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = m.dataset[t];
+        }
       } catch {}
     </script>
     {!noAnalytics && config.analytics?.goatcounter && (

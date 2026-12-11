@@ -164,10 +164,24 @@ export interface PayanamConfig {
    */
   toTop?: boolean;
   /**
-   * How far through a post the reader is: a thin line at the top of the screen that fills as they scroll; where the
-   * contents list sits beside the post, its rule fills instead, top to bottom. CSS only, like toTop. Default false.
+   * Colours phone browsers give their address bar and tabs (theme-color), one for light and one for dark mode; usually
+   * the page background. They follow the site's light/dark switch. Off when left out.
    */
-  readingProgress?: boolean;
+  browserColors?: { light: string; dark: string };
+  /**
+   * An icon for phone home screens and bookmarks (apple-touch-icon, 180 × 180), drawn at build time from
+   * public/favicon.svg on the light browser colour (white without one). Default false.
+   */
+  touchIcon?: boolean;
+  /**
+   * How far through a post's text the reader is (from its first line at the top of the screen to its last line at the
+   * bottom): a thin line at the top of the screen; where the contents list sits beside the post, its rule fills instead
+   * (see `wide`). CSS only, like toTop. Default false.
+   */
+  readingProgress?: boolean | {
+    /** Where the contents list sits beside the post: fill its rule ('contents', default), the top line ('top'), or both. */
+    wide?: 'contents' | 'top' | 'both';
+  };
   /**
    * Where the contents list beside a post sits on wide screens while it follows the reader:
    * "top" of the window, or "centre", held at the height that centres its longest state, so it does

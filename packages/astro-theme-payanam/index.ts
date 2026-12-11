@@ -5,7 +5,8 @@ import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import { fileURLToPath } from 'node:url';
 import { resolve, join } from 'node:path';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { Resvg } from '@resvg/resvg-js';
 import type { PayanamConfig } from './src/config.ts';
 import { markdownExtras, tablesPlugin, headingLinksPlugin } from './src/markdown/plugins.ts';
 import { closeMermaid } from './src/markdown/mermaid.ts';
@@ -159,8 +160,21 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
           logger.warn('Set `site` in astro.config so RSS, sitemap and canonical URLs are absolute.');
         }
       },
-      'astro:build:done': async () => {
+      'astro:build:done': async ({ dir, logger }) => {
         await closeMermaid();
+        // Home-screen icon (option touchIcon): the favicon centred on the light browser colour, 180 × 180.
+        if (config.touchIcon) {
+          try {
+            const svg = readFileSync(new URL('favicon.svg', dir), 'utf8');
+            const m = svg.match(/<svg[^>]*viewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>\s*$/);
+            if (!m) throw new Error('favicon.svg has no viewBox');
+            const bg = config.browserColors?.light ?? '#ffffff';
+            const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><rect width="180" height="180" fill="${bg}"/><svg x="22" y="22" width="136" height="136" viewBox="${m[1]}">${m[2]}</svg></svg>`;
+            writeFileSync(new URL('apple-touch-icon.png', dir), new Resvg(icon).render().asPng());
+          } catch (e) {
+            logger.warn(`touchIcon: no apple-touch-icon.png (${(e as Error).message})`);
+          }
+        }
       },
     },
   };
