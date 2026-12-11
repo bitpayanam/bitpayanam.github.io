@@ -63,9 +63,20 @@ const config: PayanamConfig = {
   search: { dialog: true },
   // A Share button on posts: under the title and at the end.
   share: true,
+  // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
+  confidence: true,
+  checkYourself: true,
+  // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
+  postRail: true,
+  // /slashes/: every page in one list, linked from the footer.
+  slashes: true,
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path I am on, and a year of writing.
-  homeRails: { now: true, path: true, year: true, mark: 'diamond' },
+  homeRails: { now: { warnAfter: 45 }, path: true, year: true, questions: true, lab: true, term: true },
+  // The home page's stream as a journey log: posts, today-I-learned entries and notes, by month; demo entries folded.
+  homeLog: { count: { one: 'stop', other: 'stops' }, demo: 'folded' },
+  // Marks on the home page and posts: the logo's rounded loop set on its point.
+  mark: 'diamond',
   structuredData: { authorUrl: '/about/' },
   // A 1200×630 share image per page, in the Kolam palette: text in the middle (it survives the crops chat apps make),
   // framed by the Kolam drawing in two corners.

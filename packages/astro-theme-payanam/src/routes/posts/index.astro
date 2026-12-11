@@ -3,9 +3,12 @@
 import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
 import { getPosts, href } from '../../utils.ts';
+import { t } from '../../i18n.ts';
 
 const posts = await getPosts();
-const pinned = posts.filter((p) => p.data.pinned);
+// A demo post is never pinned above your own posts.
+const hasOwn = posts.some((p) => !p.data.demo);
+const pinned = posts.filter((p) => p.data.pinned && !(hasOwn && p.data.demo));
 const byYear = new Map<number, typeof posts>();
 for (const p of posts) {
   const y = p.data.date.getUTCFullYear();
@@ -20,7 +23,7 @@ for (const p of posts) {
     {pinned.map((p) => (
       <a class="card" href={href(`/posts/${p.id}/`)} style="margin-bottom:2rem">
         <span class="eyebrow" style="color:var(--accent)">Pinned</span>
-        <span class="card-title">{p.data.title}</span>
+        <span class="card-title">{p.data.title}{p.data.demo && <span class="demo-chip" style="margin-left:0.5rem">{t('demo')}</span>}</span>
         {p.data.description && <span class="muted">{p.data.description}</span>}
       </a>
     ))}

@@ -1,0 +1,61 @@
+---
+// SPDX-License-Identifier: MIT
+// /slashes/: every page of the site in one list, by its address: your own pages first, then the theme's sections.
+import { getCollection } from 'astro:content';
+import config from 'virtual:payanam/config';
+import Base from '../layouts/Base.astro';
+import { href, reservedPageIds, projectsBase } from '../utils.ts';
+import { t } from '../i18n.ts';
+
+const opt = typeof config.slashes === 'object' ? config.slashes : {};
+const title = opt.title ?? 'All pages';
+const reserved = reservedPageIds();
+const pages = (await getCollection('pages', ({ id, data }) => !data.draft && !reserved.has(id) && id !== 'privacy'))
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .map((p) => ({ path: `/${p.id}/`, title: p.data.title, text: p.data.description, demo: !!p.data.demo }));
+const sections = [
+  { path: '/posts/', title: 'Posts', text: 'Everything written here, newest first.' },
+  { path: '/tags/', title: 'Tags', text: 'Posts by topic.' },
+  config.paths && { path: '/paths/', title: config.paths.title ?? 'Paths', text: 'Posts in the order to read them.' },
+  config.projects && { path: `${projectsBase()}/`, title: config.projects.title ?? 'Projects', text: 'Builds, one page each.' },
+  config.notes && { path: '/notes/', title: config.notes.title ?? 'Notes', text: 'Short linked notes, tended over time.' },
+  config.til && { path: '/til/', title: config.til.title ?? 'Today I learned', text: 'One small thing at a time.' },
+  config.journey && { path: '/journey/', title: config.journey.title ?? 'Journey', text: 'A timeline.' },
+  config.glossary && { path: '/glossary/', title: config.glossary.title ?? 'Glossary', text: 'Terms in plain words.' },
+  config.links && { path: '/links/', title: config.links.title ?? 'Links', text: 'Things worth a look.' },
+  { path: '/search/', title: t('search'), text: 'Search every page.' },
+  config.privacy && { path: '/privacy/', title: 'Privacy', text: 'What this site collects, and what it does not.' },
+  { path: '/rss.xml', title: 'RSS', text: 'New posts in a feed reader.' },
+].filter(Boolean) as { path: string; title: string; text: string }[];
+---
+
+<Base title={title} description={opt.intro ?? 'Every page of this site in one list.'}>
+  <div class="prose-wrap page" data-pagefind-body>
+    <h1>{title}</h1>
+    {opt.intro && <p class="lead" style="margin-top:0.6rem">{opt.intro}</p>}
+    {pages.length > 0 && (
+      <section aria-labelledby="slashes-pages">
+        <h2 id="slashes-pages" class="rail-title slashes-head">Pages</h2>
+        <dl class="slashes">
+          {pages.map((p) => (
+            <div>
+              <dt><a href={href(p.path)}><code>{p.path}</code></a>{p.demo && <span class="demo-chip">{t('demo')}</span>}</dt>
+              <dd>{p.title}{p.text && ` · ${p.text}`}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+    <section aria-labelledby="slashes-sections">
+      <h2 id="slashes-sections" class="rail-title slashes-head">Sections</h2>
+      <dl class="slashes">
+        {sections.map((p) => (
+          <div>
+            <dt><a href={href(p.path)}><code>{p.path}</code></a></dt>
+            <dd>{p.title} · {p.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</Base>

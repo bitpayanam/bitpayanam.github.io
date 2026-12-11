@@ -1,0 +1,57 @@
+---
+// SPDX-License-Identifier: MIT
+// The home page stream as a journey log (option `homeLog`): entries grouped by month, each kind with its own mark.
+import config from 'virtual:payanam/config';
+import type { LogMonth, LogKind } from '../home.ts';
+import { href } from '../utils.ts';
+import { t } from '../i18n.ts';
+import RailMark from './RailMark.astro';
+
+interface Props {
+  months: LogMonth[];
+  folded: number;
+  title: string;
+  count: { one: string; other: string };
+}
+const { months, folded, title, count } = Astro.props;
+// One way on for each kind the log can hold.
+const ways = [
+  { label: t('posts'), url: href('/posts/') },
+  ...(config.notes ? [{ label: config.notes.title ?? 'Notes', url: href('/notes/') }] : []),
+  ...(config.til ? [{ label: config.til.title ?? 'Today I learned', url: href('/til/') }] : []),
+];
+const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const marks: Record<LogKind, { ring?: string }> = { post: { ring: 'ring' }, til: {}, note: { ring: 'ring note-ring' } };
+---
+
+<section class="journey-log" aria-labelledby="journey-log">
+  <div class="log-head">
+    <h2 id="journey-log">{title}</h2>
+    <nav class="log-ways" aria-label="More">{ways.map((w, i) => <>{i > 0 && <span aria-hidden="true">·</span>}<a href={w.url}>{w.label}</a></>)}</nav>
+  </div>
+  {months.length === 0 && <p class="muted">The first posts are on their way.</p>}
+  {months.map((m) => (
+    <section class="log-month">
+      <h3 class="log-month-head"><span>{m.name}</span><span>{m.entries.length} {m.entries.length === 1 ? count.one : count.other}</span></h3>
+      <ol class="log-list">
+        {m.entries.map((e) => (
+          <li class={`log-entry log-${e.kind}`}>
+            <svg class="log-mark" viewBox="0 0 24 24" aria-hidden="true">
+              {marks[e.kind].ring && <RailMark class={marks[e.kind].ring!} cx={12} cy={12} r={7.6} />}
+              <circle class="dot" cx="12" cy="12" r={e.kind === 'til' ? 3 : 2.4} />
+            </svg>
+            <div class="log-body">
+              <p class="log-label"><time datetime={e.date.toISOString()}>{day(e.date)}</time> · {e.label}</p>
+              <a class="log-title" href={e.url}>{e.title}</a>{e.demo && <span class="demo-chip">{t('demo')}</span>}
+              {e.place && <p class="log-place">{e.place}</p>}
+              {e.text && <p class="log-text">{e.text}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  {folded > 0 && (
+    <p class="log-folded">+ {folded} demo {folded === 1 ? 'entry' : 'entries'} · <a href={href('/posts/')}>see them in {t('posts')}</a></p>
+  )}
+</section>

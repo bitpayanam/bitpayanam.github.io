@@ -37,9 +37,18 @@ const config: PayanamConfig = {
   search: { dialog: true },
   // A Share button on posts: under the title and at the end.
   share: true,
+  // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
+  confidence: true,
+  checkYourself: true,
+  // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
+  postRail: true,
+  // /slashes/: every page in one list, linked from the footer.
+  slashes: true,
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path you are on, and a year of writing.
-  homeRails: { now: true, path: true, year: true },
+  homeRails: { now: true, path: true, year: true, questions: true, lab: true, term: true },
+  // The home page's stream as a journey log: posts, today-I-learned entries and notes, grouped by month.
+  homeLog: true,
   structuredData: { authorUrl: '/about/' },
   ogImage: { pattern: true, layout: 'centre' },
   // A second language: posts with lang: ta live under /ta/; the header gets a switch.

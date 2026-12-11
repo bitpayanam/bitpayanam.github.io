@@ -1,0 +1,7 @@
+# Demo questions (CC0): things being found out. Add `answer: <post id>` once a post answers one; `asked` is optional.
+- question: How much current does the logger draw while it sleeps?
+  asked: 2026-02-20
+- question: Why does SPI need no start bit when a UART does?
+  asked: 2026-02-02
+- question: How does a byte travel down a UART line?
+  answer: uart-line-by-line

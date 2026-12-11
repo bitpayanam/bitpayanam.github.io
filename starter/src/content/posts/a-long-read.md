@@ -8,6 +8,7 @@ cover:
   src: ./images/notebook-cover.jpg
   alt: An open notebook on a desk, handwritten notes on the left page and a rising line chart sketched on the right, with a pencil and a mug
   caption: A cover picture is optional. This post turns it on in its front matter.
+confidence: settled
 ---
 
 This is a demo post. It is long on purpose: many sections and sub-sections, a cover picture and two more pictures, an author line, a wide table, nested lists and long code blocks. On a wide screen the contents list follows you down the page; on a phone it sits at the top, folded.

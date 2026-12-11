@@ -1,20 +1,24 @@
 ---
 // SPDX-License-Identifier: MIT
-// Home page, left column: what I am doing now, and the learning path I am on. Option `homeRails.now` / `.path`.
-import type { NowFocus } from '../home.ts';
+// Home page, left column: what I am doing now, the learning path I am on, and the projects on the bench.
+// Options `homeRails.now`, `.path` and `.lab`.
+import type { NowFocus, BenchItem } from '../home.ts';
 import type { PathInfo } from '../utils.ts';
 import { href } from '../utils.ts';
 import { t } from '../i18n.ts';
 import RailMark from './RailMark.astro';
+import RailBench from './RailBench.astro';
 
 interface Props {
   now?: NowFocus;
   nowTitle: string;
   path?: PathInfo;
   pathTitle: string;
-  mark?: 'circle' | 'diamond';
+  bench: BenchItem[];
+  benchTitle: string;
 }
-const { now, nowTitle, path, pathTitle, mark } = Astro.props;
+const { now, nowTitle, path, pathTitle, bench, benchTitle } = Astro.props;
+
 
 const updated = now?.updated?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
@@ -52,11 +56,11 @@ const next = stops.find((s) => !s.post);
         {stops.map((s, i) =>
           s.post ? (
             <g>
-              <RailMark class="ring" cx={10 + i * step} cy={12} r={7.5} mark={mark} />
+              <RailMark class="ring" cx={10 + i * step} cy={12} r={7.5} />
               <circle class="dot" cx={10 + i * step} cy="12" r="2.4" />
             </g>
           ) : (
-            <RailMark class="planned" cx={10 + i * step} cy={12} r={6.5} mark={mark} />
+            <RailMark class="planned" cx={10 + i * step} cy={12} r={6.5} />
           ),
         )}
       </svg>
@@ -65,4 +69,5 @@ const next = stops.find((s) => !s.post);
       </p>
     </section>
   )}
+  {bench.length > 0 && <RailBench bench={bench} title={benchTitle} class="rail-wide-only" />}
 </aside>

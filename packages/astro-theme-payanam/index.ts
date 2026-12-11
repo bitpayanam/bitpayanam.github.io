@@ -42,6 +42,7 @@ function featureRoutes(config: PayanamConfig): Record<string, string> {
   }
   if (config.journey) r['/journey'] = 'journey.astro';
   if (config.glossary) r['/glossary'] = 'glossary.astro';
+  if (config.slashes) r['/slashes'] = 'slashes.astro';
   for (const code of Object.keys(config.locales ?? {})) {
     r[`/${code}`] = 'i18n/home.astro';
     r[`/${code}/posts`] = 'i18n/posts.astro';

@@ -102,6 +102,7 @@ export function reservedPageIds(): Set<string> {
   if (config.til) ids.add('til');
   if (config.journey) ids.add('journey');
   if (config.glossary) ids.add('glossary');
+  if (config.slashes) ids.add('slashes');
   for (const code of Object.keys(config.locales ?? {})) ids.add(code);
   return ids;
 }

@@ -40,19 +40,57 @@ export interface PayanamConfig {
   currentStop?: { text: string; href?: string };
   /**
    * Side columns on the home page, built from content you already keep. From 1280 px wide they sit in the margins
-   * beside the posts; on narrower screens "Where I am" follows the intro and the year follows the posts.
+   * beside the posts; on narrower screens the left column follows the intro and the right one follows the posts.
    * A block shows only when its content exists. Off when left out.
    */
   homeRails?: {
     /** Left: the first list on pages/now.md, one line per item (an item's bold opening when it has one). */
-    now?: boolean | { title?: string; items?: number };
+    now?: boolean | { title?: string; items?: number; /** Days after which the build log warns that pages/now.md is old. Off when left out. */ warnAfter?: number };
     /** Left: a learning path's stops, written and planned. Default: the first path in progress. Needs `paths`. */
     path?: boolean | { title?: string; id?: string };
-    /** Right: the last weeks as a grid of dots, 13 to a row, with a ring round each week that has a post. */
+    /**
+     * Right: the last weeks as a grid of dots, 13 to a row, with a ring round each week that has a post, and a larger
+     * dotted loop round the week of the 10th, 25th, 50th, 100th… post.
+     */
     year?: boolean | { title?: string; weeks?: number };
-    /** Shape of the rings round written stops and weeks: "circle" (default) or "diamond", a rounded square on its point. */
-    mark?: 'circle' | 'diamond';
+    /** Right: open questions from questions.yaml, then answered ones linked to the post that answers them. Your own only, once there are any. */
+    questions?: boolean | { title?: string; items?: number };
+    /** Left: projects being worked on (active, paused, ideas), with the date of their last post. Needs `projects`. */
+    lab?: boolean | { title?: string; items?: number };
+    /** Right: one glossary term, a new one each week the site is built. Needs `glossary`. */
+    term?: boolean | { title?: string };
   };
+  /**
+   * The home page's stream as a journey log: posts, "today I learned" entries and notes (when those options are on),
+   * newest first, grouped by month, each kind with its own mark. Off when left out: the home page lists the latest posts.
+   */
+  homeLog?: boolean | {
+    title?: string;
+    /** Entries shown. Default 8. */
+    entries?: number;
+    /** Words for the count after each month, e.g. { one: 'stop', other: 'stops' }. Default entry / entries. */
+    count?: { one: string; other: string };
+    /** "folded": demo entries (option `demo`) step aside for your own and are counted on one line. Default "mixed". */
+    demo?: 'mixed' | 'folded';
+  };
+  /**
+   * A post's `confidence` (exploring, tested, settled) as a label above its title. `labels` changes the words,
+   * `notes` the line shown on hover and to screen readers. Off when left out.
+   */
+  confidence?: boolean | {
+    labels?: Partial<Record<'exploring' | 'tested' | 'settled', string>>;
+    notes?: Partial<Record<'exploring' | 'tested' | 'settled', string>>;
+  };
+  /** A post's `check` questions at its end, each answer folded until opened (no script). Off when left out. */
+  checkYourself?: boolean | { title?: string };
+  /**
+   * The left margin of a post on wide screens: where the post sits on its path or in its series ("you are here"),
+   * then what to read next (the path's next post, then posts sharing the most tags). On narrower screens "Read next"
+   * follows the post. Off when left out.
+   */
+  postRail?: boolean | { readNext?: number; readNextTitle?: string };
+  /** Shape of the marks on the home page and posts (written stops, weeks, log entries): "circle" (default) or "diamond", a rounded square on its point. */
+  mark?: 'circle' | 'diamond';
   /** Links shown in the footer. */
   social?: Link[];
   /** Licence line in the footer, e.g. "Code MIT · Words CC BY 4.0". */
@@ -173,6 +211,8 @@ export interface PayanamConfig {
   til?: { title?: string; intro?: string };
   /** /journey/: a timeline from the `journey` collection. Off when left out. */
   journey?: { title?: string; intro?: string };
+  /** /slashes/: every page of the site in one list, your pages (about, now, uses…) first, then the sections; linked from the footer. Off when left out. */
+  slashes?: boolean | { title?: string; intro?: string };
   /** /glossary/: terms from the `glossary` collection. Off when left out. */
   glossary?: { title?: string; intro?: string };
   /** A 1200×630 share image for every post, page and note, made at build time. Off when left out. */

@@ -12,6 +12,7 @@ import { href } from '../utils.ts';
       {config.footerNote && <span class="muted">{config.footerNote}</span>}
     </div>
     <nav aria-label="Footer">
+      {config.slashes && <a href={href('/slashes/')}>All pages</a>}
       <a href={href('/rss.xml')}>RSS</a>
       {config.privacy && <a href={href('/privacy/')}>Privacy</a>}
       {(config.social ?? []).map((s) => <a href={href(s.href)}>{s.label}</a>)}
