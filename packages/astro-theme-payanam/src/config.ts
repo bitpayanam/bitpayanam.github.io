@@ -173,6 +173,18 @@ export interface PayanamConfig {
    * public/favicon.svg on the light browser colour (white without one). Default false.
    */
   touchIcon?: boolean;
+  /** Search-engine housekeeping. Each part is off when left out. */
+  seo?: {
+    /** Serve /robots.txt that lets every crawler in and names the sitemap. Leave off if public/robots.txt exists. */
+    robots?: boolean;
+    /**
+     * Tag pages with fewer of your own posts than this ask search engines not to index them (and leave the sitemap):
+     * a tag page with one post only repeats that post's listing. Readers still reach them from posts and /tags/.
+     */
+    tagMinPosts?: number;
+    /** Leave the site name out of titles that would run past 60 characters, where search results cut them. */
+    shortTitles?: boolean;
+  };
   /**
    * How far through a post's text the reader is (from its first line at the top of the screen to its last line at the
    * bottom): a thin line at the top of the screen; where the contents list sits beside the post, its rule fills instead

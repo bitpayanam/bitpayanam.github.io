@@ -1,5 +1,6 @@
 ---
 // SPDX-License-Identifier: MIT
+import config from 'virtual:payanam/config';
 import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
 import { getAllPosts, href, tagSlug, type Post } from '../../utils.ts';
@@ -23,9 +24,14 @@ interface Props {
   posts: Post[];
 }
 const { name, posts } = Astro.props;
+const own = posts.filter((p) => !p.data.demo);
+const thin = own.length > 0 && own.length < (config.seo?.tagMinPosts ?? 0);
+const listed = (own.length ? own : posts).map((p) => p.data.title);
+const count = `${listed.length} ${listed.length === 1 ? 'post' : 'posts'} tagged ${name}`;
+const description = `${count}: ${listed.join('; ')}`.replace(/^(.{0,150})(\s.*)?$/s, (m, a, b) => (b ? `${a.replace(/[;,:]?$/, '')}…` : /[.?!]$/.test(a) ? a : `${a}.`));
 ---
 
-<Base demo={posts.length > 0 && posts.every((p) => p.data.demo)} title={`Tag: ${name}`} description={`Posts tagged ${name}.`}>
+<Base demo={posts.length > 0 && posts.every((p) => p.data.demo)} noindex={thin} title={`Tag: ${name}`} description={description}>
   <div class="wrap page"><div style="max-width:56rem">
     <p class="meta"><a href={href('/tags/')}>All tags</a></p>
     <h1 style="margin:0.5rem 0 1.5rem">{name}</h1>

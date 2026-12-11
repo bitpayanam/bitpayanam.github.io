@@ -57,7 +57,8 @@ const jsonLd = !sd
     : isHome
       ? { '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, url: abs('/'), description: config.description, inLanguage: config.lang ?? 'en', publisher: person, author: person }
       : undefined;
-const pageTitle = title ? `${title} · ${config.title}` : config.title;
+const withName = title ? `${title} · ${config.title}` : config.title;
+const pageTitle = title && config.seo?.shortTitles && withName.length > 60 ? title : withName;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const { locale, alternates = [] } = Astro.props;
 const lang = locale ?? config.lang ?? 'en';

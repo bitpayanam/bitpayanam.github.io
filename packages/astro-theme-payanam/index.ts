@@ -30,6 +30,7 @@ const ROUTES: Record<string, string> = {
 function featureRoutes(config: PayanamConfig): Record<string, string> {
   const r: Record<string, string> = {};
   if (config.privacy) r['/privacy'] = 'privacy.astro';
+  if (config.seo?.robots) r['/robots.txt'] = 'robots.txt.ts';
   if (config.newsletter) r['/newsletter/thanks'] = 'newsletter/thanks.astro';
   if (config.links) r['/links'] = 'links.astro';
   if (config.projects) {
