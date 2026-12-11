@@ -93,6 +93,22 @@ export interface PayanamConfig {
   mark?: 'circle' | 'diamond';
   /** Links shown in the footer. */
   social?: Link[];
+  /**
+   * A fuller footer: the site's name and one line about it, columns of links, and a bottom line with the licence,
+   * when the site was last built and a way back to the top. Off when left out: one line of links.
+   */
+  footer?: {
+    /** One line under the site's name. Default: `description`; "" hides it. */
+    about?: string;
+    /** Columns of links. Default: "Read" (the menu, and All pages when `slashes` is on) and "Follow" (RSS and `social`). */
+    columns?: { title: string; links: Link[] }[];
+    /** "Updated <date the site was built>" in the bottom line. */
+    updated?: boolean;
+    /** Address of a page about how the site is made, linked in the bottom line. */
+    colophon?: string;
+    /** A row of small dots across the top of the footer. */
+    dots?: boolean;
+  };
   /** Licence line in the footer, e.g. "Code MIT · Words CC BY 4.0". */
   licenseNote?: string;
   /** Extra footer line, e.g. "Views are my own". */

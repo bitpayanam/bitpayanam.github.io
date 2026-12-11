@@ -33,6 +33,8 @@ const config: PayanamConfig = {
   },
   currentStop: { text: 'Reading sensor data over I2C', href: '/now/' },
   social: [{ label: 'GitHub', href: 'https://github.com/' }],
+  // A fuller footer: one line about the site, columns of links (from the menu and `social`), the build date.
+  footer: { updated: true },
   licenseNote: 'Code MIT · Words CC BY 4.0',
   search: { dialog: true },
   // A Share button on posts: under the title and at the end.

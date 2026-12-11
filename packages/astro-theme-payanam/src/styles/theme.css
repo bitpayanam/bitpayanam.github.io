@@ -236,6 +236,27 @@
   .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 2rem; }
   .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
   .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text); }
+  /* The fuller footer (option footer). */
+  .footer-full .wrap { display: block; padding-block: 2rem 1rem; }
+  .footer-dots { display: flex; justify-content: space-between; gap: 0.6rem; margin-bottom: 1.75rem; overflow: hidden; }
+  .footer-dots span { flex: none; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); opacity: 0.55; }
+  .footer-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1.5rem 2rem; }
+  .footer-brand { gap: 0.6rem; text-decoration: none; }
+  .footer-brand strong { display: block; }
+  .footer-mark { display: inline-flex; width: 1.75rem; height: 1.75rem; flex: none; }
+  .footer-mark svg { width: 100%; height: 100%; }
+  .footer-tagline { display: block; font-size: 0.8rem; color: var(--muted); }
+  .footer-about p { margin: 0.5rem 0 0; max-width: 32rem; line-height: 1.5; }
+  .footer-full nav.footer-col { display: block; }
+  .footer-col h2 { margin: 0 0 0.3rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .footer-col ul { list-style: none; margin: 0; padding: 0; }
+  .footer-full .footer-col a { min-height: 2rem; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .footer-full .footer-col a:hover { color: var(--accent); text-decoration-color: currentColor; }
+  .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; margin-top: 1.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); }
+  .footer-bottom p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+  .footer-bottom a { color: var(--muted); }
+  @media (pointer: coarse) { .footer-full .footer-col a { min-height: 44px; } }
+  @media (max-width: 40rem) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-about { grid-column: 1 / -1; } }
   /* Breadcrumb links: a 44 px tap area around the small text, without moving anything. */
   nav[aria-label='Breadcrumb'] a { position: relative; }
   nav[aria-label='Breadcrumb'] a::after { content: ''; position: absolute; inset: -0.7rem -0.35rem; }

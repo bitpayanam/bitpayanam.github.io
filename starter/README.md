@@ -64,6 +64,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | Questions to check yourself at the end of a post, answers folded | `checkYourself` | `check:` in a post, e.g. `uart-line-by-line.md` |
 | A post's left margin: its path or series with "you are here", and Read next | `postRail` | `src/content/paths/`, tags |
 | Every page in one list at /slashes/, linked from the footer | `slashes` | `src/content/pages/` |
+| A fuller footer: one line about the site, columns of links, the build date | `footer` | menu and `social` in `site.config.ts` |
 | Author name in the date line, per post | `author` in a post's front matter | `a-long-read.md` |
 | Cover picture under the title, per post (also its share image) | `cover` in a post's front matter | `a-long-read.md` |
 | Contents list beside posts centred in the window (wide screens) | `tocRail` | posts with 3+ headings |
