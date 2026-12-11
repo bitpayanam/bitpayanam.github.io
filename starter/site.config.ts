@@ -42,6 +42,7 @@ const config: PayanamConfig = {
   toTop: true,
   browserColors: { light: '#ffffff', dark: '#111418' },
   touchIcon: true,
+  seo: { robots: true, tagMinPosts: 2, shortTitles: true },
   readingProgress: true,
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,

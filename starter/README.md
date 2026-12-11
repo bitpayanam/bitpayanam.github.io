@@ -60,6 +60,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | Share button on posts (share sheet on phones, copy link elsewhere) | `share` | every post |
 | Browser bar in the page's colours on phones | `browserColors` | every page |
 | Home-screen icon drawn from `public/favicon.svg` | `touchIcon` | every page |
+| robots.txt, thin tag pages kept out of search engines, short titles | `seo` | `/robots.txt`, any tag with one post |
 | Back to top button once the reader scrolls down | `toTop` | any long page, e.g. `a-long-read.md` |
 | Reading progress on posts (a line at the top, or the contents list's rule beside the post) | `readingProgress` | `a-long-read.md` |
 | Link icon on each section heading, to copy a link to one section | `markdown.headingLinks` | `a-long-read.md` |
