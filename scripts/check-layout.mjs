@@ -158,6 +158,27 @@ const inspect = async (mobile) => {
       if (s.left < g.right - 1 || s.top >= g.bottom) out.push('Share drops below the date');
     }
   }
+  // 8. Back to top: hidden at the top of the page, shown (and 44 px) once the reader is two screens down,
+  //    clear of the contents list it sits under on wide screens.
+  const top = document.querySelector('.to-top');
+  if (top && CSS.supports('animation-timeline: scroll()')) {
+    const shown = () => getComputedStyle(top).visibility === 'visible' && +getComputedStyle(top).opacity > 0.5;
+    const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    scrollTo(0, 0); await settle();
+    if (shown()) out.push('Back to top shows at the top of the page');
+    if (document.documentElement.scrollHeight - vh > 2 * vh) {
+      scrollTo(0, 2 * vh); await settle();
+      const r = top.getBoundingClientRect();
+      if (!shown()) out.push('Back to top missing two screens down');
+      else if (r.right > vw || r.bottom > vh || (mobile && (r.width < 44 || r.height < 44))) out.push(`Back to top off screen or too small (${Math.round(r.width)}×${Math.round(r.height)})`);
+      const list = document.querySelector('.toc');
+      if (list && visible(list)) {
+        const l = list.getBoundingClientRect();
+        if (l.bottom > r.top && l.top < r.bottom && l.left < r.right && l.right > r.left) out.push('Back to top covers the contents list');
+      }
+      scrollTo(0, 0); await settle();
+    }
+  }
   return out;
 };
 
