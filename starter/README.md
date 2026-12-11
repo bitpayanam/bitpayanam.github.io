@@ -58,6 +58,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | --- | --- | --- |
 | Search (Ctrl/⌘ K) | `search` | built from every page |
 | Share button on posts (share sheet on phones, copy link elsewhere) | `share` | every post |
+| Back to top button once the reader scrolls down | `toTop` | any long page, e.g. `a-long-read.md` |
 | Home page side columns: what you are doing now, the path you are on, projects on the bench, a year of writing, questions you are chasing, a term of the week | `homeRails` | `pages/now.md` (its first list), `src/content/paths/`, `src/content/projects/`, `questions.yaml`, `glossary.yaml` |
 | Home page stream as a journey log: posts, today I learned and notes by month | `homeLog` | your posts, `src/content/til/`, `src/content/notes/` |
 | How sure a post is: exploring, tested or settled, above the title | `confidence` | `confidence:` in a post, e.g. `uart-line-by-line.md` |

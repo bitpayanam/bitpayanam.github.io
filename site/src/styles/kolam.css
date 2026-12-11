@@ -87,6 +87,13 @@
 /* Home page side columns, journey log and a post's left margin: loops in the logo's green round clay pulli dots, as on the learning paths. */
 :is(.rail, .log-mark, .post-rail) .ring { stroke: var(--ok); }
 :is(.rail, .log-mark, .post-rail) .dot { fill: var(--accent); }
+/* Back to top: the arrow in clay over a green pulli dot, as in the logo. */
+.to-top { color: var(--accent); }
+.to-top::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ok); }
+
+/* Questions I'm chasing: a dashed diamond while open (like a planned stop), the logo's loop and pulli dot once answered. */
+.rail-questions li::before { border-radius: 2px; border-style: dashed; transform: rotate(45deg); }
+.rail-questions li.is-answered::before { border: 1.5px solid var(--ok); background: radial-gradient(circle, var(--accent) 0 28%, transparent 32%); }
 
 /* Footer: a row of clay pulli dots, as in the logo. */
 .footer-dots span { background: var(--accent); opacity: 0.6; }

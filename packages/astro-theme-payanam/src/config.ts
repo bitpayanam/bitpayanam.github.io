@@ -159,6 +159,11 @@ export interface PayanamConfig {
    */
   share?: boolean;
   /**
+   * A round "Back to top" button at the bottom right, shown once the reader has scrolled about a screen.
+   * CSS only, no script: browsers without scroll-driven animations leave it out. Default false.
+   */
+  toTop?: boolean;
+  /**
    * Where the contents list beside a post sits on wide screens while it follows the reader:
    * "top" of the window, or "centre", held at the height that centres its longest state, so it does
    * not move as sections open. Without JavaScript it stays at the top. Default "top".

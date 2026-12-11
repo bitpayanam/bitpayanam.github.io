@@ -79,6 +79,7 @@ const config: PayanamConfig = {
   search: { dialog: true },
   // A Share button on posts: under the title and at the end.
   share: true,
+  toTop: true,
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,
   checkYourself: true,

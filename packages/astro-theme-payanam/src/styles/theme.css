@@ -68,6 +68,23 @@
   .visually-hidden, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .skip-link { position: absolute; left: 1rem; top: -4rem; padding: 0.5rem 1rem; background: var(--text); color: var(--bg); border-radius: 8px; z-index: 10; }
   .skip-link:focus { top: 1rem; }
+  /* Back to top (option toTop): appears between one and 1.3 screens down; hidden on pages that do not scroll. CSS only; without scroll-driven animations it stays out. */
+  .to-top { display: none; }
+  @supports (animation-timeline: scroll()) {
+    .to-top { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 20; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); box-shadow: 0 2px 10px color-mix(in srgb, var(--text) 14%, transparent); opacity: 0; visibility: hidden; animation: to-top-in linear both; }
+    /* A rule of its own, so the minifier cannot fold the timeline into the animation shorthand, where browsers drop it. */
+    :root .to-top { animation-timeline: scroll(root); animation-range: 100vh 130vh; }
+    .to-top:hover { color: var(--accent); border-color: var(--accent); }
+    /* Beside a post on wide screens it sits at the bottom of the screen under the contents list, centred on it,
+       where the pointer already is; elsewhere (and in windows under 45em tall, where the list fills the height) at the bottom right. */
+    @supports (anchor-name: --a) {
+      @media (min-width: 80em) and (min-height: 45em) {
+        .post-layout > .toc-rail .toc { anchor-name: --payanam-toc; }
+        :root:has(.post-layout > .toc-rail .toc) .to-top { position-anchor: --payanam-toc; left: calc(anchor(center) - 1.375rem); right: auto; }
+      }
+    }
+    @keyframes to-top-in { from { opacity: 0; visibility: hidden; translate: 0 0.5rem; } to { opacity: 1; visibility: visible; translate: 0 0; } }
+  }
   @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
   }
@@ -358,7 +375,11 @@
   .rail .dot { fill: var(--muted); }
   .rail .planned { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 2.5; }
   .rail-questions { gap: 0.55rem; }
-  .rail-questions li { display: grid; gap: 0.1rem; }
+  /* Each question has a small open ring in front, filled once a post answers it. */
+  .rail-questions li { display: grid; grid-template-columns: 0.75rem minmax(0, 1fr); column-gap: 0.55rem; row-gap: 0.1rem; }
+  .rail-questions li > * { grid-column: 2; }
+  .rail-questions li::before { content: ''; grid-column: 1; grid-row: 1; justify-self: center; box-sizing: border-box; width: 0.55rem; height: 0.55rem; margin-top: calc(0.675em - 0.275rem); border: 1.5px solid var(--muted); border-radius: 50%; }
+  .rail-questions li.is-answered::before { border-color: var(--ok); background: var(--ok); }
   .rail-q { color: var(--text); }
   .rail-questions .is-answered .rail-q { color: var(--muted); }
   .rail-answer { font-size: 0.85rem; color: var(--ok) !important; }
@@ -377,7 +398,7 @@
   .rail .milestone { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 2 2; }
   @media (pointer: coarse) {
     .rail-list a, .rail-lead a, .rail-title a { display: inline-flex; align-items: center; min-height: 44px; }
-    .rail-list { gap: 0; }
+    .rail-list:not(.rail-questions) { gap: 0; }
   }
   @media (max-width: 79.9375em) {
     .rail-wide-only { display: none !important; }
@@ -730,7 +751,7 @@
 }
 
 @media print {
-  .site-header, .site-footer, .toc-rail, .newsletter, .no-print { display: none !important; }
+  .site-header, .site-footer, .toc-rail, .newsletter, .to-top, .no-print { display: none !important; }
   .prose a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.85em; }
 }
 
