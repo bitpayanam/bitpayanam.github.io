@@ -1,7 +1,9 @@
 ---
 title: 'AUTOSAR and UDS Learning Resources for Beginners'
+description: 'Free videos for learning AUTOSAR, from the basics to the COM and diagnostics stacks, and where to start with UDS.'
 date: 2024-10-21
 tags: [autosar, uds, automotive, useful-links]
+author: true
 ---
 
 ## AUTOSAR Online Videos for Beginners

@@ -1,0 +1,61 @@
+# Terms used on this site, in plain words. Link to one from a post with /glossary/#<term-in-lower-case-with-dashes>.
+- term: AUTOSAR
+  abbr: AUTomotive Open System ARchitecture
+  definition: A partnership of carmakers and suppliers, and the standards it publishes for the software architecture of ECUs.
+  see: [ECU, Com, Dcm]
+- term: ECU
+  abbr: electronic control unit
+  definition: One of the embedded computers in a vehicle, each running the software for its part of the car.
+  see: [AUTOSAR, SDV]
+- term: SDV
+  abbr: software-defined vehicle
+  definition: A vehicle whose features are defined and updated mainly in software, running on fewer, more central computers.
+  see: [ECU]
+- term: Com
+  definition: The AUTOSAR module that packs signals from the application into I-PDUs to send, and unpacks the I-PDUs it receives back into signals.
+  see: [I-PDU, PduR]
+- term: I-PDU
+  abbr: interaction layer protocol data unit
+  definition: A block of data made of one or more signals, which Com hands down the communication stack to be sent.
+  see: [Com, PduR]
+- term: PduR
+  abbr: PDU Router
+  definition: The AUTOSAR module that passes PDUs between the upper modules, such as Com and Dcm, and the bus interfaces, such as CanIf.
+  see: [Com, CanIf]
+- term: CanIf
+  abbr: CAN Interface
+  definition: The AUTOSAR module between the PDU Router and the CAN driver, so the layers above do not depend on the CAN controller hardware.
+  see: [PduR]
+- term: Dcm
+  abbr: Diagnostic Communication Manager
+  definition: The AUTOSAR module that receives diagnostic requests from a tester, such as UDS and OBD services, and sends the responses.
+  see: [UDS, DTC]
+- term: UDS
+  abbr: Unified Diagnostic Services
+  definition: The diagnostic protocol of ISO 14229, which a tester uses to read data and fault codes from an ECU, run routines and reprogram it.
+  see: [Dcm, DTC]
+- term: DTC
+  abbr: diagnostic trouble code
+  definition: A code an ECU stores when it detects a fault, which a tester can read and clear over diagnostics.
+  see: [UDS]
+- term: cross-compiler
+  definition: A compiler that runs on one architecture, the host (for example x86_64), and builds programs for another, the target (for example ARM64).
+  see: [QEMU]
+- term: QEMU
+  definition: An open-source machine emulator and virtualiser; it can run an ARM64 system on an x86_64 computer.
+  see: [Cross-compiler, initramfs]
+- term: initramfs
+  definition: A cpio archive the kernel unpacks into memory at boot and uses as its first root filesystem.
+  see: [devtmpfs, BusyBox]
+- term: devtmpfs
+  definition: A filesystem the kernel fills with device nodes for the devices it knows, usually mounted at /dev.
+  see: [initramfs]
+- term: BusyBox
+  definition: A single small executable that provides many common Unix tools, such as sh, ls and mount, often used as the userland of small Linux systems.
+  see: [initramfs]
+- term: no_std
+  definition: A Rust crate attribute (#![no_std]) for code that runs without the standard library, using only the core library; common on microcontrollers.
+  see: [Ownership]
+- term: Ownership
+  definition: Rust's rule that every value has one owner and is dropped when its owner goes out of scope; with borrowing, it is checked at compile time.
+  see: [no_std]

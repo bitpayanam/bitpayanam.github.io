@@ -1,10 +1,25 @@
 ---
 title: 'Building an ARM64 Linux System with BusyBox and QEMU'
+description: 'Build a Linux kernel and a static BusyBox userland for ARM64, pack them into an initramfs and boot them in QEMU, with GDB alongside.'
 date: 2026-03-06
 tags: [linux, arm64, kernel, qemu, embedded, busybox]
 series: 'arm64-linux-lab'
 seriesTitle: 'ARM64 Linux Lab'
 seriesOrder: 2
+author: true
+cover:
+  src: ./images/arm64-lab-stack.png
+  alt: 'The layers of the ARM64 Linux Lab, bottom to top: your laptop, a Docker container with the cross toolchain, the QEMU virt machine, the Linux kernel and the initramfs with BusyBox; the top three are highlighted.'
+confidence: tested
+check:
+  - q: 'Why does BusyBox need `CONFIG_STATIC=y` here?'
+    a: 'So the BusyBox executable does not rely on shared C libraries at runtime: the initramfs carries none.'
+  - q: 'When the kernel boots from an initramfs, what does it look for to start user space?'
+    a: 'An executable named `/init`. If it is not marked executable, the kernel panics.'
+  - q: 'Booting from an initramfs, who mounts devtmpfs on `/dev`?'
+    a: 'The `/init` script, with `mount -t devtmpfs devtmpfs /dev`. The kernel''s automount option does not apply to an initramfs.'
+  - q: 'What do QEMU''s `-s` and `-S` flags do?'
+    a: '`-s` is shorthand for `-gdb tcp::1234`, QEMU listens for GDB on TCP port 1234; `-S` keeps the guest from starting until GDB tells it to continue.'
 ---
 
 Exploring core embedded concepts often starts by building a functional operating system from the ground up. This guide details a **clean, architecturally correct Linux ARM64 bring-up flow** from scratch. 

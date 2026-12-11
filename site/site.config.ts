@@ -48,7 +48,13 @@ const config: PayanamConfig = {
     { label: 'About', href: '/about/' },
     { label: 'Now', href: '/now/' },
   ],
-  // hero: { title: '…', text: '…' },  // empty until you write it
+  hero: {
+    kicker: 'Learning in public',
+    title: 'Every bit has a story. Every journey has a lesson.',
+    text: 'What I learn about automotive software, written down one bit at a time.',
+    primary: { label: 'Start reading', href: '/posts/' },
+    secondary: { label: 'What I am on now', href: '/now/' },
+  },
   // currentStop: { text: 'What you are working on now', href: '/now/' },
   social: [
     { label: 'GitHub', href: 'https://github.com/bitpayanam' },
@@ -56,6 +62,16 @@ const config: PayanamConfig = {
   ],
   licenseNote: 'Code MIT · Words CC BY 4.0 · Views are my own',
   footerNote: 'Independent personal site. Names mentioned belong to their owners.',
+  // The fuller footer: one line about the site, three columns of links, when it was last built.
+  footer: {
+    columns: [
+      { title: 'Read', links: [{ label: 'Posts', href: '/posts/' }, { label: 'Tags', href: '/tags/' }, { label: 'Glossary', href: '/glossary/' }, { label: 'All pages', href: '/slashes/' }] },
+      { title: 'About', links: [{ label: 'About', href: '/about/' }, { label: 'Now', href: '/now/' }, { label: 'Skills', href: '/skills/' }] },
+      { title: 'Follow', links: [{ label: 'RSS feed', href: '/rss.xml' }, { label: 'GitHub', href: 'https://github.com/bitpayanam' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' }, { label: 'YouTube', href: 'https://www.youtube.com/@bitpayanam' }] },
+    ],
+    updated: true,
+    dots: true,
+  },
   editBaseUrl: 'https://github.com/bitpayanam/bitpayanam.github.io/edit/site/site/',
   // Google Search Console ownership check (public value, safe to commit).
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
@@ -95,6 +111,8 @@ const config: PayanamConfig = {
     youtube: true,
     // [[wikilinks]] between garden notes (on with the demo notes).
     wikilinks: DEMO,
+    // The first mention of a glossary term in a page links to it, with its definition on hover or focus.
+    glossaryTerms: true,
   },
   ...demoSections,
   // Switch on after the stars clean-up; notes go in src/content/links.yaml. Add { label: 'Links', href: '/links/' } to nav.
@@ -110,7 +128,7 @@ const config: PayanamConfig = {
   // Page slots: Uses and Colophon are pages (src/content/pages/, draft until written); these three are collections:
   // til: { title: 'Today I learned' },
   // journey: { title: 'Journey' },
-  // glossary: { title: 'Glossary' },
+  glossary: { title: 'Glossary' },
   // notes: { title: 'Notes', stageIcons: { seed: seedSvg, growing: growingSvg, settled: settledSvg } },
   // Turn these on when the accounts exist:
   // Kit form: open the form in Kit, choose Embed → HTML and copy the form's action URL.

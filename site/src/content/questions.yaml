@@ -1,0 +1,9 @@
+# What I am trying to find out. Add `answer: <post id>` once a post answers one; `asked` is the date it came up.
+- question: How does a signal travel from the application through Com, PduR and CanIf down to the CAN driver, and back?
+  asked: 2026-12-10
+- question: How does a CAN frame reach a program in user space through Linux SocketCAN?
+  asked: 2026-12-10
+- question: What does the smallest useful UDS server on a microcontroller look like?
+  asked: 2026-12-10
+- question: Why must /init mount devtmpfs itself when the kernel boots from an initramfs?
+  answer: arm64-qemu-busybox-setup

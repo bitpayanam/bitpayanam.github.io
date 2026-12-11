@@ -1,7 +1,17 @@
 ---
 title: 'Why Rust?'
+description: 'Memory safety without a garbage collector, data-race-free concurrency and C-like speed: why Rust is worth learning for embedded and automotive work.'
 date: 2025-04-09
 tags: [rust, safety-critical]
+author: true
+confidence: exploring
+check:
+  - q: 'What prevents data races in safe Rust, at compile time?'
+    a: 'The ownership and borrowing rules, the same ones that give memory safety.'
+  - q: 'Where do Rust''s safety guarantees stop?'
+    a: 'At `unsafe` blocks: code there, such as hardware register access or FFI, is checked by the programmer, not the compiler.'
+  - q: 'What lets Rust run without the standard library?'
+    a: 'The `no_std` feature.'
 ---
 
 Rust is a modern systems programming language focused on safety, speed, and concurrency. For developers coming from C or C++, Rust offers compelling advantages while tackling similar problem domains.

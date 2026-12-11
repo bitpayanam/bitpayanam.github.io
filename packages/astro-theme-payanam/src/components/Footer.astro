@@ -2,8 +2,53 @@
 // SPDX-License-Identifier: MIT
 import config from 'virtual:payanam/config';
 import { href } from '../utils.ts';
+
+// The fuller footer (option `footer`); without it, one line of links as before.
+const f = config.footer;
+const columns = f?.columns ?? [
+  { title: 'Read', links: [...config.nav, ...(config.slashes ? [{ label: 'All pages', href: '/slashes/' }] : [])] },
+  { title: 'Follow', links: [{ label: 'RSS feed', href: '/rss.xml' }, ...(config.social ?? [])] },
+];
+const about = f?.about ?? config.description;
+const built = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const external = (u: string) => /^https?:/.test(u);
+const neutralMark =
+  '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="14" r="3.5" fill="var(--accent)"/></svg>';
 ---
 
+{f ? (
+<footer class="site-footer footer-full">
+  <div class="wrap">
+    {f.dots && <div class="footer-dots" aria-hidden="true">{Array.from({ length: 24 }, () => <span></span>)}</div>}
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="footer-brand" href={href('/')}>
+          <span class="footer-mark" aria-hidden="true"><Fragment set:html={config.logoSvg ?? neutralMark} /></span>
+          <span><strong>{config.title}</strong>{config.tagline && <span class="footer-tagline">{config.tagline}</span>}</span>
+        </a>
+        {about && <p class="muted">{about}</p>}
+      </div>
+      {columns.map((c) => (
+        <nav class="footer-col" aria-label={c.title}>
+          <h2>{c.title}</h2>
+          <ul>
+            {c.links.map((l) => <li><a href={external(l.href) ? l.href : href(l.href)} rel={external(l.href) ? 'me noopener' : undefined}>{l.label}</a></li>)}
+          </ul>
+        </nav>
+      ))}
+    </div>
+    <div class="footer-bottom">
+      <p>{[config.licenseNote, config.footerNote].filter(Boolean).join(' · ')}</p>
+      <p>
+        {f.updated && <span>Updated <time datetime={new Date().toISOString().slice(0, 10)}>{built}</time></span>}
+        {f.colophon && <a href={href(f.colophon)}>How this site is made</a>}
+        {config.privacy && <a href={href('/privacy/')}>Privacy</a>}
+        <a href="#main">Back to top ↑</a>
+      </p>
+    </div>
+  </div>
+</footer>
+) : (
 <footer class="site-footer">
   <div class="wrap">
     <div class="stack" style="--gap:0.35rem">
@@ -19,3 +64,4 @@ import { href } from '../utils.ts';
     </nav>
   </div>
 </footer>
+)}

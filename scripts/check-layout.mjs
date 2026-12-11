@@ -1,9 +1,10 @@
 // Loads every page of a built site in Chrome at phone, tablet, laptop and wide-screen sizes and checks the layout.
 // Usage: node scripts/check-layout.mjs <dist> [base] [--quick] [--shots <dir>]
 //   base     the site's base path, e.g. /My-Blog (default none)
-//   --quick  five sizes instead of all of them
+//   --quick  eight sizes instead of all of them (one with larger browser text)
 //   --shots  also save a screenshot of each page type at each size
 //   --only   check only the pages whose path contains this text, e.g. --only /posts/
+//   --wide-font  draw text in DejaVu Sans, as GitHub's runner does (wider than phone fonts), to see CI failures locally
 // Needs Chrome: CHROME_PATH, else /usr/bin/google-chrome, else the installed "chrome" channel.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
@@ -17,6 +18,7 @@ const base = (args.find((a) => a.startsWith('/') && !flagValues.has(a)) ?? '').r
 const quick = args.includes('--quick');
 const shotsAt = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : undefined;
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined;
+const wideFont = args.includes('--wide-font');
 
 // Screen sizes in CSS pixels (width × height), from the smallest phones in use to ultrawide monitors and split screens.
 const SIZES = [
@@ -29,8 +31,11 @@ const SIZES = [
   // Split screens (a browser's split view, or windows snapped side by side or one above the other), browser bars taken off.
   ['split-side-1536', 760, 650, false], ['split-side-1920', 952, 940, false], ['split-third-ultrawide', 1140, 1300, false],
   ['split-stacked-1536', 1536, 300, false], ['split-stacked-1920', 1920, 420, false], ['split-quarter-1920', 952, 420, false],
+  // Larger browser text (the reader's own setting; 16 px is the default): 150 % on a laptop, 125 % on a wide screen and
+  // 200 % on a phone (WCAG 1.4.4). Breakpoints are in em, so the side columns must wait for room at these sizes.
+  ['text-150-laptop', 1280, 800, false, 24], ['text-125-1536', 1536, 900, false, 20], ['text-200-phone', 390, 844, true, 32],
 ];
-const QUICK = new Set(['phone-small', 'phone-390', 'tablet-portrait', 'laptop-scaled', 'desktop-1920', 'split-side-1536', 'split-stacked-1536']);
+const QUICK = new Set(['phone-small', 'phone-390', 'tablet-portrait', 'laptop-scaled', 'desktop-1920', 'split-side-1536', 'split-stacked-1536', 'text-150-laptop']);
 const sizes = quick ? SIZES.filter(([n]) => QUICK.has(n)) : SIZES;
 
 // Every built page, as a URL path.
@@ -87,7 +92,9 @@ const inspect = async (mobile) => {
     if (vw >= 320 && visible(el) && el.scrollWidth > el.clientWidth + 1) out.push(`site name cut short: ${name(el)}`);
   }
   const header = document.querySelector('.site-header');
-  if (header && header.getBoundingClientRect().height > 140) out.push(`header is ${Math.round(header.getBoundingClientRect().height)}px tall`);
+  // 140 px at the default text size; a reader who enlarges text gets a proportionally taller header.
+  const textScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+  if (header && header.getBoundingClientRect().height > 140 * Math.max(1, textScale)) out.push(`header is ${Math.round(header.getBoundingClientRect().height)}px tall`);
   // 4. Pictures fit their column.
   for (const img of document.querySelectorAll('main img')) {
     const p = img.parentElement.getBoundingClientRect(), r = img.getBoundingClientRect();
@@ -159,11 +166,14 @@ const typeOf = (p) => p.replace(base, '').split('/').filter(Boolean)[0] ?? 'home
 const shot = new Set();
 let n = 0;
 const t0 = Date.now();
-for (const [label, w, h, mobile] of sizes) {
+for (const [label, w, h, mobile, textPx] of sizes) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile && w < 800, hasTouch: mobile });
   const page = await ctx.newPage();
+  // The browser's default text size, as a reader would set it.
+  if (textPx) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: textPx, fixed: Math.round(textPx * 0.8125) } });
   for (const p of pages) {
     await page.goto(origin + p, { waitUntil: 'load' });
+    if (wideFont) await page.addStyleTag({ content: ':root:root { --font: "DejaVu Sans", sans-serif; }' });
     await page.waitForTimeout(60);
     for (const msg of await page.evaluate(inspect, mobile)) problems.push(`${label} ${w}×${h}  ${p}  ${msg}`);
     n++;
