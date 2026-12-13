@@ -17,6 +17,7 @@ const config: PayanamConfig = {
   navMore: [
     { label: 'Tags', href: '/tags/' },
     { label: 'Links', href: '/links/' },
+    { label: 'Skills', href: '/skills/' },
     { label: 'Now', href: '/now/' },
     { label: 'Today I learned', href: '/til/' },
     { label: 'Journey', href: '/journey/' },
@@ -70,6 +71,13 @@ const config: PayanamConfig = {
   glossary: {},
   notes: { intro: 'Short notes that link to each other and grow over time.' },
   links: { title: 'Useful links', intro: 'Tools and references I keep coming back to.' },
+  // Agent skills: one folder per skill with a SKILL.md, in src/content/skills/ (or a clone of your skills repository).
+  skills: {
+    intro: 'Skills I wrote for AI coding agents: what each one does, and how to install it.',
+    stages: ['Learn', 'Build', 'Check', 'Share'],
+    install: [{ label: 'skills CLI', all: 'npx skills add your-name/skills', one: 'npx skills add your-name/skills --skill {name}' }],
+    worksWith: ['Claude Code', 'GitHub Copilot', 'OpenAI Codex', 'Cursor'],
+  },
   // editBaseUrl: 'https://github.com/you/your-repo/edit/main/',
   // newsletter: { action: 'https://app.kit.com/forms/123/subscriptions', pitch: 'One email a month.', provider: { label: 'Kit', href: 'https://kit.com/privacy' } },
   // analytics: { goatcounter: 'your-code' },

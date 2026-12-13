@@ -38,6 +38,12 @@ function featureRoutes(config: PayanamConfig): Record<string, string> {
     r[`/${slug}`] = 'projects/index.astro';
     r[`/${slug}/[id]`] = 'projects/[id].astro';
   }
+  if (config.skills) {
+    const slug = config.skills.slug ?? 'skills';
+    r[`/${slug}`] = 'skills/index.astro';
+    r[`/${slug}/[name]`] = 'skills/[name].astro';
+    if (config.skills.zip !== false) r[`/${slug}/[name].zip`] = 'skills/zip.ts';
+  }
   if (config.til) {
     r['/til'] = 'til/index.astro';
     r['/til/[...id]'] = 'til/[...id].astro';

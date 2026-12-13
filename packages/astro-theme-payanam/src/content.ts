@@ -55,6 +55,8 @@ export const postSchema = ({ image }: SchemaContext) => z.object({
       caption: z.string().optional(),
     })
     .optional(),
+  /** Agent skills (their names) this post is about; it is listed on each one's page (option `skills`). */
+  skills: z.array(z.string()).default([]),
   /** How sure the post is (option `confidence`): exploring, tested (tried for real) or settled. */
   confidence: z.enum(['exploring', 'tested', 'settled']).optional(),
   /** Questions to check yourself with at the end (option `checkYourself`); each answer stays folded until opened. */
@@ -136,6 +138,27 @@ export const projectSchema = z.object({
 });
 
 export const projectsLoader = (base = './src/content/projects') => glob({ pattern: '**/*.{md,mdx}', base });
+
+/**
+ * An agent skill: a folder holding a SKILL.md in the open Agent Skills format (name, description, optional license,
+ * compatibility and metadata). The skills pages read these `metadata` keys, all strings, lists separated by ";":
+ * version, status (new, stable, experimental, retired), stage, area, input, output and example.
+ */
+export const skillSchema = z
+  .object({
+    /** Set on entries that come from the demo content (option `demo`). */
+    demo: z.boolean().optional(),
+    name: z.string().regex(/^[a-z0-9-]{1,64}$/, 'name: lowercase letters, digits and hyphens, at most 64'),
+    description: z.string().max(1024),
+    license: z.string().optional(),
+    compatibility: z.string().optional(),
+    metadata: z.record(z.string(), z.coerce.string()).default({}),
+  })
+  .passthrough();
+
+/** One entry per <folder>/SKILL.md under `base`; the entry's id is the folder's name. */
+export const skillsLoader = (base = './src/content/skills') =>
+  glob({ pattern: '*/SKILL.md', base, generateId: ({ entry }) => entry.split('/')[0] });
 
 /** A garden note: short, linked with [[note-id]], tended over time. */
 export const noteSchema = z.object({

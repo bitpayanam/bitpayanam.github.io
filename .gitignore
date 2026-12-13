@@ -5,3 +5,5 @@ dist/
 .env
 .env.*
 *.log
+# Clone of bitpayanam/SKILLS, fetched by site's build (scripts/fetch-skills.mjs)
+site/.skills/

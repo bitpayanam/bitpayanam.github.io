@@ -80,6 +80,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | YouTube videos that load nothing until played | `markdown.youtube` | a YouTube address on its own line |
 | Learning paths | `paths` | `src/content/paths/` |
 | Projects | `projects` | `src/content/projects/` |
+| Agent skills, a card and a page each, with install commands and a .zip | `skills` | `src/content/skills/<name>/SKILL.md` |
 | Linked notes with `[[wikilinks]]` | `notes`, `markdown.wikilinks` | `src/content/notes/` |
 | Today I learned | `til` | `src/content/til/` |
 | Journey timeline, glossary, links | `journey`, `glossary`, `links` | the `.yaml` files in `src/content/` |

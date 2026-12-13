@@ -1,0 +1,124 @@
+---
+// SPDX-License-Identifier: MIT
+// One skill: what it does, what you give it and get back, how to install it, a first request to try, what changed,
+// and the posts about it.
+import Command from '../../components/Command.astro';
+import config from 'virtual:payanam/config';
+import Base from '../../layouts/Base.astro';
+import SkillMark from '../../components/SkillMark.astro';
+import SkillStatus from '../../components/SkillStatus.astro';
+import { href, formatDate, getAllPosts, postUrl } from '../../utils.ts';
+import { getSkills, skillInfo, skillHistory, skillsBase, forSkill, type Skill } from '../../skills.ts';
+
+export async function getStaticPaths() {
+  return (await getSkills()).map((s) => ({ params: { name: s.id }, props: { skill: s } }));
+}
+
+const { skill } = Astro.props as { skill: Skill };
+const opts = config.skills ?? {};
+const name = skill.data.name;
+const info = skillInfo(skill);
+const history = skillHistory(skill.id);
+const install = (opts.install ?? []).filter((m) => m.one);
+const zip = opts.zip !== false && !skill.data.demo;
+const source = opts.sourceUrl ? forSkill(opts.sourceUrl, skill.id) : undefined;
+const posts = (await getAllPosts()).filter((p) => p.data.skills.includes(name));
+const facts = [
+  info.version && `Version ${info.version}`,
+  history[0] && `Updated ${formatDate(history[0].date)}`,
+  [info.stage, ...info.areas.filter((a) => a !== info.stage)].filter(Boolean).join(' · '),
+].filter(Boolean);
+---
+
+<Base demo={skill.data.demo} og={`${skillsBase().slice(1)}/${skill.id}`} title={name} description={skill.data.description}>
+  <article class="prose-wrap page skill-page" data-pagefind-body>
+    <nav aria-label="Breadcrumb" class="meta breadcrumbs" style="margin-bottom:1.25rem" data-pagefind-ignore>
+      <a href={href('/')}>Home</a><span aria-hidden="true">/</span><a href={href(`${skillsBase()}/`)}>{opts.title ?? 'Skills'}</a>
+    </nav>
+    <div class="skill-hero">
+      <SkillMark name={name} size={56} />
+      <h1 class="skill-name">{name}</h1>
+    </div>
+    {(info.status || facts.length > 0) && (
+      <p class="skill-facts meta">
+        <SkillStatus status={info.status} />
+        {facts.map((f) => <span>{f}</span>)}
+      </p>
+    )}
+    <p class="lead">{skill.data.description}</p>
+
+    {(info.input.length > 0 || info.output.length > 0) && (
+      <div class="skill-io" data-pagefind-ignore>
+        {info.input.length > 0 && (
+          <div>
+            <h2 class="skill-section-title">You give it</h2>
+            <ul class="chips" role="list">{info.input.map((x) => <li class="chip chip-static">{x}</li>)}</ul>
+          </div>
+        )}
+        {info.output.length > 0 && (
+          <div>
+            <h2 class="skill-section-title">You get</h2>
+            <ul class="chips" role="list">{info.output.map((x) => <li class="chip chip-static">{x}</li>)}</ul>
+          </div>
+        )}
+      </div>
+    )}
+
+    {(install.length > 0 || zip) && (
+      <section class="skill-section" aria-labelledby="skill-install" data-pagefind-ignore>
+        <h2 id="skill-install">Install</h2>
+        {install.map((m) => (
+          <div class="skill-method">
+            <p class="skill-method-label">{m.label}</p>
+            <Command code={forSkill(m.one!, name)} />
+            {m.note && <p class="meta skill-method-note">{forSkill(m.note, name)}</p>}
+          </div>
+        ))}
+        {zip && (
+          <div class="skill-method">
+            <p class="skill-method-label">As a file</p>
+            <p class="skill-download">
+              <a class="btn" href={href(`${skillsBase()}/${skill.id}.zip`)} download>Download {name}.zip</a>
+              <span class="meta">For apps that take a skill as an upload, such as claude.ai.</span>
+            </p>
+          </div>
+        )}
+      </section>
+    )}
+
+    {info.example && (
+      <section class="skill-section" aria-labelledby="skill-try">
+        <h2 id="skill-try">Try it</h2>
+        <Command code={info.example} />
+      </section>
+    )}
+
+    {history.length > 0 && (
+      <section class="skill-section" aria-labelledby="skill-changes" data-pagefind-ignore>
+        <h2 id="skill-changes">What changed</h2>
+        <ul class="skill-log" role="list">
+          {history.slice(0, 8).map((c) => (
+            <li><time datetime={c.date.toISOString().slice(0, 10)}>{formatDate(c.date)}</time><span>{c.text}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {posts.length > 0 && (
+      <section class="skill-section" aria-labelledby="skill-posts" data-pagefind-ignore>
+        <h2 id="skill-posts">Read more</h2>
+        <ul class="skill-log" role="list">
+          {posts.map((p) => <li><time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time><a href={postUrl(p)}>{p.data.title}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    {(source || (opts.worksWith && opts.worksWith.length > 0)) && (
+      <dl class="project-facts skill-more" data-pagefind-ignore>
+        {opts.worksWith && opts.worksWith.length > 0 && <div><dt>Works with</dt><dd>{opts.worksWith.join(', ')}</dd></div>}
+        {skill.data.license && <div><dt>Licence</dt><dd>{skill.data.license}</dd></div>}
+        {source && <div><dt>Source</dt><dd><a href={source}>SKILL.md and its files</a></dd></div>}
+      </dl>
+    )}
+  </article>
+</Base>
