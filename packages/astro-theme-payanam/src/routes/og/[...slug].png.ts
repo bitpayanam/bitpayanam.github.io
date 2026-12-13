@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
-// /og/<page>.png: a 1200×630 share image for the home page, posts, pages, notes, paths and projects.
+// /og/<page>.png: a 1200×630 share image for the home page, posts, pages, notes, paths, projects and skills.
 import type { APIContext } from 'astro';
 import { getCollection } from 'astro:content';
 import config from 'virtual:payanam/config';
 import { ogPng, type OgCard } from '../../og.ts';
 import { getAllPosts, getPaths, getProjects, projectsBase, formatDate, reservedPageIds, localeOf } from '../../utils.ts';
 import { getNotes, STAGES } from '../../garden.ts';
+import { getSkills, skillsBase } from '../../skills.ts';
 
 export const prerender = true;
 
@@ -36,6 +37,9 @@ export async function getStaticPaths() {
   }
   for (const p of await getProjects()) {
     cards.push({ slug: `${projectsBase().slice(1)}/${p.id}`, card: { title: p.data.title, kicker: config.projects?.title ?? 'Project' } });
+  }
+  for (const s of await getSkills()) {
+    cards.push({ slug: `${skillsBase().slice(1)}/${s.id}`, card: { title: s.data.name, kicker: config.skills?.title ?? 'Skill' } });
   }
   return cards.map(({ slug, card }) => ({ params: { slug }, props: { card } }));
 }

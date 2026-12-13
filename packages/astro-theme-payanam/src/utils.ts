@@ -98,6 +98,7 @@ export function reservedPageIds(): Set<string> {
   if (config.links) ids.add('links');
   if (config.paths) ids.add('paths');
   if (config.projects) ids.add(config.projects.slug ?? 'projects');
+  if (config.skills) ids.add(config.skills.slug ?? 'skills');
   if (config.notes) ids.add('notes');
   if (config.til) ids.add('til');
   if (config.journey) ids.add('journey');

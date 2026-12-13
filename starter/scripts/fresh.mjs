@@ -5,13 +5,13 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 
 const content = join(import.meta.dirname, '..', 'src', 'content');
-const folders = ['posts', 'notes', 'paths', 'projects', 'til'];
+const folders = ['posts', 'notes', 'paths', 'projects', 'til', 'skills'];
 const lists = ['journey.yaml', 'glossary.yaml', 'links.yaml'];
 const pages = { about: 'About', now: 'Now', uses: 'Uses', colophon: 'Colophon' };
 
 if (!process.argv.includes('--yes')) {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await rl.question(`This deletes the demo posts, notes, paths, projects and TIL entries, empties ${lists.join(', ')}\nand leaves the pages with their titles only. Continue? (y/N) `);
+  const answer = await rl.question(`This deletes the demo posts, notes, paths, projects, TIL entries and skills, empties ${lists.join(', ')}\nand leaves the pages with their titles only. Continue? (y/N) `);
   rl.close();
   if (!/^y(es)?$/i.test(answer.trim())) process.exit(0);
 }

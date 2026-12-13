@@ -258,6 +258,32 @@ export interface PayanamConfig {
     /** URL segment, e.g. "lab" for /lab/. Default "projects". */
     slug?: string;
   };
+  /**
+   * /skills/: agent skills, one card each and a page of their own, read from folders that each hold a SKILL.md
+   * (the open Agent Skills format), such as a clone of your skills repository. Off when left out.
+   */
+  skills?: {
+    title?: string;
+    intro?: string;
+    /** URL segment. Default "skills". */
+    slug?: string;
+    /**
+     * The folder holding one folder per skill, from the project root. Default "./src/content/skills". When it sits at
+     * the top of its own git repository (a clone of your skills repository), each skill's page lists what changed,
+     * from that repository's commits ("chore…" commits left out).
+     */
+    source?: string;
+    /** Where a skill's files can be read online; "{name}" stands for the skill. */
+    sourceUrl?: string;
+    /** Ways to install, in order: `all` installs every skill (shown on the index), `one` a single skill ("{name}"). */
+    install?: { label: string; all?: string; one?: string; note?: string }[];
+    /** Stages of work, in order, for `metadata.stage`; once skills sit in two or more, the index can be filtered by them. */
+    stages?: string[];
+    /** Tools the skills work with, named on the index and on each skill's page. */
+    worksWith?: string[];
+    /** A .zip of each skill's folder, for apps that take a skill as an upload. Default true. */
+    zip?: boolean;
+  };
   /** Garden notes from the `notes` collection, at /notes/. Off when left out. */
   notes?: {
     title?: string;

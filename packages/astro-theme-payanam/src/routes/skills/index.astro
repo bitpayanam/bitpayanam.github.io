@@ -1,0 +1,106 @@
+---
+// SPDX-License-Identifier: MIT
+// Agent skills: a card each, a filter by stage of work (once two or more stages have skills), how to install them
+// all, and what changed lately. The filter is plain radio buttons and CSS: no script.
+import Command from '../../components/Command.astro';
+import config from 'virtual:payanam/config';
+import Base from '../../layouts/Base.astro';
+import SkillMark from '../../components/SkillMark.astro';
+import SkillStatus from '../../components/SkillStatus.astro';
+import { href, formatDate } from '../../utils.ts';
+import { getSkills, skillInfo, skillHistory, recentChanges, skillsBase, forSkill } from '../../skills.ts';
+
+const opts = config.skills ?? {};
+const title = opts.title ?? 'Skills';
+const skills = (await getSkills()).map((s) => ({ s, info: skillInfo(s), updated: skillHistory(s.id)[0]?.date }));
+const key = (stage?: string) => (stage ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const order = (opts.stages ?? []).map(key);
+const stages = [...new Map(skills.filter((x) => x.info.stage).map((x) => [key(x.info.stage), x.info.stage!])).entries()]
+  .sort(([a], [b]) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+const filter = stages.length >= 2;
+const filterCss = stages.map(([k], i) => `.skills-index:has(#skill-stage-${i}:checked) .skill-item:not([data-stage="${k}"]){display:none}`).join('');
+const installAll = (opts.install ?? []).filter((m) => m.all);
+const recent = recentChanges(skills.map((x) => x.s));
+const nameOf = new Map(skills.map((x) => [x.s.id, x.s.data.name]));
+---
+
+<Base demo={skills.length > 0 && skills.every((x) => x.s.data.demo)} title={title} description={opts.intro ?? 'Agent skills: what each one does, and how to install it.'}>
+  {filter && <style is:inline set:html={filterCss} />}
+  <div class="wrap page skills-index">
+    <h1>{title}</h1>
+    {opts.intro && <p class="lead" style="margin-top:0.6rem">{opts.intro}</p>}
+    {skills.length === 0 && <p class="muted" style="margin-top:2rem">Nothing here yet.</p>}
+
+    {filter && (
+      <fieldset class="skill-filter">
+        <legend class="sr-only">Show skills for</legend>
+        <input type="radio" name="skill-stage" id="skill-stage-all" checked />
+        <label for="skill-stage-all">All <span class="skill-filter-n">{skills.length}</span></label>
+        {stages.map(([k, label], i) => [
+          <input type="radio" name="skill-stage" id={`skill-stage-${i}`} />,
+          <label for={`skill-stage-${i}`}>{label} <span class="skill-filter-n">{skills.filter((x) => key(x.info.stage) === k).length}</span></label>,
+        ])}
+      </fieldset>
+    )}
+
+    {skills.length > 0 && (
+      <ul class="skill-grid" role="list">
+        {skills.map(({ s, info, updated }) => (
+          <li class="skill-item" data-stage={key(info.stage)}>
+            <a class:list={['card skill-card', info.status === 'retired' && 'is-retired']} href={href(`${skillsBase()}/${s.id}/`)}>
+              <span class="skill-card-top">
+                <SkillMark name={s.data.name} />
+                <span class="skill-card-head">
+                  <span class="skill-name">{s.data.name}</span>
+                  <SkillStatus status={info.status} />
+                </span>
+              </span>
+              <span class="skill-card-desc">{s.data.description}</span>
+              {(info.stage || info.areas.length > 0 || updated) && (
+                <span class="skill-card-foot meta">
+                  {[info.stage, ...info.areas.filter((a) => a !== info.stage)].filter(Boolean).join(' · ')}
+                  {updated && <span>Updated {formatDate(updated)}</span>}
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {installAll.length > 0 && skills.length > 0 && (
+      <section class="skill-section" aria-labelledby="skills-install">
+        <h2 id="skills-install" class="skill-section-title">Install every skill</h2>
+        {installAll.map((m) => (
+          <div class="skill-method">
+            <p class="skill-method-label">{m.label}</p>
+            <Command code={m.all!} />
+            {m.note && <p class="meta skill-method-note">{forSkill(m.note, '<name>')}</p>}
+          </div>
+        ))}
+        <p class="meta">To install one skill, open its page.</p>
+      </section>
+    )}
+
+    {opts.worksWith && opts.worksWith.length > 0 && skills.length > 0 && (
+      <section class="skill-section" aria-labelledby="skills-tools">
+        <h2 id="skills-tools" class="skill-section-title">Works with</h2>
+        <ul class="chips" role="list">{opts.worksWith.map((t) => <li class="chip chip-static">{t}</li>)}</ul>
+      </section>
+    )}
+
+    {recent.length > 0 && (
+      <section class="skill-section" aria-labelledby="skills-recent">
+        <h2 id="skills-recent" class="skill-section-title">Recently changed</h2>
+        <ul class="skill-log" role="list">
+          {recent.map((c) => (
+            <li>
+              <time datetime={c.date.toISOString().slice(0, 10)}>{formatDate(c.date)}</time>
+              <span><a href={href(`${skillsBase()}/${c.skill}/`)}>{nameOf.get(c.skill)}</a>: {c.text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Base>
