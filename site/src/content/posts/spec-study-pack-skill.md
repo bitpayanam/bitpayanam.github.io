@@ -1,8 +1,9 @@
 ---
 title: 'spec-study-pack: An Agent Skill That Turns a Spec into a Study Pack'
-description: 'An agent skill that turns an AUTOSAR SWS or any spec into numbered notes, a ledger of every requirement, slides and a study-hours estimate.'
+description: 'An agent skill that turns an AUTOSAR SWS or any spec into notes, a ledger of every requirement, slides, reference tables and a study-hours estimate.'
 date: 2026-12-12
 tags: [autosar, ai-agents, learning]
+skills: [spec-study-pack]
 author: true
 confidence: tested
 check:
@@ -20,12 +21,15 @@ An AUTOSAR Software Specification (SWS) runs to hundreds of pages of requirement
 
 ## What you get
 
-For every module, four things:
+For every module:
 
 1. **Numbered notes** in `analysis/<topic>/`: a README plus notes `00` to `07`, and more when the spec needs them.
 2. **A coverage ledger** (`coverage.md`): every requirement ID and item in the spec, mapped to the note that covers it.
-3. **A slide deck** that covers every feature.
+3. **A slide deck** that covers every feature, also as an editable PowerPoint file with presenter notes on every slide.
 4. **A study-hours estimate**, broken down per note.
+5. **Reference tables**, generated from the spec: `A1` every API, `A2` every type, `A3` every configuration container and parameter.
+6. **A configuration knowledge base** (`kb/<topic>/`), when the spec has a configuration chapter.
+7. **A beginner-to-expert layer**: reading tracks, an *In plain words* box in each note, start-here slides and presenter notes in three layers.
 
 For a stack of specifications, such as a whole communication stack, the skill builds one complete package per module, bottom-up: drivers before interfaces, interfaces before protocols, protocols before services. Each package can then lean on the ones below it.
 
@@ -87,13 +91,21 @@ A long or dense module gets more, and every extra note gets its own row. The ski
 
 ## Install and use
 
+In Claude Code, one line installs it as a plugin:
+
+```text title="Claude Code"
+/plugin install bitpayanam-skills --marketplace bitpayanam/skills
+```
+
+For the other tools, clone the repository and run its installer:
+
 ```bash
 git clone https://github.com/bitpayanam/SKILLS.git && cd SKILLS
 ./scripts/install.sh user                      # for all your projects
 ./scripts/install.sh project /path/to/repo     # for one repository
 ```
 
-On Windows, use `.\scripts\install.ps1 -Scope user`. In claude.ai, upload the skill folder as a zip under Settings → Skills. The [SKILLS README](https://github.com/bitpayanam/SKILLS#readme) lists where every tool looks for skills.
+On Windows, use `.\scripts\install.ps1 -Scope user`. In claude.ai, download [spec-study-pack.zip](/skills/spec-study-pack.zip) and upload it under Settings → Skills. The [SKILLS README](https://github.com/bitpayanam/SKILLS#readme) lists where every tool looks for skills.
 
 Then ask for a pack, either with the slash command or in plain words:
 
@@ -103,4 +115,4 @@ Then ask for a pack, either with the slash command or in plain words:
 
 The skill needs the specification's text, so have the PDF or its address at hand. Check the specification's terms of use before you share a pack built from it.
 
-All my agent skills are listed on the [Skills](/skills/) page.
+The skill's own page, [spec-study-pack](/skills/spec-study-pack/), has every way to install it, and the [Agent skills](/skills/) page lists the others.
