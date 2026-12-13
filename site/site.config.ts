@@ -44,7 +44,7 @@ const config: PayanamConfig = {
   nav: [
     { label: 'Posts', href: '/posts/' },
     { label: 'Tags', href: '/tags/' },
-    { label: 'Skills', href: '/skills/' },
+    { label: 'Agent skills', href: '/skills/' },
     { label: 'About', href: '/about/' },
     { label: 'Now', href: '/now/' },
   ],
@@ -66,7 +66,7 @@ const config: PayanamConfig = {
   footer: {
     columns: [
       { title: 'Read', links: [{ label: 'Posts', href: '/posts/' }, { label: 'Tags', href: '/tags/' }, { label: 'Glossary', href: '/glossary/' }, { label: 'All pages', href: '/slashes/' }] },
-      { title: 'About', links: [{ label: 'About', href: '/about/' }, { label: 'Now', href: '/now/' }, { label: 'Skills', href: '/skills/' }] },
+      { title: 'About', links: [{ label: 'About', href: '/about/' }, { label: 'Now', href: '/now/' }, { label: 'Agent skills', href: '/skills/' }] },
       { title: 'Follow', links: [{ label: 'RSS feed', href: '/rss.xml' }, { label: 'GitHub', href: 'https://github.com/bitpayanam' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' }, { label: 'YouTube', href: 'https://www.youtube.com/@bitpayanam' }] },
     ],
     updated: true,
@@ -89,6 +89,19 @@ const config: PayanamConfig = {
   checkYourself: true,
   // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
   postRail: true,
+  // /skills/: the agent skills in bitpayanam/SKILLS (cloned into .skills by `npm run skills`), a card and a page each.
+  skills: {
+    title: 'Agent skills',
+    intro: 'Reusable AI-agent skills, kept in one place and installable into the major AI coding tools.',
+    source: './.skills/skills',
+    sourceUrl: 'https://github.com/bitpayanam/SKILLS/tree/main/skills/{name}',
+    stages: ['Learn', 'Build', 'Check', 'Share'],
+    install: [
+      { label: 'Claude Code', all: '/plugin install bitpayanam-skills --marketplace bitpayanam/skills', one: '/plugin install bitpayanam-skills --marketplace bitpayanam/skills', note: 'Every skill as one plugin; this one then runs as /bitpayanam-skills:{name}.' },
+      { label: 'Any agent, from a clone', all: 'git clone https://github.com/bitpayanam/SKILLS.git && cd SKILLS\n./scripts/install.sh user', one: 'git clone https://github.com/bitpayanam/SKILLS.git && cd SKILLS\n./scripts/install.sh user', note: 'Installs for Claude Code, GitHub Copilot, OpenAI Codex, Gemini CLI, Cursor and Windsurf; on Windows run .\\scripts\\install.ps1 -Scope user.' },
+    ],
+    worksWith: ['Claude Code', 'claude.ai', 'GitHub Copilot', 'OpenAI Codex', 'Gemini CLI', 'Cursor', 'Windsurf'],
+  },
   // /slashes/: every page in one list, linked from the footer.
   slashes: true,
   tocRail: 'centre',

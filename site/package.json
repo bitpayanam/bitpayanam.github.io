@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "dev": "npm run skills && astro dev",
+    "skills": "node ../scripts/fetch-skills.mjs https://github.com/bitpayanam/SKILLS .skills",
+    "build": "npm run skills && astro build && pagefind --site dist",
     "preview": "astro preview"
   },
   "dependencies": {
