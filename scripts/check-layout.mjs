@@ -168,10 +168,12 @@ const inspect = async (mobile) => {
   }
   //    Beside a post the contents list's rule carries it instead: empty at the top too.
   const railList = document.querySelector('.toc-rail .toc');
-  if (bar && railList && visible(railList) && CSS.supports('animation-timeline: scroll()')) {
-    scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  //    (Text shorter than two screens marks its first section from the start, and the fill agrees, so it is left out.)
+  const longText = (document.querySelector('.post-main > .post-body')?.getBoundingClientRect().height ?? 0) > 2 * vh;
+  if (bar && railList && visible(railList) && longText) {
+    scrollTo(0, 0); dispatchEvent(new Event('scroll')); await new Promise((r) => setTimeout(r, 250));
     const fill = getComputedStyle(railList, '::before');
-    if (fill.content !== 'none' && !/inset\(0(px)? 0(px)? 100%/.test(fill.clipPath)) out.push(`Contents list progress not empty at the top (${fill.clipPath})`);
+    if (fill.content !== 'none' && parseFloat(fill.height) > 1) out.push(`Contents list progress not empty at the top (${fill.height})`);
   }
   //    And full once the text's last line is on screen, whatever follows it (tags, footer); for text taller than the
   //    screen (shorter text needs no progress and keeps the line empty until its top passes the top of the screen).
@@ -181,10 +183,28 @@ const inspect = async (mobile) => {
     if (end > vh && end < document.documentElement.scrollHeight - vh) {
       scrollTo(0, end); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const lineOn = getComputedStyle(bar).display !== 'none';
-      const fill = lineOn ? getComputedStyle(bar).clipPath : railList && visible(railList) ? getComputedStyle(railList, '::before').clipPath : '';
-      if (fill && !/^inset\(0(px)?( 0(px)?)*\)$|inset\(0(px)? 0(px)? 0%\)|inset\(0(px)? 0%/.test(fill)) out.push(`Reading progress not full at the end of the text (${fill})`);
+      const fill = lineOn ? getComputedStyle(bar).clipPath : '';
+      if (fill && !/^inset\(0(px)?( 0(px)?)*\)$|inset\(0(px)? 0%/.test(fill)) out.push(`Reading progress not full at the end of the text (${fill})`);
       scrollTo(0, 0);
     }
+  }
+  //    Beside a post the list's fill and its marked entry agree: at the end of the page the fill reaches the list's end
+  //    and the last entry is marked; on the way, the fill ends between the marked entry and the next one.
+  if (bar && railList && visible(railList) && railList.classList.contains('follow') && getComputedStyle(railList, '::before').content !== 'none') {
+    const settle = () => new Promise((r) => setTimeout(r, 200));
+    const marked = () => railList.querySelector('a[aria-current]');
+    const fillH = () => parseFloat(getComputedStyle(railList).getPropertyValue('--toc-fill')) || 0;
+    for (const at of [0.5, 1]) {
+      scrollTo(0, (document.documentElement.scrollHeight - vh) * at); dispatchEvent(new Event('scroll')); await settle();
+      const m = marked();
+      if (!m) continue;
+      const shown = [...railList.querySelectorAll('a')].filter((a) => a.offsetHeight > 0);
+      const next = shown[shown.indexOf(m) + 1];
+      const lo = m.offsetTop, hi = next ? next.offsetTop + next.offsetHeight : railList.scrollHeight;
+      if (fillH() < lo - 2 || fillH() > hi + 2) out.push(`Contents list fill (${Math.round(fillH())}px) does not reach the marked entry (${Math.round(lo)}-${Math.round(hi)}px)`);
+      if (at === 1 && next && document.documentElement.scrollHeight - vh > vh) out.push('Contents list: the last section is not marked at the end of the page');
+    }
+    scrollTo(0, 0); dispatchEvent(new Event('scroll'));
   }
   // 10. Glossary boxes (shown on hover with a mouse): each one stays on screen, opening leftward near the right edge.
   const terms = [...document.querySelectorAll('.prose a.term')];

@@ -100,9 +100,6 @@
     @keyframes read-progress { to { clip-path: inset(0 0 0 0); } }
     @media (min-width: 68.75em) {
       :root:has(.post-layout > .toc-rail .toc) .read-progress[data-wide='contents'] { display: none; }
-      :root:has(.read-progress:not([data-wide='top'])) .post-layout > .toc-rail .toc::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); clip-path: inset(0 0 100% 0); animation: toc-progress linear both; pointer-events: none; }
-      :root:root:has(.read-progress:not([data-wide='top'])) .post-layout > .toc-rail .toc::before { animation-timeline: --payanam-read; animation-range: exit-crossing 0% entry-crossing 100%; }
-      @keyframes toc-progress { to { clip-path: inset(0 0 0 0); } }
     }
     /* Narrow screens: room under the footer, so the floating button never covers its last line. */
     @media (max-width: 68.6875em) { :root:has(.to-top) .site-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } }
@@ -335,6 +332,10 @@
 
   /* Table of contents */
   .toc { position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 0.45rem; padding-left: calc(1rem + 2px); background: linear-gradient(var(--line), var(--line)) 0 0 / 2px 100% no-repeat; font-size: 0.85rem; line-height: 1.4; }
+  /* Reading progress beside a post (option readingProgress): the rule fills down to where the reader is in the list,
+     the current entry plus how far through its section, set by the list's script as --toc-fill. */
+  :root:has(.read-progress:not([data-wide='top'])) .post-layout > .toc-rail .toc.follow::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: var(--toc-fill, 0px); background: var(--accent); pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) { .post-layout > .toc-rail .toc.follow::before { transition: height 0.12s ease-out; } }
   /* Touch screens: rows at least 32 px tall (WCAG 2.2 AA asks 24), so a landscape tablet still fits the whole list. */
   @media (pointer: coarse) { .toc { gap: 0; } .toc a { display: flex; align-items: center; min-height: 2rem; padding-block: 0.2rem; box-sizing: border-box; } }
   .toc a { color: var(--muted); text-decoration: none; }
