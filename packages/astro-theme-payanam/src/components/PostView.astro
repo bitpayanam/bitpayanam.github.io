@@ -285,11 +285,31 @@ const onPaths = (await getPaths()).flatMap((p) => {
               const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
               const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
               const parentOf = (k: number) => { while (k > 0 && links[k].classList.contains('depth-3')) k--; return k; };
+              const body = document.querySelector<HTMLElement>('.post-body');
+              const fills = !!document.querySelector('.read-progress:not([data-wide="top"])');
               let current = -1;
+              // Reading progress beside the post: the rule fills to the current entry, plus how far the reader is
+              // through its section, so the fill and the marked entry always agree.
+              const fill = (i: number, line: number) => {
+                const shown = links.filter((a) => a.offsetHeight > 0);
+                const at = (a: HTMLElement) => a.offsetTop + a.offsetHeight / 2;
+                const k = shown.indexOf(links[i]);
+                const next = shown[k + 1];
+                const top = heads[i]?.getBoundingClientRect().top ?? 0;
+                const end = next ? (heads[links.indexOf(next)]?.getBoundingClientRect().top ?? top) : (body?.getBoundingClientRect().bottom ?? top) - innerHeight + line;
+                const f = Math.min(1, Math.max(0, (line - top) / Math.max(1, end - top)));
+                const y = k < 0 ? 0 : at(shown[k]) + f * ((next ? at(next) : toc.scrollHeight) - at(shown[k]));
+                toc.style.setProperty('--toc-fill', `${Math.round(y)}px`);
+              };
               const update = () => {
-                const line = innerHeight * 0.25;
+                // The line a heading must pass to count as current: a quarter down the screen, sliding lower over the
+                // last screen of text, so the last sections become current before the page runs out of scroll.
+                const left = body ? body.getBoundingClientRect().bottom - innerHeight : innerHeight;
+                const line = innerHeight * (0.25 + 0.65 * Math.min(1, Math.max(0, 1 - left / innerHeight)));
                 let i = 0;
-                heads.forEach((h, k) => { if (h && h.getBoundingClientRect().top < line) i = k; });
+                let started = false;
+                heads.forEach((h, k) => { if (h && h.getBoundingClientRect().top < line) { i = k; started = true; } });
+                if (fills) started ? fill(i, line) : toc.style.setProperty('--toc-fill', '0px');
                 if (i === current) return;
                 current = i;
                 const open = parentOf(i);
