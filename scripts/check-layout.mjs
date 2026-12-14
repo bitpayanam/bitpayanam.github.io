@@ -163,13 +163,14 @@ const inspect = async (mobile) => {
   const bar = document.querySelector('.read-progress');
   if (bar && CSS.supports('animation-timeline: scroll()') && getComputedStyle(bar).display !== 'none') {
     scrollTo(0, 0); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const cp = getComputedStyle(bar).clipPath;
+    const cp = getComputedStyle(bar, '::before').clipPath;
     if (!/inset\(0(px)? 100%/.test(cp)) out.push(`Reading progress not empty at the top (${cp})`);
+    if (+getComputedStyle(bar).opacity > 0.05) out.push('Reading progress track shows before reading starts');
   }
   //    Beside a post the contents list's rule carries it instead: empty at the top too.
   const railList = document.querySelector('.toc-rail .toc');
   //    (Text shorter than two screens marks its first section from the start, and the fill agrees, so it is left out.)
-  const longText = (document.querySelector('.post-main > .post-body')?.getBoundingClientRect().height ?? 0) > 2 * vh;
+  const longText = (document.querySelector('.post-main > .post-read')?.getBoundingClientRect().height ?? 0) > 2 * vh;
   if (bar && railList && visible(railList) && longText) {
     scrollTo(0, 0); dispatchEvent(new Event('scroll')); await new Promise((r) => setTimeout(r, 250));
     const fill = getComputedStyle(railList, '::before');
@@ -177,13 +178,13 @@ const inspect = async (mobile) => {
   }
   //    And full once the text's last line is on screen, whatever follows it (tags, footer); for text taller than the
   //    screen (shorter text needs no progress and keeps the line empty until its top passes the top of the screen).
-  const text = document.querySelector('.post-main > .post-body');
+  const text = document.querySelector('.post-main > .post-read');
   if (bar && text && text.getBoundingClientRect().height > vh && CSS.supports('animation-timeline: scroll()')) {
     const end = text.getBoundingClientRect().bottom + scrollY - vh + 2;
     if (end > vh && end < document.documentElement.scrollHeight - vh) {
       scrollTo(0, end); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const lineOn = getComputedStyle(bar).display !== 'none';
-      const fill = lineOn ? getComputedStyle(bar).clipPath : '';
+      const fill = lineOn ? getComputedStyle(bar, '::before').clipPath : '';
       if (fill && !/^inset\(0(px)?( 0(px)?)*\)$|inset\(0(px)? 0%/.test(fill)) out.push(`Reading progress not full at the end of the text (${fill})`);
       scrollTo(0, 0);
     }

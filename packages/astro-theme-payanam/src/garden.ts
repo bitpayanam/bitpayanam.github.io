@@ -128,15 +128,20 @@ export function layoutGraph(g: Garden, width = 640, height = 380): Graph {
   const xs = pos.map((p) => p.x), ys = pos.map((p) => p.y);
   const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const padX = 90, padY = 36;
-  const sx = (width - 2 * padX) / Math.max(0.001, maxX - minX);
-  const sy = (height - 2 * padY) / Math.max(0.001, maxY - minY);
+  // Keep the layout's own shape: one scale for both axes, and a picture only as tall as the layout needs (at least 160),
+  // so a chain of notes does not leave a large empty box around it.
+  const spanX = Math.max(0.001, maxX - minX), spanY = Math.max(0.001, maxY - minY);
+  const s = Math.min((width - 2 * padX) / spanX, (height - 2 * padY) / spanY);
+  height = n === 1 ? 160 : Math.max(160, Math.round(spanY * s + 2 * padY));
+  const sx = s, sy = s;
+  const offX = (width - 2 * padX - spanX * s) / 2;
   const nodes: GraphNode[] = ids.map((id, i) => {
     const note = g.byId.get(id)!;
     return {
       id,
       title: note.data.title,
       stage: note.data.stage,
-      x: n === 1 ? width / 2 : padX + (pos[i].x - minX) * sx,
+      x: n === 1 ? width / 2 : padX + offX + (pos[i].x - minX) * sx,
       y: n === 1 ? height / 2 : padY + (pos[i].y - minY) * sy,
       r: 5 + Math.min(5, degree[i] * 1.2),
     };

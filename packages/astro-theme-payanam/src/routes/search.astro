@@ -22,7 +22,20 @@ const bundle = href('/pagefind/');
     <p class="muted search-missing" hidden>Search index not built yet. Run the production build to create it.</p>
   </div>
   <script is:inline type="module" define:vars={{ bundle }}>
-    import(bundle + 'pagefind-component-ui.js').catch(() => {
+    // /search/?q=words searches at once, and the address follows what is typed, so a search can be shared or bookmarked.
+    import(bundle + 'pagefind-component-ui.js').then(async () => {
+      await customElements.whenDefined('pagefind-input');
+      let input = null;
+      for (let i = 0; i < 40 && !(input = document.querySelector('pagefind-input input')); i++) await new Promise((r) => setTimeout(r, 25));
+      if (!input) return;
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) { input.value = q; input.dispatchEvent(new Event('input', { bubbles: true })); }
+      input.addEventListener('input', () => {
+        const url = new URL(location.href);
+        if (input.value.trim()) url.searchParams.set('q', input.value.trim()); else url.searchParams.delete('q');
+        history.replaceState(null, '', url);
+      });
+    }).catch(() => {
       document.querySelector('.search-missing')?.removeAttribute('hidden');
     });
   </script>
