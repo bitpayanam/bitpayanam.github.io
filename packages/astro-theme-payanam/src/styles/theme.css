@@ -435,7 +435,9 @@
   .rail .demo-ring { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 2 2; opacity: 0.7; pointer-events: all; }
   .rail .milestone { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 2 2; }
   @media (pointer: coarse) {
-    .rail-list a, .rail-lead a, .rail-title a { display: inline-flex; align-items: center; min-height: 44px; }
+    .rail-list a, .rail-title a { display: inline-flex; align-items: center; min-height: 44px; }
+    /* The lead can wrap round its Demo chip: a padded tap area keeps its two lines together. */
+    .rail-lead a { padding-block: 0.8em; }
     .rail-list:not(.rail-questions) { gap: 0; }
   }
   @media (max-width: 79.9375em) {
@@ -480,7 +482,11 @@
   .log-place { margin: 0.15rem 0 0; font-size: 0.85rem; font-weight: 600; color: var(--ok); }
   .log-folded { margin: 1rem 0 0; color: var(--muted); font-size: 0.93rem; }
   .log-text { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.93rem; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-  @media (pointer: coarse) { .log-title, .log-ways a, .log-folded a { display: inline-flex; align-items: center; min-height: 44px; } }
+  @media (pointer: coarse) { .log-title, .log-ways a { display: inline-flex; align-items: center; min-height: 44px; } }
+  /* Links inside a sentence that wraps: a 44 px tap area from padding, which leaves the lines' spacing alone
+     (a 44 px tall box would push the wrapped lines apart). */
+  .log-folded a { white-space: nowrap; }
+  @media (pointer: coarse) { .log-folded a { padding-block: 0.9em; } }
 
   /* How sure a post is (confidence) and questions to check yourself with (checkYourself). */
   .post-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
