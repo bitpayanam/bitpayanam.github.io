@@ -89,15 +89,17 @@
         :root:has(.post-layout > .toc-rail .toc) .to-top { position-anchor: --payanam-toc; left: calc(anchor(center) - 1.375rem); right: auto; }
       }
     }
-    /* Reading progress (option readingProgress) follows the post's text, not the page: empty until the text's top reaches
-       the top of the screen, full when its last line reaches the bottom (the end of the reading, before tags and comments).
-       A line at the top of the screen; where the contents list sits beside the post, its rule fills instead (wide: 'contents',
-       the default), as well ('both') or not ('top'). */
+    /* Reading progress (option readingProgress) runs over what there is to read, the text and its questions: from its
+       first line at the top of the screen to its last line at the bottom. A faint track appears once reading starts, so a
+       full line reads as "done" and not as decoration; text shorter than the screen shows none. Where the contents list
+       sits beside the post, its rule fills instead (wide: 'contents', the default), as well ('both') or not ('top'). */
     .post-layout { timeline-scope: --payanam-read; }
-    .post-main > .post-body { view-timeline: --payanam-read block; }
-    .read-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: var(--accent); clip-path: inset(0 100% 0 0); animation: read-progress linear both; pointer-events: none; }
-    :root .read-progress { animation-timeline: --payanam-read; animation-range: exit-crossing 0% entry-crossing 100%; }
+    .post-main > .post-read { view-timeline: --payanam-read block; }
+    .read-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: color-mix(in srgb, var(--accent) 22%, var(--bg)); opacity: 0; animation: read-progress-show linear both; pointer-events: none; }
+    .read-progress::before { content: ''; position: absolute; inset: 0; background: var(--accent); clip-path: inset(0 100% 0 0); animation: read-progress linear both; }
+    :root .read-progress, :root .read-progress::before { animation-timeline: --payanam-read; animation-range: exit-crossing 0% entry-crossing 100%; }
     @keyframes read-progress { to { clip-path: inset(0 0 0 0); } }
+    @keyframes read-progress-show { from { opacity: 0; } 1%, to { opacity: 1; } }
     @media (min-width: 68.75em) {
       :root:has(.post-layout > .toc-rail .toc) .read-progress[data-wide='contents'] { display: none; }
     }
@@ -640,6 +642,9 @@
   .stage-icon svg { width: 100%; height: 100%; }
   .stage > span:not(.stage-icon):not(.visually-hidden) { color: var(--text); font-size: 0.9rem; }
   .stage-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+  /* Label and count on one line, the same size, centred on the icon. */
+  .stage-legend li { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; }
+  .stage-legend li > .muted { font-size: inherit; font-variant-numeric: tabular-nums; }
   .garden-graph { margin: 1.5rem 0 0; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .garden-graph svg { display: block; width: 100%; height: auto; overflow: visible; }
   .garden-edges line { stroke: var(--line); stroke-width: 1.5; }
@@ -647,10 +652,12 @@
   .garden-node.stage-seed circle { fill: var(--surface); stroke: var(--ok); }
   .garden-node.stage-growing circle { fill: color-mix(in oklab, var(--ok) 45%, var(--surface)); stroke: var(--ok); }
   .garden-node text { fill: var(--text); font: 12px var(--font); }
-  .garden-node:hover circle { stroke: var(--accent); stroke-width: 3; }
-  .garden-node:hover text { fill: var(--accent); }
+  /* The dots are a picture of the list below (out of the Tab order), so no focus ring; hover only where there is a mouse,
+     so a tap on a phone does not leave a dot coloured when the reader comes back. */
+  .garden-node:focus { outline: none; }
+  @media (hover: hover) { .garden-node:hover circle { stroke: var(--accent); stroke-width: 3; } .garden-node:hover text { fill: var(--accent); } }
   .garden-graph figcaption { margin-top: 0.4rem; font-size: 0.8rem; color: var(--muted); }
-  @media (max-width: 32.5em) { .garden-node text { font-size: 16px; } }
+  @media (max-width: 32.5em) { .garden-node text { font-size: 20px; } }
   .note-list { list-style: none; margin: 1.5rem 0 0; padding: 0; }
   .note-list a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
   .note-list a:hover .note-list-title { color: var(--accent); }

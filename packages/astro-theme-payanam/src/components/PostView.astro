@@ -198,6 +198,8 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </script>
         )}
 
+        {/* What there is to read: the text and its questions. Reading progress runs over this part. */}
+        <div class="post-read">
         <div class="prose post-body" style="margin-top:2rem;max-width:var(--measure)">
           <Content />
         </div>
@@ -217,6 +219,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
             </ol>
           </section>
         )}
+        </div>
 
         {(prev || next) && (
           <nav class="series-nav" aria-label="Series" data-pagefind-ignore>
@@ -285,7 +288,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
               const links = [...toc.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
               const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
               const parentOf = (k: number) => { while (k > 0 && links[k].classList.contains('depth-3')) k--; return k; };
-              const body = document.querySelector<HTMLElement>('.post-body');
+              const body = document.querySelector<HTMLElement>('.post-read');
               const fills = !!document.querySelector('.read-progress:not([data-wide="top"])');
               let current = -1;
               // Reading progress beside the post: the rule fills to the current entry, plus how far the reader is
