@@ -17,7 +17,7 @@ check:
 
 An AUTOSAR Software Specification (SWS) runs to hundreds of pages of requirements, APIs, sequence diagrams and configuration tables. Reading one cover to cover rarely sticks. What works better is a study pack: short notes in reading order, every requirement accounted for, slides to revise from and an honest estimate of the time it takes.
 
-**spec-study-pack** is an agent skill that builds that pack from any specification. It writes down the recipe behind the packs I made for AUTOSAR COM and PduR, so the next module gets the same treatment. It lives in [bitpayanam/SKILLS](https://github.com/bitpayanam/SKILLS) and works with Claude Code, GitHub Copilot, OpenAI Codex, Gemini CLI, Cursor and Windsurf.
+**spec-study-pack** is an agent skill that builds that pack from any specification. It writes down one recipe for every module, so each new specification gets the same treatment. It lives in [bitpayanam/SKILLS](https://github.com/bitpayanam/SKILLS) and works with Claude Code, GitHub Copilot, OpenAI Codex, Gemini CLI, Cursor and Windsurf.
 
 ## What you get
 
