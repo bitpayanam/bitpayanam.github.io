@@ -116,6 +116,16 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
           .map((css) => `import ${JSON.stringify(resolve(root, css))};`)
           .join('\n');
 
+        // The built page for a sitemap address ('' when it cannot be read).
+        const builtPage = (page: string) => {
+          const base = astroConfig.base.replace(/\/$/, '');
+          const path = decodeURIComponent(new URL(page).pathname).slice(base.length);
+          try {
+            return readFileSync(join(fileURLToPath(astroConfig.outDir), path, path.endsWith('/') ? 'index.html' : ''), 'utf8');
+          } catch {
+            return '';
+          }
+        };
         updateConfig({
           integrations: [
             expressiveCode({
@@ -134,16 +144,14 @@ export default function payanam(config: PayanamConfig): AstroIntegration {
             // After Expressive Code, so code blocks in MDX get its frames too.
             mdx(),
             // Pages that ask search engines to stay away (demo pages, search, 404) stay out of the sitemap too.
+            // Each page's <lastmod> is the date the page itself states (its structured data: updated, else published),
+            // so search engines can trust it; pages without one (lists, About) carry none rather than the build time.
             sitemap({
-              filter: (page) => {
-                const base = astroConfig.base.replace(/\/$/, '');
-                const path = decodeURIComponent(new URL(page).pathname).slice(base.length);
-                try {
-                  const html = readFileSync(join(fileURLToPath(astroConfig.outDir), path, path.endsWith('/') ? 'index.html' : ''), 'utf8');
-                  return !/<meta name="robots" content="noindex"/.test(html);
-                } catch {
-                  return true;
-                }
+              filter: (page) => !/<meta name="robots" content="noindex"/.test(builtPage(page)),
+              serialize: (item) => {
+                const html = builtPage(item.url);
+                const date = html.match(/"dateModified":"([^"]+)"/)?.[1] ?? html.match(/"datePublished":"([^"]+)"/)?.[1];
+                return date ? { ...item, lastmod: date } : item;
               },
             }),
           ],
