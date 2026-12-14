@@ -184,6 +184,11 @@ export interface PayanamConfig {
     tagMinPosts?: number;
     /** Leave the site name out of titles that would run past 60 characters, where search results cut them. */
     shortTitles?: boolean;
+    /**
+     * Other names for the site, most preferred first (WebSite alternateName). Search results show a site name above each
+     * result; when the title is not chosen, Google considers these before falling back to the address.
+     */
+    alternateNames?: string[];
   };
   /**
    * How far through a post's text the reader is (from its first line at the top of the screen to its last line at the

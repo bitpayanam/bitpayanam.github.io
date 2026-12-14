@@ -55,7 +55,7 @@ const jsonLd = !sd
   : Astro.props.jsonLd
     ? { '@context': 'https://schema.org', ...Astro.props.jsonLd, author: Astro.props.jsonLd.author ?? person, ...(ogImage ? { image: ogImage } : {}) }
     : isHome
-      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, url: abs('/'), description: config.description, inLanguage: config.lang ?? 'en', publisher: person, author: person }
+      ? { '@context': 'https://schema.org', '@type': 'WebSite', name: config.title, ...(config.seo?.alternateNames?.length ? { alternateName: config.seo.alternateNames } : {}), url: abs('/'), description: config.description, inLanguage: config.lang ?? 'en', publisher: person, author: person }
       : undefined;
 const withName = title ? `${title} · ${config.title}` : config.title;
 const pageTitle = title && config.seo?.shortTitles && withName.length > 60 ? title : withName;
