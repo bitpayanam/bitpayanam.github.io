@@ -207,6 +207,25 @@ const inspect = async (mobile) => {
     }
     scrollTo(0, 0); dispatchEvent(new Event('scroll'));
   }
+  // 11. On touch screens a link inside a sentence keeps the sentence's line spacing: a 44 px tall box in a paragraph that
+  //     wraps pushes its lines apart (seen in the journey log's demo line). Measured by laying the links out as plain
+  //     inline text for a moment and comparing heights.
+  if (mobile) {
+    const plain = document.createElement('style');
+    for (const para of document.querySelectorAll('main p')) {
+      // Only paragraphs laid out as lines of text (a flex or grid paragraph has no lines to spread).
+      if (!para.querySelector('a') || getComputedStyle(para).display !== 'block') continue;
+      const lh = parseFloat(getComputedStyle(para).lineHeight) || parseFloat(getComputedStyle(para).fontSize) * 1.6;
+      const styled = para.getBoundingClientRect().height;
+      para.classList.add('__plain');
+      plain.textContent = '.__plain a { display: inline !important; min-height: 0 !important; padding-block: 0 !important; }';
+      document.head.append(plain);
+      const bare = para.getBoundingClientRect().height;
+      plain.remove();
+      para.classList.remove('__plain');
+      if (bare > lh * 1.5 && styled > bare * 1.3) out.push(`Touch-size link spreads the lines of "${para.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`);
+    }
+  }
   // 10. Glossary boxes (shown on hover with a mouse): each one stays on screen, opening leftward near the right edge.
   const terms = [...document.querySelectorAll('.prose a.term')];
   if (terms.length && !mobile) {
