@@ -85,7 +85,7 @@ const config: PayanamConfig = {
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,
   checkYourself: true,
-  // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
+  // A post's left margin on wide screens: its path or series with "you are here". At its end: what to read next.
   postRail: true,
   // /skills/: the agent skills in bitpayanam/SKILLS (cloned into .skills by `npm run skills`), a card and a page each.
   skills: {

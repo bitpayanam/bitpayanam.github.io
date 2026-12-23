@@ -529,13 +529,12 @@
   .trail a:hover { color: var(--accent); text-decoration: underline; }
   .trail .is-here { font-weight: 650; }
   .trail .is-planned { color: var(--muted); }
-  .read-next { margin-top: 2.5rem; max-width: var(--measure); }
-  .read-next ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
-  .read-next a { font-weight: 600; text-decoration: none; }
-  .read-next a:hover { text-decoration: underline; }
-  @media (pointer: coarse) { .trail a, .read-next a, .post-rail .rail-list a { display: inline-flex; align-items: center; min-height: 44px; } }
+  .read-next { margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); max-width: var(--measure); }
+  .read-next ul { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0.75rem; }
+  .read-next .card { height: 100%; justify-content: space-between; padding: 0.9rem 1.1rem; }
+  .read-next .card-title { font-size: 1rem; }
+  @media (pointer: coarse) { .trail a { display: inline-flex; align-items: center; min-height: 44px; } }
   @media (max-width: 79.9375em) { .post-layout > .post-rail { display: none; } }
-  @media (min-width: 80em) { .read-next { display: none; } }
   @media (min-width: 80em) and (min-height: 43.75em) { .post-layout > .post-rail { position: sticky; top: 1.5rem; } }
 
   /* /slashes/: every page by its address. */

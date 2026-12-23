@@ -62,7 +62,7 @@ const checks = config.checkYourself ? post.data.check : [];
 const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || t('checkYourself', lang);
 const inline = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
-// The left margin on wide screens (option `postRail`), and "Read next" at the end on narrower ones: the next stop
+// The left margin on wide screens (option `postRail`), and "Read next" at the end of the post: the next stop
 // on the post's path, then posts that share the most tags with it, newest first.
 const paths = await getPaths();
 const myPath = paths.find((p) => p.stops.some((s) => s.post?.id === post.id));
@@ -228,15 +228,6 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </nav>
         )}
 
-        {readNext.length > 0 && (
-          <nav class="read-next related" aria-label={readNextTitle} data-pagefind-ignore>
-            <h2 class="rail-title">{readNextTitle}</h2>
-            <ul>
-              {readNext.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}
-            </ul>
-          </nav>
-        )}
-
         {config.share && (
           <div class="share-end" data-pagefind-ignore>
             <ShareButton title={post.data.title} url={pageUrl} lang={lang} variant="wide" />
@@ -269,9 +260,26 @@ const onPaths = (await getPaths()).flatMap((p) => {
             />
           )}
         </div>
+
+        {/* What to read next comes after the post, never beside its opening. */}
+        {readNext.length > 0 && (
+          <nav class="read-next" aria-label={readNextTitle} data-pagefind-ignore>
+            <h2 class="rail-title">{readNextTitle}</h2>
+            <ul>
+              {readNext.map((p) => (
+                <li>
+                  <a class="card" href={postUrl(p)}>
+                    <span class="card-title">{p.data.title}</span>
+                    <span class="meta">{t('minRead', lang, { n: readingMinutes(p.body) })}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </article>
 
-      {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} lang={lang} />}
+      {trail && <PostRail trail={trail} lang={lang} />}
 
       {toc.length > 2 ? (
         <aside class="toc-rail" data-pagefind-ignore>
