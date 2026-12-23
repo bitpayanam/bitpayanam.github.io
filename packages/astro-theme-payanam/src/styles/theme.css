@@ -96,10 +96,15 @@
        full line reads as "done" and not as decoration; text shorter than the screen shows none. Where the contents list
        sits beside the post, its rule fills instead (wide: 'contents', the default), as well ('both') or not ('top'). */
     .post-layout { timeline-scope: --payanam-read; }
-    .post-main > .post-read { view-timeline: --payanam-read block; }
-    .read-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: color-mix(in srgb, var(--accent) 22%, var(--bg)); opacity: 0; animation: read-progress-show linear both; pointer-events: none; }
+    .post-main .post-read { view-timeline: --payanam-read block; }
+    .read-progress { display: block; position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: color-mix(in srgb, var(--accent) 22%, var(--bg)); opacity: 0; animation: read-progress-show linear both, read-progress-leave linear both; pointer-events: none; }
     .read-progress::before { content: ''; position: absolute; inset: 0; background: var(--accent); clip-path: inset(0 100% 0 0); animation: read-progress linear both; }
-    :root .read-progress, :root .read-progress::before { animation-timeline: --payanam-read; animation-range: exit-crossing 0% entry-crossing 100%; }
+    :root .read-progress::before { animation-timeline: --payanam-read; animation-range: exit-crossing 0% entry-crossing 100%; }
+    /* Its work is done once the footer comes into view: the line leaves over the footer's first 5rem, and is back when the reader scrolls up. */
+    :root { timeline-scope: --payanam-footer; }
+    .site-footer { view-timeline: --payanam-footer block; }
+    :root .read-progress { animation-timeline: --payanam-read, --payanam-footer; animation-range: exit-crossing 0% entry-crossing 100%, entry 0% entry 5rem; }
+    @keyframes read-progress-leave { from { translate: 0 0; } to { translate: 0 -100%; } }
     @keyframes read-progress { to { clip-path: inset(0 0 0 0); } }
     @keyframes read-progress-show { from { opacity: 0; } 1%, to { opacity: 1; } }
     @media (min-width: 68.75em) {
@@ -109,6 +114,12 @@
     @media (max-width: 68.6875em) {
       :root:has(.to-top) .site-footer { padding-bottom: env(safe-area-inset-bottom); }
       :root:has(.to-top) .site-footer:not(.footer-full) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+      /* Out of the way while reading on: it shows when the reader scrolls back up, and in the footer. */
+      .to-top { transition: scale 0.15s; }
+      :root[data-reading-on] .to-top:not(:focus-visible) { scale: 0; }
+    }
+    /* Below this width the button reaches into the text column; from here up it stands beside it. */
+    @media (max-width: 53.9375em) {
       :root:has(.to-top) .footer-bottom { padding-right: 3.5rem; }
     }
     @keyframes to-top-in { from { opacity: 0; visibility: hidden; translate: 0 0.5rem; } to { opacity: 1; visibility: visible; translate: 0 0; } }
@@ -318,10 +329,21 @@
   .footer-col ul { list-style: none; margin: 0; padding: 0; }
   .footer-full .footer-col a { min-height: 2rem; text-decoration-color: var(--line); text-underline-offset: 3px; }
   .footer-full .footer-col a:hover { color: var(--accent); text-decoration-color: currentColor; }
-  .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; margin-top: 1.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--muted); }
-  .footer-bottom p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+  .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; margin-top: 1.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+  .footer-bottom p { margin: 0; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
   .footer-bottom a { color: var(--muted); }
   @media (pointer: coarse) { .footer-full .footer-col a { min-height: 44px; } }
+  /* Wider screens: each group's links in one row beside the site's name, so the footer stays short. */
+  @media (min-width: 40.0625em) {
+    .footer-full .wrap { padding-block: 1.5rem 0.75rem; }
+    .footer-dots { margin-bottom: 1rem; }
+    .footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 0 2rem; }
+    .footer-about { grid-row: 1 / span 6; }
+    .footer-full nav.footer-col { grid-column: 2; display: grid; grid-template-columns: 3.7rem minmax(0, 1fr); gap: 0 0.4rem; align-items: baseline; }
+    .footer-col ul { display: flex; flex-wrap: wrap; column-gap: 1.1rem; }
+    .footer-col h2 { margin-bottom: 0; }
+    .footer-bottom { margin-top: 0.5rem; }
+  }
   /* Narrow screens: one column, each group's links in a row that wraps, so the footer stays short with 44 px targets. */
   @media (max-width: 40rem) {
     .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
