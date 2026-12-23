@@ -10,7 +10,7 @@ import ogKolamSvg from './src/assets/og-kolam.svg?raw';
 // DEMO: the starter's demo posts, paths, projects, notes, TIL, journey, glossary, links and a Tamil post, shown next to
 // your own so every feature can be seen working. Each demo page carries a "Demo" label and stays out of search engines,
 // the sitemap and the RSS feed. Set DEMO to false to take them all out; drop this block once the real sections exist.
-const DEMO = true;
+const DEMO = false;
 const demoSections: Partial<PayanamConfig> = DEMO
   ? {
       demo: { content: '../starter/src/content' },
@@ -43,10 +43,15 @@ const config: PayanamConfig = {
   logoSvg,
   nav: [
     { label: 'Posts', href: '/posts/' },
-    { label: 'Tags', href: '/tags/' },
+    { label: 'Glossary', href: '/glossary/' },
     { label: 'Agent skills', href: '/skills/' },
     { label: 'About', href: '/about/' },
     { label: 'Now', href: '/now/' },
+  ],
+  // Behind the menu button, so the header keeps the site name whole.
+  navMore: [
+    { label: 'Tags', href: '/tags/' },
+    { label: 'All pages', href: '/slashes/' },
   ],
   hero: {
     kicker: 'Learning in public',
@@ -105,8 +110,9 @@ const config: PayanamConfig = {
   // /slashes/: every page in one list, linked from the footer.
   slashes: true,
   tocRail: 'centre',
-  // Side columns on the home page: Now (first list on pages/now.md), the path I am on, and a year of writing.
-  homeRails: { now: { warnAfter: 45 }, path: true, year: true, questions: true, lab: true, term: true },
+  // Side columns on the home page: Now (first list on pages/now.md), the path I am on, a year of writing, and a
+  // glossary word used in my posts, the newest post's first.
+  homeRails: { now: { warnAfter: 45 }, path: true, year: true, questions: true, lab: true, term: { title: 'Word of the week', from: 'posts' } },
   // The home page's stream as a journey log: posts, today-I-learned entries and notes, by month; demo entries folded.
   homeLog: { count: { one: 'stop', other: 'stops' }, demo: 'folded' },
   // Marks on the home page and posts: the logo's rounded loop set on its point.
