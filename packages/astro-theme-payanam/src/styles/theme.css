@@ -524,9 +524,9 @@
 
   /* A post's left margin (postRail), set like the contents list on the right, without its line. It starts beside
      the cover, or the text of a post without one, then follows the reader level with that list. "Read next" is also
-     at the end of every post, as cards. */
+     at the end of every post, as cards: the margin stops a screen before the end, so it has scrolled away when they come. */
   .post-flow { position: relative; }
-  .post-rail { position: absolute; right: 100%; top: 0.3rem; bottom: 0; width: min(17rem, (100vw - 100%) / 2); box-sizing: border-box; padding-inline: 1.25rem 2rem; font-size: 0.85rem; line-height: 1.4; }
+  .post-rail { position: absolute; right: 100%; top: 0.3rem; bottom: calc(100dvh - 10rem); width: min(17rem, (100vw - 100%) / 2); box-sizing: border-box; padding-inline: 1.25rem 2rem; font-size: 0.85rem; line-height: 1.4; }
   .post-rail-in { --rail-top: 1.5rem; position: sticky; top: var(--rail-top); max-height: calc(100dvh - var(--rail-top) - 1.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; display: flex; flex-direction: column; gap: 1.75rem; }
   .post-layout:has(.toc[data-align='centre']) .post-rail-in { --rail-top: max(1.5rem, calc(50dvh - min(var(--toc-h, 100dvh), 100dvh - 3rem) / 2)); }
   .post-rail .rail-title { font-weight: 600; line-height: inherit; }
