@@ -62,7 +62,7 @@ const checks = config.checkYourself ? post.data.check : [];
 const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || t('checkYourself', lang);
 const inline = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
-// The left margin on wide screens (option `postRail`), and "Read next" at the end on narrower ones: the next stop
+// The left margin on wide screens (option `postRail`), and "Read next" at the end on every screen: the next stop
 // on the post's path, then posts that share the most tags with it, newest first.
 const paths = await getPaths();
 const myPath = paths.find((p) => p.stops.some((s) => s.post?.id === post.id));
@@ -265,7 +265,7 @@ const onPaths = (await getPaths()).flatMap((p) => {
           )}
         </div>
 
-        {/* Screens without room for the left margin: what to read next, after the post. */}
+        {/* What to read next once more as cards, for the reader who has finished. */}
         {readNext.length > 0 && (
           <nav class="read-next" aria-label={readNextTitle} data-pagefind-ignore>
             <h2 class="rail-title">{readNextTitle}</h2>

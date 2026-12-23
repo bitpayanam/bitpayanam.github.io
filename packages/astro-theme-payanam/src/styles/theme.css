@@ -523,8 +523,8 @@
   @media (pointer: coarse) { .check-yourself summary { min-height: 44px; } }
 
   /* A post's left margin (postRail), set like the contents list on the right, without its line. It starts beside
-     the cover, or the text of a post without one, then follows the reader level with that list. "Read next" is at the
-     post's end on narrower screens. */
+     the cover, or the text of a post without one, then follows the reader level with that list. "Read next" is also
+     at the end of every post, as cards. */
   .post-flow { position: relative; }
   .post-rail { position: absolute; right: 100%; top: 0.3rem; bottom: 0; width: min(17rem, (100vw - 100%) / 2); box-sizing: border-box; padding-inline: 1.25rem 2rem; font-size: 0.85rem; line-height: 1.4; }
   .post-rail-in { --rail-top: 1.5rem; position: sticky; top: var(--rail-top); max-height: calc(100dvh - var(--rail-top) - 1.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; display: flex; flex-direction: column; gap: 1.75rem; }
@@ -547,7 +547,6 @@
   .read-next .card-title { font-size: 1rem; }
   @media (pointer: coarse) { .trail a, .post-rail .rail-list a { display: inline-flex; align-items: center; min-height: 44px; } }
   @media (max-width: 79.9375em) { .post-rail { display: none; } }
-  @media (min-width: 80em) { .read-next { display: none; } }
 
   /* /slashes/: every page by its address. */
   .slashes-head { margin: 2.25rem 0 0.25rem; }
