@@ -107,3 +107,8 @@
 - term: TLS
   abbr: Transport Layer Security
   definition: The protocol that encrypts and authenticates data sent over a network, for example in HTTPS.
+- term: CRLF
+  definition: The two characters, carriage return and line feed, that end a line in Windows text files; Linux uses line feed alone.
+- term: GNU awk
+  abbr: gawk
+  definition: The GNU version of awk, a small language for processing text line by line; the kernel build uses it in some scripts.

@@ -7,7 +7,7 @@ author: true
 draft: true
 ---
 
-I lost almost two days to one kernel build error.
+I lost almost two days to one kernel build error. The cause was a mismatch between capital and small letters. I searched the web and read *Linux Kernel Programming* by Kaiwan N. Billimoria before I found it.
 
 In July 2025 I was building the kernel in an Ubuntu virtual machine on a Windows laptop. I wrote down every error I met and what fixed it. They all still happen on Linux 7.4, checked in December 2026.
 
@@ -93,8 +93,6 @@ git config core.ignorecase false
 git reset --hard
 ```
 
-<!-- TO WRITE: was this the two-day error? What I tried in those two days, in two or three sentences. -->
-
 ## 3. `No rule to make target 'debian/canonical-certs.pem'`
 
 ```text title="make"
@@ -158,5 +156,3 @@ A separate folder is a choice, not a rule. Building in the source folder works t
 - Save the build output to a file.
 - Read the first error, not the last.
 - Fix the cause before you switch an option off.
-
-<!-- TO WRITE, optional: one closing sentence. -->
