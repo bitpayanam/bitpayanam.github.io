@@ -60,9 +60,10 @@ export interface PayanamConfig {
     /**
      * Right: one glossary term, a new one each week the site is built. Needs `glossary`. `from: 'posts'` takes only the
      * terms your posts use, the newest post's first and its most used term before the others, and links to that post.
-     * Default 'glossary': every term in the order of glossary.yaml.
+     * Default 'glossary': every term in the order of glossary.yaml. `side: 'left'` puts it in the left margin on wide
+     * screens, under `now`; on narrower screens it stays after the log. Default 'right'.
      */
-    term?: boolean | { title?: string; from?: 'glossary' | 'posts' };
+    term?: boolean | { title?: string; from?: 'glossary' | 'posts'; side?: 'left' | 'right' };
   };
   /**
    * The home page's stream as a journey log: posts, "today I learned" entries and notes (when those options are on),
@@ -87,6 +88,11 @@ export interface PayanamConfig {
   };
   /** A post's `check` questions at its end, each answer folded until opened (no script). Off when left out. */
   checkYourself?: boolean | { title?: string };
+  /**
+   * A post's `inShort` list as a small box before the text: two to four lines for a long guide, so a reader knows
+   * what it holds and the author can recall it later. Posts without the list show nothing. Off when left out.
+   */
+  inShort?: boolean | { title?: string };
   /**
    * The left margin of a post on wide screens: where the post sits on its path or in its series ("you are here"),
    * then what to read next (the path's next post, then posts sharing the most tags). It starts beside the cover, or the text.

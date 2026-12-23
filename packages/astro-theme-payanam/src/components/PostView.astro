@@ -60,6 +60,9 @@ const confNote = conf && (confOpt.notes?.[conf] ?? t(`${conf}Note`, lang));
 // Questions to check yourself with (option `checkYourself`); `code` in them becomes code.
 const checks = config.checkYourself ? post.data.check : [];
 const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || t('checkYourself', lang);
+// The post in a few lines, before the text (option `inShort`).
+const inShort = (config.inShort && post.data.inShort) || []; // a content cache from before this field has no list
+const inShortTitle = (typeof config.inShort === 'object' && config.inShort.title) || t('inShort', lang);
 const inline = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
 // The left margin on wide screens (option `postRail`), and "Read next" at the end on every screen: the next stop
@@ -183,6 +186,15 @@ const onPaths = (await getPaths()).flatMap((p) => {
             <span>{t('alsoIn', a.lang, { language: languageName(a.lang) })} <a href={a.href} hreflang={a.lang} lang={a.lang}>{a.title}</a></span>
           </p>
         ))}
+
+        {inShort.length > 0 && (
+          <section class="in-short" aria-labelledby="in-short">
+            <h2 id="in-short">{inShortTitle}</h2>
+            <ul>
+              {inShort.map((line) => <li set:html={inline(line)} />)}
+            </ul>
+          </section>
+        )}
 
         {toc.length > 2 && (
           <details class="toc-mobile" data-pagefind-ignore>

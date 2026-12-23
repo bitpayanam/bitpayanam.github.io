@@ -23,7 +23,9 @@ const year = isOn(rails.year) ? await writingYear(Math.min(104, Math.max(13, opt
 const asked = isOn(rails.questions) ? await questions(opt(rails.questions).items ?? 4) : [];
 const bench = isOn(rails.lab) ? await labBench(opt(rails.lab).items ?? 4) : [];
 const term = isOn(rails.term) ? await termOfTheWeek(typeof rails.term === 'object' ? rails.term.from : undefined) : undefined;
-const hasLeft = !!(now || path || bench.length);
+const termLeft = !!term && opt(rails.term).side === 'left';
+const termTitle = titleOf(rails.term, 'Term of the week');
+const hasLeft = !!(now || path || termLeft || bench.length);
 const hasRight = !!(year || asked.length || term || bench.length);
 const logOpt = config.homeLog;
 const log = isOn(logOpt) ? await journeyLog(opt(logOpt).entries ?? 8, opt(logOpt).demo ?? 'mixed') : undefined;
@@ -54,7 +56,7 @@ const grid = hasLeft || hasRight;
       </section>
     )}
 
-    {hasLeft && <RailWhereIAm now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} bench={bench} benchTitle={titleOf(rails.lab, 'On the bench')} />}
+    {hasLeft && <RailWhereIAm term={termLeft ? term : undefined} termTitle={termTitle} now={now} nowTitle={titleOf(rails.now, 'Now')} path={path} pathTitle={titleOf(rails.path, 'On the road')} bench={bench} benchTitle={titleOf(rails.lab, 'On the bench')} />}
 
     {log ? (
       <JourneyLog months={log.months} folded={log.folded} title={titleOf(logOpt, 'Journey log')} count={opt(logOpt).count ?? { one: 'entry', other: 'entries' }} />
@@ -77,11 +79,12 @@ const grid = hasLeft || hasRight;
         weeks={year}
         questions={asked}
         term={term}
+        termLeft={termLeft}
         bench={bench}
         titles={{
           year: titleOf(rails.year, 'A year of writing'),
           questions: titleOf(rails.questions, "Questions I'm chasing"),
-          term: titleOf(rails.term, 'Term of the week'),
+          term: termTitle,
           bench: titleOf(rails.lab, 'On the bench'),
         }}
       />
