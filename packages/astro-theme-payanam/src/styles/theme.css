@@ -105,8 +105,12 @@
     @media (min-width: 68.75em) {
       :root:has(.post-layout > .toc-rail .toc) .read-progress[data-wide='contents'] { display: none; }
     }
-    /* Narrow screens: room under the footer, so the floating button never covers its last line. */
-    @media (max-width: 68.6875em) { :root:has(.to-top) .site-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); } }
+    /* Narrow screens: room beside the footer's last lines, so the floating button never covers them. */
+    @media (max-width: 68.6875em) {
+      :root:has(.to-top) .site-footer { padding-bottom: env(safe-area-inset-bottom); }
+      :root:has(.to-top) .site-footer:not(.footer-full) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+      :root:has(.to-top) .footer-bottom { padding-right: 3.5rem; }
+    }
     @keyframes to-top-in { from { opacity: 0; visibility: hidden; translate: 0 0.5rem; } to { opacity: 1; visibility: visible; translate: 0 0; } }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -120,7 +124,7 @@
   .post-layout { display: grid; grid-template-columns: 1fr min(100% - 2.5rem, var(--column)) 1fr; }
   .post-layout > .post-main { grid-column: 2; min-width: 0; max-width: var(--measure); }
   .post-layout > .toc-rail { grid-column: 3; padding-inline: 2rem 1.25rem; max-width: 18rem; }
-  .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 4.5rem; }
+  .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) clamp(1.5rem, 0.75rem + 2vw, 2.5rem); }
   .stack { display: flex; flex-direction: column; gap: var(--gap, 1rem); }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
   .lead { color: var(--muted); font-size: 1.05em; max-width: 60ch; }
@@ -294,7 +298,7 @@
   .search-page > * { display: block; min-width: 0; max-width: 100%; }
 
   /* Footer */
-  .site-footer { margin-top: 3rem; border-top: 1px solid var(--line); background: var(--surface); font-size: 0.9rem; }
+  .site-footer { margin-top: clamp(1rem, 0.5rem + 2vw, 2.5rem); border-top: 1px solid var(--line); background: var(--surface); font-size: 0.9rem; }
   .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 2rem; }
   .site-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
   .site-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--text); }
@@ -320,8 +324,11 @@
   @media (pointer: coarse) { .footer-full .footer-col a { min-height: 44px; } }
   /* Narrow screens: one column, each group's links in a row that wraps, so the footer stays short with 44 px targets. */
   @media (max-width: 40rem) {
-    .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .footer-col ul { display: flex; flex-wrap: wrap; column-gap: 1.4rem; }
+    .footer-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .footer-about { margin-bottom: 0.5rem; }
+    .footer-full nav.footer-col { display: grid; grid-template-columns: 3.7rem minmax(0, 1fr); gap: 0 0.4rem; align-items: baseline; }
+    .footer-bottom { margin-top: 0.5rem; }
+    .footer-col ul { display: flex; flex-wrap: wrap; column-gap: 0.8rem; }
     .footer-col h2 { margin-bottom: 0; }
   }
   /* Breadcrumb links: a 44 px tap area around the small text, without moving anything. */
