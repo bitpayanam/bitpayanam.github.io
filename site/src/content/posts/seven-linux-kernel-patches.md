@@ -8,8 +8,8 @@ seriesTitle: 'The Kernel, Patch by Patch'
 seriesOrder: 1
 author: true
 cover:
-  src: ./images/kernel-patch-kolam.png
-  alt: 'A thread leaves the wrong letter in the misspelled word "compatability" on a sheet of paper, weaves a kolam of seven growing loops, each round a dot, and ends at a computer chip.'
+  src: ./images/kernel-patch-line.png
+  alt: 'A metro map called The Patch Line, August 2025 to March 2026. It runs from my laptop through seven stations, crc32, amdgpu, cxl, tcp_lp, pxamci, iommu and amd-mdb, to Mainline. A closed branch near the start ends at hacking.rst: the typo was a joke.'
 ---
 
 My first Linux kernel patch corrected one word. It was dropped, because the word was wrong on purpose.
