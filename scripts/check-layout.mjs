@@ -134,7 +134,7 @@ const inspect = async (mobile) => {
       // Once it sticks to the top (after the first scroll), the whole list box is on screen.
       const stuck = Math.abs(t.top - parseFloat(getComputedStyle(toc).top)) < 2;
       if (stuck && t.bottom > vh + 1) out.push(`contents list runs ${Math.round(t.bottom - vh)}px below the screen at y=${Math.round(y)}`);
-      if (vh >= 700 && toc.scrollHeight > toc.clientHeight + 1) out.push(`contents list needs its own scrollbar at y=${Math.round(y)} (${toc.scrollHeight}/${toc.clientHeight}px)`);
+      if (vh >= 700 && toc.scrollHeight > toc.clientHeight) out.push(`contents list needs its own scrollbar at y=${Math.round(y)} (${toc.scrollHeight}/${toc.clientHeight}px)`);
       const cur = toc.querySelector('[aria-current]');
       if (!cur) out.push(`contents list marks no section at y=${Math.round(y)}`);
       else { const c = cur.getBoundingClientRect(); if (c.top < t.top - 1 || c.bottom > t.bottom + 1) out.push(`current section hidden in the contents list at y=${Math.round(y)}`); }
@@ -148,6 +148,9 @@ const inspect = async (mobile) => {
     const c = cover.getBoundingClientRect(), t = prose.getBoundingClientRect();
     if (c.right > t.right + 1 || c.left < t.left - 1) out.push(`cover picture wider than the text (${Math.round(c.left)}–${Math.round(c.right)} vs ${Math.round(t.left)}–${Math.round(t.right)})`);
   }
+  // The post's heading block ends where its text ends, so Share lines up with the text's right edge.
+  const dateline = document.querySelector('.post-dateline');
+  if (dateline && prose && dateline.getBoundingClientRect().right > prose.getBoundingClientRect().right + 1) out.push('date line and Share run past the right edge of the text');
   // The date line: on narrow screens the author has a row of its own; Share always sits beside the date
   // and reading time, never below them.
   const date = document.querySelector('.post-date'), when = date?.closest('.post-when'), byline = document.querySelector('.post-byline'), share = date?.closest('.post-dateline')?.querySelector('.share-compact');
