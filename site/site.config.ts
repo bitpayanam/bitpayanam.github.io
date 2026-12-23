@@ -85,6 +85,8 @@ const config: PayanamConfig = {
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,
   checkYourself: true,
+  // Two to four lines before a long guide, from its `inShort` list; posts without the list show nothing.
+  inShort: true,
   // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
   postRail: true,
   // /skills/: the agent skills in bitpayanam/SKILLS (cloned into .skills by `npm run skills`), a card and a page each.
@@ -105,7 +107,7 @@ const config: PayanamConfig = {
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path I am on, a year of writing, and a
   // glossary word used in my posts, the newest post's first.
-  homeRails: { now: { warnAfter: 45 }, path: true, year: true, questions: true, lab: true, term: { title: 'Word of the week', from: 'posts' } },
+  homeRails: { now: { warnAfter: 45 }, path: true, year: true, questions: true, lab: true, term: { title: 'Word of the week', from: 'posts', side: 'left' } },
   // The home page's stream as a journey log: posts, today-I-learned entries and notes, by month; demo entries folded.
   homeLog: { count: { one: 'stop', other: 'stops' }, demo: 'folded' },
   // Marks on the home page and posts: the logo's rounded loop set on its point.

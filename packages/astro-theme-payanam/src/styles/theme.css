@@ -522,6 +522,11 @@
   .check-yourself details[open] summary { color: var(--accent); }
   @media (pointer: coarse) { .check-yourself summary { min-height: 44px; } }
 
+  /* The post in a few lines, before its text (inShort). */
+  .in-short { margin-top: 1.5rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: var(--measure); }
+  .in-short h2 { margin: 0 0 0.5rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ok); }
+  .in-short ul { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.4rem; line-height: 1.5; }
+
   /* A post's left margin (postRail), set like the contents list on the right, without its line. It starts beside
      the cover, or the text of a post without one, then follows the reader level with that list. "Read next" is also
      at the end of every post, as cards: the margin stops a screen before the end, so it has scrolled away when they come. */

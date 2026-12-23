@@ -10,7 +10,7 @@ When moving or editing a post: keep its old slug as the file name, change format
 
 When a post is added or changed, the same pull request adds its important technical words to `site/src/content/glossary.yaml` (term exactly as the post writes it, one plain sentence, checked against a primary source). Posts then link them, and the home page's word of the week picks from them.
 
-Posts are detailed enough that the owner can follow them again a year later, and so can a reader new to the topic. Explain each term where it first appears. For each problem or tool, say what you see, why it happens, how to fix or use it, and how to check that it worked, with real output. Commands are run on a current version before publishing.
+Posts are detailed enough that the owner can follow them again a year later, and so can a reader new to the topic. Explain each term where it first appears. For each problem or tool, say what you see, why it happens, how to fix or use it, and how to check that it worked, with real output. Commands are run on a current version before publishing. A long guide may start with an `inShort` list, two to four lines in the owner's own words; story posts do without it.
 
 ## Where a change belongs
 

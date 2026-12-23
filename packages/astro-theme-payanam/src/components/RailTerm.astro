@@ -1,0 +1,20 @@
+---
+// SPDX-License-Identifier: MIT
+// One glossary term, a new one each week the site is built; used by both side columns of the home page.
+import type { Term } from '../home.ts';
+import { t } from '../i18n.ts';
+
+interface Props {
+  term: Term;
+  title: string;
+  class?: string;
+}
+const { term, title, class: cls } = Astro.props;
+---
+
+<section class:list={['rail-block', cls]}>
+  <h2 class="rail-title">{title}</h2>
+  <p class="rail-lead"><a href={term.url}>{term.term}</a>{term.demo && <span class="demo-chip">{t('demo')}</span>}{term.abbr && <span class="rail-meta rail-abbr">{term.abbr}</span>}</p>
+  <p class="rail-meta">{term.definition}</p>
+  {term.post && <a class="rail-answer" href={term.post.url}>In: {term.post.title}</a>}
+</section>

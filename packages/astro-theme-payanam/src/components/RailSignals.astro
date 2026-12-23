@@ -4,6 +4,7 @@
 // term of the week. Drawn when the site is built; no script.
 import type { WritingWeek, Question, Term, BenchItem } from '../home.ts';
 import RailBench from './RailBench.astro';
+import RailTerm from './RailTerm.astro';
 import { t } from '../i18n.ts';
 import RailMark from './RailMark.astro';
 
@@ -11,10 +12,12 @@ interface Props {
   weeks?: WritingWeek[];
   questions: Question[];
   term?: Term;
+  /** On wide screens the term is in the left margin instead (`homeRails.term.side`). */
+  termLeft?: boolean;
   bench: BenchItem[];
   titles: { year: string; questions: string; term: string; bench: string };
 }
-const { weeks, questions, term, bench, titles } = Astro.props;
+const { weeks, questions, term, termLeft, bench, titles } = Astro.props;
 // Demo entries: one label on the block when all of it is demo, else on each demo entry.
 const qDemo = questions.length > 0 && questions.every((q) => q.demo);
 
@@ -77,12 +80,5 @@ const label = weeks && `${written} of the last ${weeks.length} weeks had a post$
       </ul>
     </section>
   )}
-  {term && (
-    <section class="rail-block">
-      <h2 class="rail-title">{titles.term}</h2>
-      <p class="rail-lead"><a href={term.url}>{term.term}</a>{term.demo && <span class="demo-chip">{t('demo')}</span>}{term.abbr && <span class="rail-meta rail-abbr">{term.abbr}</span>}</p>
-      <p class="rail-meta">{term.definition}</p>
-      {term.post && <a class="rail-answer" href={term.post.url}>In: {term.post.title}</a>}
-    </section>
-  )}
+  {term && <RailTerm term={term} title={titles.term} class={termLeft ? 'rail-narrow-only' : undefined} />}
 </aside>

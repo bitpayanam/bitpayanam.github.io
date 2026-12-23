@@ -61,6 +61,8 @@ export const postSchema = ({ image }: SchemaContext) => z.object({
   confidence: z.enum(['exploring', 'tested', 'settled']).optional(),
   /** Questions to check yourself with at the end (option `checkYourself`); each answer stays folded until opened. */
   check: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
+  /** The post in two to four short lines, shown in a box before the text (option `inShort`). */
+  inShort: z.array(z.string()).default([]),
 });
 
 /** Frontmatter for files in src/content/pages (about, now, uses…). Each becomes /<file-name>/. */
