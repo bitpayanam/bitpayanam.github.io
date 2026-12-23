@@ -8,6 +8,8 @@ Everything under `site/src/content/` is the owner's writing. Touch it only when 
 
 When moving or editing a post: keep its old slug as the file name, change formatting only, and list suggested content fixes in the pull request for the owner to approve. Technical claims are checked against primary sources (kernel docs, crate docs, standards) before they are changed.
 
+When a post is added or changed, the same pull request adds its important technical words to `site/src/content/glossary.yaml` (term exactly as the post writes it, one plain sentence, checked against a primary source). Posts then link them, and the home page's word of the week picks from them.
+
 ## Where a change belongs
 
 - **`site/`** holds everything personal: `site.config.ts`, palette (`src/styles/kolam.css`), logo, content.

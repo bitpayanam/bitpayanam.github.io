@@ -82,6 +82,7 @@ const label = weeks && `${written} of the last ${weeks.length} weeks had a post$
       <h2 class="rail-title">{titles.term}</h2>
       <p class="rail-lead"><a href={term.url}>{term.term}</a>{term.demo && <span class="demo-chip">{t('demo')}</span>}{term.abbr && <span class="rail-meta rail-abbr">{term.abbr}</span>}</p>
       <p class="rail-meta">{term.definition}</p>
+      {term.post && <a class="rail-answer" href={term.post.url}>In: {term.post.title}</a>}
     </section>
   )}
 </aside>

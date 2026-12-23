@@ -33,9 +33,9 @@
     "playwright-core": "^1.40.0"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/mdx": "^8.2.1",
     "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource/noto-sans": "^5.3.1",
     "@fontsource/noto-sans-tamil": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",

@@ -193,20 +193,50 @@ export interface Term {
   definition: string;
   url: string;
   demo: boolean;
+  /** The newest post that uses the term (`from: 'posts'`). */
+  post?: { title: string; url: string };
+}
+
+/** How often each term occurs in a Markdown body, as whole words and as written; fenced code and link addresses are left out. */
+function termCounts(body: string, terms: string[]): Map<string, number> {
+  const text = body.replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, ' ').replace(/\]\([^)]*\)/g, '] ').replace(/<[^>]+>/g, ' ');
+  const counts = new Map<string, number>();
+  for (const term of terms) {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}_-])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_-])`, 'gu');
+    const n = text.match(re)?.length ?? 0;
+    if (n) counts.set(term, n);
+  }
+  return counts;
 }
 
 /**
- * One glossary term per week: the week number since 1970 picks it, so it changes when the site is built in a new
- * week and the order follows glossary.yaml. Your own terms only, once you have any.
+ * One glossary term per week; your own terms only, once you have any. From 'glossary', the week number since 1970 picks
+ * it in the order of glossary.yaml. From 'posts', only terms used in your posts count, each with the newest post that
+ * uses it: the newest post's terms come first, its most used one leading, and a new post starts the round again.
  */
-export async function termOfTheWeek(now = new Date()): Promise<Term | undefined> {
+export async function termOfTheWeek(from: 'glossary' | 'posts' = 'glossary', now = new Date()): Promise<Term | undefined> {
   if (!config.glossary) return undefined;
   const all = (await getCollection('glossary')).sort((a, b) => a.data.position - b.data.position);
   const own = all.filter((e) => !e.data.demo);
   const pool = own.length ? own : all;
   if (!pool.length) return undefined;
-  const e = pool[Math.floor(now.valueOf() / WEEK) % pool.length];
-  return { term: e.data.term, abbr: e.data.abbr, definition: e.data.definition, url: href(`/glossary/#${e.id}`), demo: !!e.data.demo };
+  const term = (e: (typeof pool)[number], post?: { title: string; url: string }): Term =>
+    ({ term: e.data.term, abbr: e.data.abbr, definition: e.data.definition, url: href(`/glossary/#${e.id}`), demo: !!e.data.demo, post });
+  const week = (d: Date) => Math.floor(d.valueOf() / WEEK);
+  if (from === 'posts') {
+    const posts = (await getPosts()).filter((p) => own.length === 0 || !p.data.demo);
+    const picked = new Map<string, Term>();
+    let first: Date | undefined;
+    for (const post of posts) {
+      const counts = termCounts(post.body ?? '', pool.map((e) => e.data.term));
+      const used = pool.filter((e) => counts.has(e.data.term) && !picked.has(e.id)).sort((a, b) => counts.get(b.data.term)! - counts.get(a.data.term)!);
+      if (used.length) first ??= post.data.date;
+      for (const e of used) picked.set(e.id, term(e, { title: post.data.title, url: postUrl(post) }));
+    }
+    const list = [...picked.values()];
+    if (list.length) return list[Math.max(0, week(now) - week(first!)) % list.length];
+  }
+  return term(pool[week(now) % pool.length]);
 }
 
 export interface Question {

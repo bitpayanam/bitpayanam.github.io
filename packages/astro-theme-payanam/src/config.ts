@@ -57,8 +57,12 @@ export interface PayanamConfig {
     questions?: boolean | { title?: string; items?: number };
     /** Left: projects being worked on (active, paused, ideas), with the date of their last post. Needs `projects`. */
     lab?: boolean | { title?: string; items?: number };
-    /** Right: one glossary term, a new one each week the site is built. Needs `glossary`. */
-    term?: boolean | { title?: string };
+    /**
+     * Right: one glossary term, a new one each week the site is built. Needs `glossary`. `from: 'posts'` takes only the
+     * terms your posts use, the newest post's first and its most used term before the others, and links to that post.
+     * Default 'glossary': every term in the order of glossary.yaml.
+     */
+    term?: boolean | { title?: string; from?: 'glossary' | 'posts' };
   };
   /**
    * The home page's stream as a journey log: posts, "today I learned" entries and notes (when those options are on),
