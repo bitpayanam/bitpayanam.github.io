@@ -7,11 +7,6 @@ series: 'kernel-patch-by-patch'
 seriesTitle: 'The Kernel, Patch by Patch'
 seriesOrder: 1
 author: true
-check:
-  - q: 'Where does your `Signed-off-by` line go in a patch?'
-    a: 'In the commit message, above the `---` line. Git drops the text between `---` and the diff when the patch is applied.'
-  - q: 'Why was the typo fix in `hacking.rst` dropped?'
-    a: 'The misspelling is deliberate: it is part of a quoted joke about spelling.'
 ---
 
 My first Linux kernel patch corrected one word. It was dropped, because the word was wrong on purpose.
@@ -35,13 +30,13 @@ I wanted to contribute to open source and to learn kernel internals hands-on. I 
 
 | Patch | Accepted | First release |
 | :--- | :--- | :--- |
-| [crc32 docs: a typo and a wrong citation year](https://git.kernel.org/torvalds/c/136d029662cd) | 20 Aug 2025 | 6.18 |
-| [amdgpu docs: spelling and a wrong partition number](https://git.kernel.org/torvalds/c/cbf3a5d67a5b) | 27 Aug 2025 | 6.18 |
-| [cxl docs: one word](https://git.kernel.org/torvalds/c/a414408126d1) | 10 Sep 2025 | 6.18 |
-| [tcp_lp: missing kernel-doc and dead links](https://git.kernel.org/torvalds/c/5c00da851c31) | 28 Oct 2025 | 6.19 |
-| [pxamci (MMC driver): error handling in probe](https://git.kernel.org/torvalds/c/9e805625218b) | 11 Nov 2025 | 6.18 |
-| [AMD IOMMU: a misleading NULL check](https://git.kernel.org/torvalds/c/2e666595651b) | 10 Jan 2026 | 7.0 |
-| [amd-mdb (PCIe driver): wrong IRQ number in an error message](https://git.kernel.org/torvalds/c/56435b70f778) | 2 Mar 2026 | 7.1 |
+| [crc32 docs: a typo and a wrong citation year](https://git.kernel.org/torvalds/c/136d029662cd) | 20 Aug 2025 | 6.18 |
+| [amdgpu docs: spelling and a wrong partition number](https://git.kernel.org/torvalds/c/cbf3a5d67a5b) | 27 Aug 2025 | 6.18 |
+| [cxl docs: one word](https://git.kernel.org/torvalds/c/a414408126d1) | 10 Sep 2025 | 6.18 |
+| [tcp_lp: missing kernel-doc and dead links](https://git.kernel.org/torvalds/c/5c00da851c31) | 28 Oct 2025 | 6.19 |
+| [pxamci (MMC driver): error handling in probe](https://git.kernel.org/torvalds/c/9e805625218b) | 11 Nov 2025 | 6.18 |
+| [AMD IOMMU: a misleading NULL check](https://git.kernel.org/torvalds/c/2e666595651b) | 10 Jan 2026 | 7.0 |
+| [amd-mdb (PCIe driver): wrong IRQ number in an error message](https://git.kernel.org/torvalds/c/56435b70f778) | 2 Mar 2026 | 7.1 |
 
 "Accepted" is the day the maintainer committed the patch.
 
