@@ -59,3 +59,51 @@
 - term: Ownership
   definition: Rust's rule that every value has one owner and is dropped when its owner goes out of scope; with borrowing, it is checked at compile time.
   see: [no_std]
+- term: Signed-off-by
+  definition: The line in a kernel commit message with which a contributor certifies, under the Developer Certificate of Origin, that they have the right to submit the change.
+  see: [maintainer]
+- term: maintainer
+  definition: The person responsible for a part of the kernel, who reviews patches to it and passes the accepted ones on towards the main tree.
+  see: [linux-next, Signed-off-by]
+- term: linux-next
+  definition: A kernel tree that combines the maintainers' branches for the next release, so that conflicts and build problems show up early.
+  see: [maintainer]
+- term: codespell
+  definition: An open-source tool that looks for common misspellings in source code and documentation.
+- term: kernel-doc
+  definition: The comment format used in the kernel source to describe functions and structures, from which documentation is generated.
+- term: kernel test robot
+  definition: An automated service that builds and tests kernel trees and patches, and mails a report when it finds a problem.
+  see: [linux-next]
+- term: probe function
+  definition: The driver function the kernel calls when it finds a device the driver supports, to check the device and set it up.
+  see: [devm]
+- term: devm
+  abbr: device-managed resources
+  definition: Kernel functions that tie a resource, such as memory or an interrupt, to a device, so it is released automatically when probe fails or the driver is detached.
+  see: [probe function]
+- term: IOMMU
+  abbr: input/output memory management unit
+  definition: Hardware that translates the memory addresses devices use and limits which memory each device can reach.
+- term: IRQ
+  abbr: interrupt request
+  definition: A signal from a device that asks the processor to handle an event; the kernel gives each one a number.
+- term: device tree
+  definition: A data structure that describes a board's hardware to the kernel, such as its memory, processors and peripherals; it is compiled into a binary called a DTB.
+  see: [QEMU]
+- term: GDB
+  abbr: GNU Debugger
+  definition: A debugger that can pause a program, or a kernel running in QEMU, step through its code and inspect its memory.
+  see: [QEMU]
+- term: LLVM
+  definition: An open-source collection of compiler parts; the Clang and Rust compilers use it to generate machine code.
+  see: [cross-compiler]
+- term: Dockerfile
+  definition: A text file with the steps Docker follows to build a container image.
+- term: SWS
+  abbr: Software Specification
+  definition: An AUTOSAR document that specifies one module of the basic software, with its functions, behaviour and configuration.
+  see: [AUTOSAR]
+- term: TLS
+  abbr: Transport Layer Security
+  definition: The protocol that encrypts and authenticates data sent over a network, for example in HTTPS.
