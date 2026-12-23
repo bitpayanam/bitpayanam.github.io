@@ -27,7 +27,9 @@
     --ok: light-dark(#1f6f4a, #5cc28e);
     --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Tamil", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --measure: 68ch;
+    /* Width of the text: the whole column. A width in ch would follow the digits of each system font and leave a gap
+       beside the text where they are narrow (Windows). */
+    --measure: 100%;
     /* One centred column for header, pages and footer. */
     --column: 46rem;
     --radius: 12px;
@@ -64,7 +66,7 @@
   h3 { font-size: var(--step-1); }
   p { text-wrap: pretty; }
   code, kbd, pre { font-family: var(--mono); }
-  :not(pre) > code { font-size: 0.9em; padding: 0.1em 0.35em; border-radius: 6px; background: var(--chip); }
+  :not(pre) > code { font-size: 0.9em; padding: 0.1em 0.28em; border-radius: 6px; background: var(--chip); }
   .visually-hidden, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .skip-link { position: absolute; left: 1rem; top: -4rem; padding: 0.5rem 1rem; background: var(--text); color: var(--bg); border-radius: 8px; z-index: 10; }
   .skip-link:focus { top: 1rem; }
@@ -116,7 +118,7 @@
   .wrap, .prose-wrap { width: min(100% - 2.5rem, var(--column)); margin-inline: auto; }
   /* Post pages: the article sits in the centred column; the contents list uses the right margin on wide screens. */
   .post-layout { display: grid; grid-template-columns: 1fr min(100% - 2.5rem, var(--column)) 1fr; }
-  .post-layout > .post-main { grid-column: 2; min-width: 0; }
+  .post-layout > .post-main { grid-column: 2; min-width: 0; max-width: var(--measure); }
   .post-layout > .toc-rail { grid-column: 3; padding-inline: 2rem 1.25rem; max-width: 18rem; }
   .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 4.5rem; }
   .stack { display: flex; flex-direction: column; gap: var(--gap, 1rem); }
@@ -144,6 +146,8 @@
 
   /* Article prose */
   .prose { font-size: var(--step-0); line-height: 1.7; }
+  /* From tablets up the column is at its full width: larger text keeps its lines at a comfortable length. */
+  @media (min-width: 48em) { .post-body { font-size: 1.125rem; } }
   .prose > * + * { margin-top: 1.1em; }
   .prose h2 { margin-top: 2.2em; font-size: var(--step-1); }
   .prose h3 { margin-top: 1.8em; font-size: 1.15em; }
@@ -337,7 +341,7 @@
   /* Reading progress beside a post (option readingProgress): the rule fills down to where the reader is in the list,
      the current entry plus how far through its section, set by the list's script as --toc-fill. */
   :root:has(.read-progress:not([data-wide='top'])) .post-layout > .toc-rail .toc.follow::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: var(--toc-fill, 0px); background: var(--accent); pointer-events: none; }
-  @media (prefers-reduced-motion: no-preference) { .post-layout > .toc-rail .toc.follow::before { transition: height 0.12s ease-out; } }
+  @media (prefers-reduced-motion: no-preference) { .post-layout > .toc-rail .toc.follow::before { transition: height 0.2s ease-out; } }
   /* Touch screens: rows at least 32 px tall (WCAG 2.2 AA asks 24), so a landscape tablet still fits the whole list. */
   @media (pointer: coarse) { .toc { gap: 0; } .toc a { display: flex; align-items: center; min-height: 2rem; padding-block: 0.2rem; box-sizing: border-box; } }
   .toc a { color: var(--muted); text-decoration: none; }
@@ -348,11 +352,12 @@
   /* Long lists: a quiet scrollbar; with JavaScript only the current section's sub-headings show. */
   .toc { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .toc.follow .depth-3:not(.open) { display: none; }
-  .toc a[aria-current] { color: var(--accent); font-weight: 600; }
+  /* A thin stroke instead of a bold font: bold letters are wider, so a long entry would wrap and move the list. */
+  .toc a[aria-current] { color: var(--accent); -webkit-text-stroke: 0.035em currentColor; }
   /* Centred beside the post: --toc-h is the list's tallest state, set by its script; without it, the top. */
   .toc[data-align='centre'] { top: max(1.5rem, calc(50dvh - min(var(--toc-h, 100dvh), 100dvh - 3rem) / 2)); }
   /* The contents list on narrow screens: folded, in the same quiet style as the list beside the post. */
-  details.toc-mobile { display: none; max-width: var(--measure); margin-bottom: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  details.toc-mobile { display: none; max-width: var(--measure); margin-block: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
   details.toc-mobile summary { display: flex; align-items: center; min-height: 44px; padding: 0 1rem; list-style: none; cursor: pointer; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   details.toc-mobile summary::-webkit-details-marker { display: none; }
   details.toc-mobile summary::after { content: ''; margin-left: auto; width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.15s; }

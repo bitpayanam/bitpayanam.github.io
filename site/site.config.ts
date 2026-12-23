@@ -43,15 +43,9 @@ const config: PayanamConfig = {
   logoSvg,
   nav: [
     { label: 'Posts', href: '/posts/' },
-    { label: 'Glossary', href: '/glossary/' },
     { label: 'Agent skills', href: '/skills/' },
-    { label: 'About', href: '/about/' },
-    { label: 'Now', href: '/now/' },
-  ],
-  // Behind the menu button, so the header keeps the site name whole.
-  navMore: [
     { label: 'Tags', href: '/tags/' },
-    { label: 'All pages', href: '/slashes/' },
+    { label: 'About me', href: '/about/' },
   ],
   hero: {
     kicker: 'Learning in public',
@@ -71,13 +65,12 @@ const config: PayanamConfig = {
   footer: {
     columns: [
       { title: 'Read', links: [{ label: 'Posts', href: '/posts/' }, { label: 'Tags', href: '/tags/' }, { label: 'Glossary', href: '/glossary/' }, { label: 'All pages', href: '/slashes/' }] },
-      { title: 'About', links: [{ label: 'About', href: '/about/' }, { label: 'Now', href: '/now/' }, { label: 'Agent skills', href: '/skills/' }] },
+      { title: 'About', links: [{ label: 'About me', href: '/about/' }, { label: 'Now', href: '/now/' }, { label: 'Agent skills', href: '/skills/' }] },
       { title: 'Follow', links: [{ label: 'RSS feed', href: '/rss.xml' }, { label: 'GitHub', href: 'https://github.com/bitpayanam' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' }, { label: 'YouTube', href: 'https://www.youtube.com/@bitpayanam' }] },
     ],
     updated: true,
     dots: true,
   },
-  editBaseUrl: 'https://github.com/bitpayanam/bitpayanam.github.io/edit/site/site/',
   // Google Search Console ownership check (public value, safe to commit).
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],

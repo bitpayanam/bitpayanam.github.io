@@ -293,27 +293,42 @@ const onPaths = (await getPaths()).flatMap((p) => {
               let current = -1;
               // Reading progress beside the post: the rule fills to the current entry, plus how far the reader is
               // through its section, so the fill and the marked entry always agree.
-              const fill = (i: number, line: number) => {
+              // Before the first heading it grows with the opening text, so it never waits and then jumps.
+              const fill = (i: number, line: number, started: boolean) => {
                 const shown = links.filter((a) => a.offsetHeight > 0);
                 const at = (a: HTMLElement) => a.offsetTop + a.offsetHeight / 2;
                 const k = shown.indexOf(links[i]);
                 const next = shown[k + 1];
                 const top = heads[i]?.getBoundingClientRect().top ?? 0;
+                // The list's own end, a pixel short: a taller line would give the list a scrollbar.
+                const last = shown[shown.length - 1];
+                const full = last ? last.offsetTop + last.offsetHeight - 1 : 0;
+                const set = (to: number) => {
+                  const y = Math.min(full, Math.max(0, to));
+                  toc.style.setProperty('--toc-fill', `${y.toFixed(2)}px`);
+                  // For a patterned line (dots): how much of its end may fade; nothing once the list is full.
+                  toc.style.setProperty('--toc-fade', `${Math.min(10, full - y).toFixed(2)}px`);
+                };
+                if (!started) return set(k < 0 ? 0 : at(shown[k]) * (scrollY / Math.max(1, scrollY + top - line)));
                 const end = next ? (heads[links.indexOf(next)]?.getBoundingClientRect().top ?? top) : (body?.getBoundingClientRect().bottom ?? top) - innerHeight + line;
                 const f = Math.min(1, Math.max(0, (line - top) / Math.max(1, end - top)));
-                const y = k < 0 ? 0 : at(shown[k]) + f * ((next ? at(next) : toc.scrollHeight) - at(shown[k]));
-                toc.style.setProperty('--toc-fill', `${Math.round(y)}px`);
+                set(k < 0 ? 0 : at(shown[k]) + f * ((next ? at(next) : full) - at(shown[k])));
               };
               const update = () => {
                 // The line a heading must pass to count as current: a quarter down the screen, sliding lower over the
-                // last screen of text, so the last sections become current before the page runs out of scroll.
+                // last two screens of text, so the last sections become current before the page runs out of scroll.
                 const left = body ? body.getBoundingClientRect().bottom - innerHeight : innerHeight;
-                const line = innerHeight * (0.25 + 0.65 * Math.min(1, Math.max(0, 1 - left / innerHeight)));
+                // (Over the whole scroll when that is shorter, so the line is always at its start at the top of the page.)
+                const slide = Math.max(1, Math.min(2 * innerHeight, left + scrollY));
+                const line = innerHeight * (0.25 + 0.65 * Math.min(1, Math.max(0, 1 - left / slide)));
                 let i = 0;
                 let started = false;
                 heads.forEach((h, k) => { if (h && h.getBoundingClientRect().top < line) { i = k; started = true; } });
-                if (fills) started ? fill(i, line) : toc.style.setProperty('--toc-fill', '0px');
-                if (i === current) return;
+                // Mark first, then fill: opening a section's sub-headings changes the list the fill is measured on.
+                if (i !== current) mark(i);
+                if (fills) fill(i, line, started);
+              };
+              const mark = (i: number) => {
                 current = i;
                 const open = parentOf(i);
                 links.forEach((a, k) => {
