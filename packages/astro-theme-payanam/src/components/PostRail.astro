@@ -1,7 +1,8 @@
 ---
 // SPDX-License-Identifier: MIT
 // A post page's left margin on wide screens (option `postRail`): where the post sits on its path or in its
-// series, with "you are here".
+// series, with "you are here", then what to read next. It starts beside the text, below the title and cover.
+import { postUrl, type Post } from '../utils.ts';
 import RailMark from './RailMark.astro';
 import { t } from '../i18n.ts';
 
@@ -11,13 +12,17 @@ export interface TrailStop {
   here: boolean;
 }
 interface Props {
-  trail: { title: string; url?: string; kind: string; stops: TrailStop[] };
+  trail?: { title: string; url?: string; kind: string; stops: TrailStop[] };
+  next: Post[];
+  nextTitle: string;
   lang?: string;
 }
-const { trail, lang } = Astro.props;
+const { trail, next, nextTitle, lang } = Astro.props;
 ---
 
-<aside class="post-rail" aria-label="Where this post sits" data-pagefind-ignore>
+<aside class="post-rail" aria-label={trail?.kind ?? nextTitle} data-pagefind-ignore>
+  <div class="post-rail-in">
+  {trail && (
     <section class="rail-block">
       <h2 class="rail-title">{trail.kind}</h2>
       <p class="rail-lead">{trail.url ? <a href={trail.url}>{trail.title}</a> : trail.title}</p>
@@ -33,4 +38,14 @@ const { trail, lang } = Astro.props;
         ))}
       </ol>
     </section>
+  )}
+  {next.length > 0 && (
+    <section class="rail-block">
+      <h2 class="rail-title">{nextTitle}</h2>
+      <ul class="rail-list">
+        {next.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}
+      </ul>
+    </section>
+  )}
+  </div>
 </aside>
