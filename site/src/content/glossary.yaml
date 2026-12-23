@@ -107,3 +107,8 @@
 - term: TLS
   abbr: Transport Layer Security
   definition: The protocol that encrypts and authenticates data sent over a network, for example in HTTPS.
+- term: Smatch
+  definition: A tool that reads C code without running it and warns about lines that look wrong; it is written with the Linux kernel in mind.
+  see: [kernel test robot]
+- term: diff
+  definition: A listing of the differences between two versions of a file, with removed lines marked by a minus sign and added lines by a plus sign.

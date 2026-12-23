@@ -62,7 +62,7 @@ const checks = config.checkYourself ? post.data.check : [];
 const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || t('checkYourself', lang);
 const inline = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
-// The left margin on wide screens (option `postRail`), and "Read next" at the end on narrower ones: the next stop
+// The left margin on wide screens (option `postRail`), and "Read next" at the end on every screen: the next stop
 // on the post's path, then posts that share the most tags with it, newest first.
 const paths = await getPaths();
 const myPath = paths.find((p) => p.stops.some((s) => s.post?.id === post.id));
@@ -162,6 +162,8 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </span>
           {config.share && <ShareButton title={post.data.title} url={pageUrl} lang={lang} />}
         </div>
+        {/* From the cover to the end of the text: the left margin runs beside this part. */}
+        <div class="post-flow">
         {cover && (
           <figure class="post-cover">
             <Image
@@ -220,20 +222,13 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </section>
         )}
         </div>
+        {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} lang={lang} />}
+        </div>
 
         {(prev || next) && (
           <nav class="series-nav" aria-label="Series" data-pagefind-ignore>
             {prev && <a class="card" href={postUrl(prev)}><span class="meta">{t('previousStop', lang)}</span><span class="card-title" style="font-size:1rem">{prev.data.title}</span></a>}
             {next && <a class="card" href={postUrl(next)} style="text-align:right"><span class="meta" style="justify-content:flex-end">{t('nextStop', lang)}</span><span class="card-title" style="font-size:1rem">{next.data.title}</span></a>}
-          </nav>
-        )}
-
-        {readNext.length > 0 && (
-          <nav class="read-next related" aria-label={readNextTitle} data-pagefind-ignore>
-            <h2 class="rail-title">{readNextTitle}</h2>
-            <ul>
-              {readNext.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}
-            </ul>
           </nav>
         )}
 
@@ -269,9 +264,24 @@ const onPaths = (await getPaths()).flatMap((p) => {
             />
           )}
         </div>
-      </article>
 
-      {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} lang={lang} />}
+        {/* What to read next once more as cards, for the reader who has finished. */}
+        {readNext.length > 0 && (
+          <nav class="read-next" aria-label={readNextTitle} data-pagefind-ignore>
+            <h2 class="rail-title">{readNextTitle}</h2>
+            <ul>
+              {readNext.map((p) => (
+                <li>
+                  <a class="card" href={postUrl(p)}>
+                    <span class="card-title">{p.data.title}</span>
+                    <span class="meta">{t('minRead', lang, { n: readingMinutes(p.body) })}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </article>
 
       {toc.length > 2 ? (
         <aside class="toc-rail" data-pagefind-ignore>
@@ -351,7 +361,8 @@ const onPaths = (await getPaths()).flatMap((p) => {
                     tallest = Math.max(tallest, toc.scrollHeight);
                   }
                   links.forEach((a, k) => a.classList.toggle('open', was[k]));
-                  toc.style.setProperty('--toc-h', `${tallest}px`);
+                  // On the layout, so the left margin's lists can line up with this one.
+                  (toc.closest<HTMLElement>('.post-layout') ?? toc).style.setProperty('--toc-h', `${tallest}px`);
                 };
                 measure();
                 addEventListener('resize', measure, { passive: true });

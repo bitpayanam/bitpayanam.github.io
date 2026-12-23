@@ -1,9 +1,8 @@
 ---
 // SPDX-License-Identifier: MIT
 // A post page's left margin on wide screens (option `postRail`): where the post sits on its path or in its
-// series, with "you are here", then what to read next.
-import type { Post } from '../utils.ts';
-import { postUrl } from '../utils.ts';
+// series, with "you are here", then what to read next. It starts beside the cover, or the text of a post without one.
+import { postUrl, type Post } from '../utils.ts';
 import RailMark from './RailMark.astro';
 import { t } from '../i18n.ts';
 
@@ -21,7 +20,8 @@ interface Props {
 const { trail, next, nextTitle, lang } = Astro.props;
 ---
 
-<aside class="post-rail" aria-label="Where this post sits" data-pagefind-ignore>
+<aside class="post-rail" aria-label={trail?.kind ?? nextTitle} data-pagefind-ignore>
+  <div class="post-rail-in">
   {trail && (
     <section class="rail-block">
       <h2 class="rail-title">{trail.kind}</h2>
@@ -47,4 +47,5 @@ const { trail, next, nextTitle, lang } = Astro.props;
       </ul>
     </section>
   )}
+  </div>
 </aside>

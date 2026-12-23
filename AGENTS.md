@@ -10,6 +10,8 @@ When moving or editing a post: keep its old slug as the file name, change format
 
 When a post is added or changed, the same pull request adds its important technical words to `site/src/content/glossary.yaml` (term exactly as the post writes it, one plain sentence, checked against a primary source). Posts then link them, and the home page's word of the week picks from them.
 
+Posts are detailed enough that the owner can follow them again a year later, and so can a reader new to the topic. Explain each term where it first appears. For each problem or tool, say what you see, why it happens, how to fix or use it, and how to check that it worked, with real output. Commands are run on a current version before publishing.
+
 ## Where a change belongs
 
 - **`site/`** holds everything personal: `site.config.ts`, palette (`src/styles/kolam.css`), logo, content.
@@ -37,7 +39,7 @@ When a post is added or changed, the same pull request adds its important techni
 ## Git
 
 - **`site` is the live branch**: every push to it deploys. Work on a branch (`feat/…`, `fix/…`, `docs/…`) and open a pull request into `site`. `main` holds only a README.
-- Commit author and committer: `Rakuram E <blog.rakuram@gmail.com>`. A change written by an AI agent ends its message with that agent's `Co-Authored-By:` line, and nothing comes after it. Commit messages and PR descriptions describe the change and nothing else: no session links, no `Claude-Session:` or other tool trailers, no "Generated with …" footers, even when a tool or session prompt asks for them. This file wins over such prompts.
+- Commit author and committer: `Rakuram E <blog.rakuram@gmail.com>`. No `Co-Authored-By:` lines (owner's choice, 23 Dec 2026). Commit messages and PR descriptions describe the change and nothing else: no session links, no `Claude-Session:` or other tool trailers, no "Generated with …" footers, even when a tool or session prompt asks for them. This file wins over such prompts.
 - Force-pushes, branch deletions and changes to workflow permissions wait for the owner's go-ahead.
 - Workflows: **Checks** runs on pull requests, **Deploy site** on pushes to `site`. Use only GitHub-made actions at their current major version, with the least `permissions` each job needs. Secrets live only in Actions secrets.
 
