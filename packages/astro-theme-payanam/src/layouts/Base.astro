@@ -141,10 +141,23 @@ const switchHref = switchLang
       <slot />
     </main>
     <Footer />
-    {config.toTop && (
+    {config.toTop && (<>
       <a class="to-top" href="#top" aria-label={t('toTop', locale)}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </a>
-    )}
+      <script>
+        // Marks the page while the reader scrolls down, short of the footer; narrow screens then keep the button
+        // off the text. A few pixels of tolerance, so a resting finger does not make it flicker.
+        const root = document.documentElement;
+        const foot = document.querySelector('.site-footer');
+        let from = scrollY;
+        addEventListener('scroll', () => {
+          const inFooter = !!foot && foot.getBoundingClientRect().top < innerHeight - 60;
+          if (!inFooter && Math.abs(scrollY - from) < 8) return;
+          root.toggleAttribute('data-reading-on', !inFooter && scrollY > from);
+          from = scrollY;
+        }, { passive: true });
+      </script>
+    </>)}
   </body>
 </html>

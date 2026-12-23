@@ -170,7 +170,8 @@ export interface PayanamConfig {
   share?: boolean;
   /**
    * A round "Back to top" button at the bottom right, shown once the reader has scrolled about a screen.
-   * CSS only, no script: browsers without scroll-driven animations leave it out. Default false.
+   * Where it would float over the text (narrower screens) it hides while the reader scrolls down and returns on
+   * scrolling up and in the footer. CSS, plus a few lines of script for that; browsers without scroll-driven animations leave it out. Default false.
    */
   toTop?: boolean;
   /**
@@ -203,7 +204,8 @@ export interface PayanamConfig {
   /**
    * How far through a post's text the reader is (from its first line at the top of the screen to its last line at the
    * bottom): a thin line at the top of the screen; where the contents list sits beside the post, its rule fills instead
-   * (see `wide`). CSS only, like toTop. Default false.
+   * (see `wide`). It leaves when the footer comes into view.
+   * CSS only. Default false.
    */
   readingProgress?: boolean | {
     /** Where the contents list sits beside the post: fill its rule ('contents', default), the top line ('top'), or both. */
