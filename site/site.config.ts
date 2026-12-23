@@ -71,7 +71,6 @@ const config: PayanamConfig = {
     updated: true,
     dots: true,
   },
-  editBaseUrl: 'https://github.com/bitpayanam/bitpayanam.github.io/edit/site/site/',
   // Google Search Console ownership check (public value, safe to commit).
   googleSiteVerification: 'Ajrb0y6Q9R58NyBYbEnwr859-ctIe88udj_xiMK3jQk',
   customCss: ['./src/styles/kolam.css'],

@@ -151,6 +151,11 @@ const inspect = async (mobile) => {
   // The post's heading block ends where its text ends, so Share lines up with the text's right edge.
   const dateline = document.querySelector('.post-dateline');
   if (dateline && prose && dateline.getBoundingClientRect().right > prose.getBoundingClientRect().right + 1) out.push('date line and Share run past the right edge of the text');
+  // The text fills its column, so the gaps to the two side columns are equal in every font.
+  const main = document.querySelector('.post-main');
+  if (main && prose && prose.closest('.post-main') && Math.abs(main.getBoundingClientRect().right - prose.getBoundingClientRect().right) > 1) out.push('text narrower than its column');
+  const wrap = document.querySelector('.site-header .wrap');
+  if (main && wrap && vw >= 1280 && Math.abs(main.getBoundingClientRect().width - wrap.getBoundingClientRect().width) > 1) out.push('post column narrower than the header');
   // The date line: on narrow screens the author has a row of its own; Share always sits beside the date
   // and reading time, never below them.
   const date = document.querySelector('.post-date'), when = date?.closest('.post-when'), byline = document.querySelector('.post-byline'), share = date?.closest('.post-dateline')?.querySelector('.share-compact');
