@@ -7,6 +7,9 @@ series: 'kernel-patch-by-patch'
 seriesTitle: 'The Kernel, Patch by Patch'
 seriesOrder: 1
 author: true
+cover:
+  src: ./images/kernel-patch-kolam.png
+  alt: 'A thread leaves the wrong letter in the misspelled word "compatability" on a sheet of paper, weaves a kolam of seven growing loops, each round a dot, and ends at a computer chip.'
 ---
 
 My first Linux kernel patch corrected one word. It was dropped, because the word was wrong on purpose.
