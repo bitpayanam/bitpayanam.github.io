@@ -22,7 +22,7 @@ const path = isOn(rails.path) ? await currentPath(opt(rails.path).id) : undefine
 const year = isOn(rails.year) ? await writingYear(Math.min(104, Math.max(13, opt(rails.year).weeks ?? 52))) : undefined;
 const asked = isOn(rails.questions) ? await questions(opt(rails.questions).items ?? 4) : [];
 const bench = isOn(rails.lab) ? await labBench(opt(rails.lab).items ?? 4) : [];
-const term = isOn(rails.term) ? await termOfTheWeek() : undefined;
+const term = isOn(rails.term) ? await termOfTheWeek(typeof rails.term === 'object' ? rails.term.from : undefined) : undefined;
 const hasLeft = !!(now || path || bench.length);
 const hasRight = !!(year || asked.length || term || bench.length);
 const logOpt = config.homeLog;
