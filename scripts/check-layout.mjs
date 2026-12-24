@@ -201,7 +201,7 @@ const inspect = async (mobile) => {
     if (document.querySelector('.site-footer') && bar.getBoundingClientRect().bottom > 0.5) out.push('Reading progress still shows at the footer');
     scrollTo(0, 0); await frames();
   }
-  //    The two side columns start level: on a post at the top and while scrolling, on the home page beside the log.
+  //    The two side columns start level: on a post at the top and while scrolling, on the home page from its top.
   const railR = document.querySelector('.toc-rail .toc'), railL = document.querySelector('.post-rail-in');
   const mainCol = document.querySelector('.post-main');
   if (railL && visible(railL) && mainCol && railL.getBoundingClientRect().right > mainCol.getBoundingClientRect().left) out.push('The left margin is not left of the post');
