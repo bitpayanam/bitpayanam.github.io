@@ -486,11 +486,10 @@
     .home-grid > .rail-left { grid-column: 1; justify-self: end; width: min(100%, 17rem); padding-inline: 1.25rem 2rem; }
     .home-grid > .rail-right { grid-column: 3; justify-self: start; width: min(100%, 18rem); padding-inline: 2rem 1.25rem; }
     .rail .rail-block { border-left: 2px solid var(--line); padding-left: 0.9rem; }
-    /* Below an opening, both margins start level, beside the log or the latest posts. */
-    .home-grid > section:first-child ~ .rail { grid-row: 2 / -1; margin-top: 3.85rem; }
-    .rail-left { font-size: 0.85rem; line-height: 1.4; }
-    .rail-left .rail-title { font-weight: 600; line-height: inherit; }
-    .rail-left .rail-now, .rail-left .rail-list { gap: 0.45rem; font-size: inherit; line-height: inherit; color: var(--muted); }
+    /* Both margins start at the top, level with the opening, so they fit a laptop's first screen. */
+    .home-grid > .rail { font-size: 0.85rem; line-height: 1.4; }
+    .home-grid > .rail .rail-title { font-weight: 600; line-height: inherit; }
+    .home-grid > .rail :is(.rail-now, .rail-list) { gap: 0.45rem; font-size: inherit; line-height: inherit; color: var(--muted); }
     .home-grid > .visually-hidden + .rail-left + * { margin-top: 0; }
   }
 
