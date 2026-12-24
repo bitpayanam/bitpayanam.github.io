@@ -95,7 +95,7 @@ export interface PayanamConfig {
   inShort?: boolean | { title?: string };
   /**
    * The left margin of a post on wide screens: where the post sits on its path or in its series ("you are here"),
-   * then what to read next (the path's next post, then posts sharing the most tags). It starts beside the cover, or the text.
+   * then what to read next (the path's next post, then posts sharing the most tags). It stands level with the contents list.
    * "Read next" also follows every post as cards. Off when left out.
    */
   postRail?: boolean | { readNext?: number; readNextTitle?: string };

@@ -165,8 +165,6 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </span>
           {config.share && <ShareButton title={post.data.title} url={pageUrl} lang={lang} />}
         </div>
-        {/* From the cover to the end of the text: the left margin runs beside this part. */}
-        <div class="post-flow">
         {cover && (
           <figure class="post-cover">
             <Image
@@ -234,8 +232,6 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </section>
         )}
         </div>
-        {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} lang={lang} />}
-        </div>
 
         {(prev || next) && (
           <nav class="series-nav" aria-label="Series" data-pagefind-ignore>
@@ -294,6 +290,8 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </nav>
         )}
       </article>
+
+      {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} lang={lang} />}
 
       {toc.length > 2 ? (
         <aside class="toc-rail" data-pagefind-ignore>

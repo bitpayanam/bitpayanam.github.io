@@ -201,6 +201,24 @@ const inspect = async (mobile) => {
     if (document.querySelector('.site-footer') && bar.getBoundingClientRect().bottom > 0.5) out.push('Reading progress still shows at the footer');
     scrollTo(0, 0); await frames();
   }
+  //    The two side columns start level: on a post at the top and while scrolling, on the home page beside the log.
+  const railR = document.querySelector('.toc-rail .toc'), railL = document.querySelector('.post-rail-in');
+  const mainCol = document.querySelector('.post-main');
+  if (railL && visible(railL) && mainCol && railL.getBoundingClientRect().right > mainCol.getBoundingClientRect().left) out.push('The left margin is not left of the post');
+  if (railL && railR && visible(railL) && visible(railR)) {
+    ran.push('side columns level');
+    for (const y of [0, vh]) {
+      scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const l = railL.getBoundingClientRect(), r = railR.getBoundingClientRect();
+      if (l.bottom > 0 && Math.abs(l.top - r.top) > 2 && document.documentElement.scrollHeight > 4 * vh) out.push(`Side columns not level at ${y} px (${Math.round(l.top)} and ${Math.round(r.top)})`);
+    }
+    scrollTo(0, 0);
+  }
+  const homeL = document.querySelector('.home-grid > .rail-left'), homeR = document.querySelector('.home-grid > .rail-right');
+  if (homeL && homeR && innerWidth >= 80 * parseFloat(getComputedStyle(document.documentElement).fontSize) && visible(homeL) && visible(homeR)) {
+    ran.push('home side columns level');
+    if (Math.abs(homeL.getBoundingClientRect().top - homeR.getBoundingClientRect().top) > 2) out.push('Home side columns not level');
+  }
   //    The left margin's list is off the screen when the Read next cards come in.
   const margin = document.querySelector('.post-rail-in'), cards = document.querySelector('.read-next');
   if (margin && cards && visible(margin)) {
@@ -308,6 +326,8 @@ const inspect = async (mobile) => {
   if (document.querySelector('.read-progress')) has.push('reading progress half way', 'reading progress full at the end', 'reading progress gone at the footer');
   if (top) has.push('back to top');
   if (document.querySelector('.toc-rail .toc')) has.push('contents list progress');
+  if (document.querySelector('.home-grid > .rail-left') && document.querySelector('.home-grid > .rail-right')) has.push('home side columns level');
+  if (document.querySelector('.post-rail') && document.querySelector('.toc-rail .toc')) has.push('side columns level');
   if (document.querySelector('.post-rail')) has.push('left margin leaves before Read next');
   return { out, has, ran };
 };
