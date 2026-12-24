@@ -485,10 +485,9 @@
     .home-grid > .rail { grid-row: 1 / -1; align-self: start; margin-top: 0; display: flex; flex-direction: column; gap: 2rem; box-sizing: border-box; }
     .home-grid > .rail-left { grid-column: 1; justify-self: end; width: min(100%, 17rem); padding-inline: 1.25rem 2rem; }
     .home-grid > .rail-right { grid-column: 3; justify-self: start; width: min(100%, 18rem); padding-inline: 2rem 1.25rem; }
-    .rail-right .rail-block { border-left: 2px solid var(--line); padding-left: 0.9rem; }
-    /* The left margin starts beside the log or the latest posts, below the opening, in the contents list's type;
-       like a post's left margin it has no line. */
-    .home-grid > section:first-child ~ .rail-left { grid-row: 2 / -1; margin-top: 3.85rem; }
+    .rail .rail-block { border-left: 2px solid var(--line); padding-left: 0.9rem; }
+    /* Below an opening, both margins start level, beside the log or the latest posts. */
+    .home-grid > section:first-child ~ .rail { grid-row: 2 / -1; margin-top: 3.85rem; }
     .rail-left { font-size: 0.85rem; line-height: 1.4; }
     .rail-left .rail-title { font-weight: 600; line-height: inherit; }
     .rail-left .rail-now, .rail-left .rail-list { gap: 0.45rem; font-size: inherit; line-height: inherit; color: var(--muted); }
@@ -549,13 +548,14 @@
   .in-short h2 { margin: 0 0 0.5rem; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ok); }
   .in-short ul { margin: 0; padding-left: 1.15rem; display: grid; gap: 0.4rem; line-height: 1.5; }
 
-  /* A post's left margin (postRail), set like the contents list on the right, without its line. It starts beside
-     the cover, or the text of a post without one, then follows the reader level with that list. "Read next" is also
-     at the end of every post, as cards: the margin stops a screen before the end, so it has scrolled away when they come. */
-  .post-flow { position: relative; }
-  .post-rail { position: absolute; right: 100%; top: 0.3rem; bottom: calc(100dvh - 10rem); width: min(17rem, (100vw - 100%) / 2); box-sizing: border-box; padding-inline: 1.25rem 2rem; font-size: 0.85rem; line-height: 1.4; }
+  /* A post's left margin (postRail): the contents list's counterpart, in the same type, with a line of its own, level
+     with it at the top and while scrolling. "Read next" is also at the end of every post, as cards: the margin stops
+     more than a screen before the end, so it has scrolled away when they come. */
+  .post-layout { position: relative; }
+  .post-layout > .post-rail { position: absolute; grid-column: 1 / 2; inset: 4rem 0 calc(100dvh + 20rem) auto; min-height: 100dvh; width: min(100%, 17rem); box-sizing: border-box; padding-inline: 1.25rem 2rem; font-size: 0.85rem; line-height: 1.4; }
   .post-rail-in { --rail-top: 1.5rem; position: sticky; top: var(--rail-top); max-height: calc(100dvh - var(--rail-top) - 1.5rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; display: flex; flex-direction: column; gap: 1.75rem; }
   .post-layout:has(.toc[data-align='centre']) .post-rail-in { --rail-top: max(1.5rem, calc(50dvh - min(var(--toc-h, 100dvh), 100dvh - 3rem) / 2)); }
+  .post-rail .rail-block { border-left: 2px solid var(--line); padding-left: 1rem; }
   .post-rail .rail-title { font-weight: 600; line-height: inherit; }
   .post-rail .rail-list { gap: 0.45rem; font-size: inherit; line-height: inherit; }
   .post-rail .rail-list a, .post-rail .trail a { color: var(--muted); text-decoration: none; }
