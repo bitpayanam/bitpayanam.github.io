@@ -60,7 +60,7 @@ const config: PayanamConfig = {
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' },
   ],
   licenseNote: 'Code MIT · Words CC BY 4.0 · Views are my own',
-  footerNote: 'Independent personal site. Names mentioned belong to their owners.',
+  footerNote: 'Independent personal site. Trademarks belong to their owners.',
   // The fuller footer: one line about the site, three columns of links, when it was last built.
   footer: {
     columns: [
@@ -95,6 +95,8 @@ const config: PayanamConfig = {
     intro: 'Reusable AI-agent skills, kept in one place and installable into the major AI coding tools.',
     source: './.skills/skills',
     sourceUrl: 'https://github.com/bitpayanam/SKILLS/tree/main/skills/{name}',
+    // The page lists the latest three changes; the rest are on GitHub.
+    historyUrl: 'https://github.com/bitpayanam/SKILLS/commits/main/skills/{name}',
     stages: ['Learn', 'Build', 'Check', 'Share'],
     install: [
       { label: 'Claude Code', all: '/plugin install bitpayanam-skills --marketplace bitpayanam/skills', one: '/plugin install bitpayanam-skills --marketplace bitpayanam/skills', note: 'Every skill as one plugin; this one then runs as /bitpayanam-skills:{name}.' },

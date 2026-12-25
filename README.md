@@ -29,4 +29,4 @@ The `site` branch is the live branch. Every push to `site` builds and deploys th
 
 Code: MIT ([LICENSE](LICENSE)). Writing in `site/src/content`: CC BY 4.0.
 
-Independent personal site. Names mentioned belong to their owners.
+Independent personal site. Trademarks belong to their owners.

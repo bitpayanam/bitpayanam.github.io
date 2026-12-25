@@ -65,6 +65,6 @@ _Original GitHub Repository: [awesome-autosar](https://github.com/rakurame96/awe
 
 ---
 
-***Disclaimer**: All views expressed here are my own and do not reflect the opinions of any organization I’m affiliated with. Any external links shared are for informational purposes only, and I do not claim ownership of the content found on those external sites.*
+***Disclaimer**: All views expressed here are my own and do not reflect the opinions of any organization I’m affiliated with. Any external links shared are for informational purposes only, and I do not claim ownership of the content found on those external sites. AUTOSAR is a registered trademark of its owner; this list is independent and not endorsed by AUTOSAR.*
 
 ---

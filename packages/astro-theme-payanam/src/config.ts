@@ -292,6 +292,10 @@ export interface PayanamConfig {
     source?: string;
     /** Where a skill's files can be read online; "{name}" stands for the skill. */
     sourceUrl?: string;
+    /** How many of the latest changes a skill's page lists. Default 3; 0 leaves the list out. */
+    changes?: number;
+    /** Where all changes can be read, linked below the list when there are more; "{name}" stands for the skill. */
+    historyUrl?: string;
     /** Ways to install, in order: `all` installs every skill (shown on the index), `one` a single skill ("{name}"). */
     install?: { label: string; all?: string; one?: string; note?: string }[];
     /** Stages of work, in order, for `metadata.stage`; once skills sit in two or more, the index can be filtered by them. */

@@ -2,6 +2,7 @@
 title: 'spec-study-pack: An Agent Skill That Turns a Spec into a Study Pack'
 description: 'An agent skill that turns an AUTOSAR SWS or any spec into notes, a ledger of every requirement, slides, reference tables and a study-hours estimate.'
 date: 2026-12-12
+updated: 2026-12-25
 tags: [autosar, ai-agents, learning]
 skills: [spec-study-pack]
 author: true
@@ -113,6 +114,20 @@ Then ask for a pack, either with the slash command or in plain words:
 /spec-study-pack Make a study pack (notes, slides, study hours) for the R25-11 CanIf SWS
 ```
 
-The skill needs the specification's text, so have the PDF or its address at hand. Check the specification's terms of use before you share a pack built from it.
+The skill needs the specification's text, so have the PDF or its address at hand.
 
 The skill's own page, [spec-study-pack](/skills/spec-study-pack/), has every way to install it, and the [Agent skills](/skills/) page lists the others.
+
+## Before you share a pack
+
+A specification belongs to its publisher, and a pack repeats part of it: requirement text, tables and names. So a pack is private study material until you have checked the document's terms.
+
+AUTOSAR documents carry a disclaimer at the front that sets the limits. In the [R23-11 Foundation release overview](https://www.autosar.org/fileadmin/standards/R23-11/FO/AUTOSAR_FO_TR_ReleaseOverview.pdf), for example:
+
+- Unmodified copies are allowed, for information only. A study pack is not an unmodified copy.
+- Any other use needs written permission from the publisher.
+- Commercial use needs a licence.
+
+From version 19, the skill reads these terms first, keeps the PDF and its text out of public repositories, asks before anything is shared, and adds a notice to each pack that says where it comes from.
+
+*AUTOSAR is a registered trademark of its owner. This post and the skill are independent work, not affiliated with or endorsed by AUTOSAR. This is not legal advice: the document's own terms decide.*
