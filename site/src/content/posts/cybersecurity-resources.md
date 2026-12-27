@@ -32,7 +32,7 @@ This site contains the courses which covers the fundamental cryptographic primit
 
 ---
 
-How about you? What are you currently working on in your learning journey? Comment below or get in touch, and let's explore these topics together!
+How about you? What are you currently working on in your learning journey? Get in touch on [LinkedIn](https://www.linkedin.com/in/rakuram/), and let's explore these topics together!
 
 _Original LinkedIn post: [Cybersecurity Learning Resources](https://www.linkedin.com/posts/rakuram_cybersecurity-cryptography-learning-activity-7122069125278961664-4Y1-/)_
 

@@ -69,6 +69,7 @@ const config: PayanamConfig = {
       { title: 'Follow', links: [{ label: 'RSS feed', href: '/rss.xml' }, { label: 'GitHub', href: 'https://github.com/bitpayanam' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' }, { label: 'YouTube', href: 'https://www.youtube.com/@bitpayanam' }] },
     ],
     updated: true,
+    colophon: '/colophon/',
     dots: true,
   },
   // Google Search Console ownership check (public value, safe to commit).
@@ -147,7 +148,7 @@ const config: PayanamConfig = {
   // and wikilinks: true under markdown):
   // Tamil pages under /ta/, once the first post with lang: ta is written (put it in src/content/posts/ta/):
   // locales: { ta: { label: 'தமிழ்', title: '…', description: '…' } },
-  // Page slots: Uses and Colophon are pages (src/content/pages/, draft until written); these three are collections:
+  // Page slots: Uses and Colophon are pages (src/content/pages/; Uses is a draft until written); these three are collections:
   // til: { title: 'Today I learned' },
   // journey: { title: 'Journey' },
   glossary: { title: 'Glossary' },
