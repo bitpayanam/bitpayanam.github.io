@@ -9,7 +9,7 @@ The topics, the work and the opinions are mine. The kernel patches I write about
 
 I use an AI assistant, Claude, on this site:
 
-- **Drafting.** It has drafted some posts, such as [the one on my kernel patches](/posts/seven-linux-kernel-patches/), from my notes, my patches and the public review threads.
+- **Drafting.** It has drafted some posts from my notes, my patches and the public review threads. In [the post on my kernel patches](/posts/seven-linux-kernel-patches/), the patches, the review replies and the lessons are mine; Claude helped me put them into words.
 - **Editing.** It has corrected and reformatted some of my older posts.
 - **Checking.** It compares technical claims with primary sources, such as the kernel's own documentation.
 - **Pictures.** It drew the cover pictures for this site.
