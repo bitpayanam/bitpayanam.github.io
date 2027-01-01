@@ -1,6 +1,6 @@
 ---
 title: 'Linux Kernel Build Errors I Hit, and What Fixed Them'
-description: 'Five errors from building the Linux kernel on Ubuntu: what you see, why it happens, how to fix it and how to check the fix. Checked again on Linux 7.4.'
+description: 'How to build the Linux kernel on Ubuntu, step by step, and five errors you may meet: what you see, why it happens and how to fix it. Checked on Linux 7.4.'
 date: 2027-01-01
 tags: [linux, kernel, build-errors]
 author: true
@@ -9,7 +9,7 @@ cover:
   alt: 'Two files, xt_DSCP.c and xt_dscp.c, are stuck together in one narrow door marked Windows disk, one door for both names. Next to it, on the Linux disk, each file stands happily in a door of its own.'
 ---
 
-In July 2025 I was building the Linux kernel in an Ubuntu virtual machine on a Windows laptop. I wrote down each error I met and what fixed it. This post is that list, explained so that I can still follow it a year from now, and so can you.
+In July 2025 I was building the Linux kernel in an Ubuntu virtual machine on a Windows laptop. I wrote down each error I met and what fixed it. This post is that list, with the build steps that avoid most of them, explained so that I can still follow it a year from now, and so can you.
 
 All five errors still happen on Linux 7.4, checked in December 2026.
 
@@ -21,7 +21,7 @@ All five errors still happen on Linux 7.4, checked in December 2026.
 | [`gawk: not found`](#4-gawk-not-found) | A missing package |
 | [`.config: No such file or directory`](#5-config-no-such-file-or-directory) | The config is in the build folder |
 
-If your error is in the table, go straight to it. If it is not, read the next two sections: they work for any build error.
+If your error is in the table, go straight to it. If it is not, read [Find the real error first](#find-the-real-error-first): it works for any build error. If you have not started yet, begin with [Build in place, step by step](#build-in-place-step-by-step).
 
 ## How a kernel build works
 
@@ -38,8 +38,112 @@ These commands work on the config and the build:
 | :--- | :--- |
 | `make defconfig` | Writes a new `.config` with the defaults for your processor type |
 | `make olddefconfig` | Keeps your `.config` and gives every new option its default |
+| `make localmodconfig` | Keeps your `.config`, but switches off the modules your computer is not using |
 | `scripts/config` | Changes one option in `.config` from the command line |
 | `make mrproper` | Deletes everything the build created, **and your `.config`** |
+
+## Build in place, step by step
+
+"In place" means that the build puts its files next to the source files. It is what `make` does by default. I started with a separate `build/` folder and later came to prefer building in place. The commands are also shorter this way, and every tool finds `.config` where it expects it.
+
+### Install the tools
+
+```bash
+sudo apt update
+sudo apt install build-essential flex bison bc gawk \
+  libssl-dev libelf-dev libncurses-dev dwarves zstd
+```
+
+Two of the names do not explain themselves. `dwarves` contains `pahole`, which prepares debug information. `zstd` compresses the finished kernel when you use Ubuntu's config.
+
+### Get the source
+
+Clone it inside Linux, on a Linux disk:
+
+```bash
+git clone --depth 1 https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+cd linux
+```
+
+`--depth 1` downloads only the newest version, without the history. Leave it out if you want to read the history or send patches.
+
+### Choose a config
+
+**For a first build, or a kernel for QEMU,** use the defaults. There is nothing to switch off:
+
+```bash
+make defconfig
+```
+
+**For a kernel that runs on your own Ubuntu,** start from the config of the kernel you are running, and cut it down:
+
+```bash
+cp /boot/config-$(uname -r) .config
+make localmodconfig
+```
+
+Ubuntu's config builds almost every driver there is, because it must work on every computer. One of my full builds with it took 6 hours 30 minutes in a virtual machine. `make localmodconfig` looks at the modules loaded right now and switches the others off. With the module list of my virtual machine, it went from about 6,200 modules to 66. In a test on another machine with two processor cores, that smaller kernel built in 21 minutes.
+
+- It may ask about new options. Press Enter to take the default.
+- Plug in the devices you need before you run it. A driver that is not loaded is switched off.
+- Run it on the computer that will use the kernel.
+
+### Switch off Ubuntu's keys
+
+Do this only if you started from Ubuntu's config. Do it **before** the build, or the build stops with [error 3](#3-no-rule-to-make-target-debiancanonical-certspem):
+
+```bash
+scripts/config --disable SYSTEM_TRUSTED_KEYS
+scripts/config --disable SYSTEM_REVOCATION_KEYS
+make olddefconfig
+```
+
+You need both. `make localmodconfig` already clears the first one, but not the second.
+
+### Build
+
+```bash
+make -j$(nproc) 2>&1 | tee build.log
+```
+
+To test a small change, you can build one folder instead of everything:
+
+```bash
+make drivers/virtio/
+```
+
+### Check the result
+
+On a PC, a finished build prints this line:
+
+```text title="build.log"
+Kernel: arch/x86/boot/bzImage is ready  (#1)
+```
+
+`bzImage` is the kernel that the computer boots. You may also see lines like this one:
+
+```text title="A warning, not an error"
+lib/maple_tree.c:3812:1: warning: the frame size of 1048 bytes is larger than 1024 bytes [-Wframe-larger-than=]
+```
+
+The word is `warning`, and the build goes on. My builds had about ten of them and finished.
+
+### Do not build with `sudo`
+
+My own notes have `sudo make prepare` as a way past a step that failed. It hides the problem and makes a new one. The files it creates belong to root, the administrator, so your next normal build cannot change them:
+
+```text title="make prepare, after a build as root"
+mkdir: cannot create directory '.tmp_15712': Permission denied
+*** Error during writing of the configuration.
+```
+
+If this has happened, give the folder back to yourself. Run this inside the source folder:
+
+```bash
+sudo chown -R "$USER": .
+```
+
+Only the installation needs `sudo`, not the build.
 
 ## Find the real error first
 
@@ -124,7 +228,7 @@ The first line tells git to leave line endings alone. The second writes every fi
 
 > **Warning:** `git reset --hard` throws away every change you have not committed.
 
-My first fix was to run `dos2unix`, a tool that changes line endings, on every file. That repairs the endings, but not the lost files in the next section. Git repairs both.
+My first fix was to run `dos2unix`, a tool that changes line endings, on every file. That repairs the endings, but not the lost files in the next section. The scripts had also lost their permission to run, so I needed `chmod +x` as well. Git repairs all three.
 
 ### Check that it worked
 
@@ -206,13 +310,7 @@ It is the same message as in section 2, but this time nothing is lost. The file 
 
 ### Why it happens
 
-A common way to start is to copy the config of the kernel you are running:
-
-```bash
-cp /boot/config-$(uname -r) .config
-```
-
-That is a good start, because it fits your computer. But this config was written for Ubuntu's own kernel. Ubuntu builds its certificates into the kernel, so that the kernel can recognise modules signed by Ubuntu. Two options name those certificate files, and the files exist only in Ubuntu's copy of the source:
+You started from Ubuntu's config, `/boot/config-$(uname -r)`. `make defconfig` does not have this problem. Ubuntu's config was written for Ubuntu's own kernel. Ubuntu builds its certificates into the kernel, so that the kernel can recognise modules signed by Ubuntu. Two options name those certificate files, and the files exist only in Ubuntu's copy of the source:
 
 ```bash
 grep -E 'SYSTEM_(TRUSTED|REVOCATION)_KEYS' .config
@@ -225,7 +323,7 @@ CONFIG_SYSTEM_REVOCATION_KEYS="debian/canonical-revoked-certs.pem"
 
 ### How to fix it
 
-A kernel you build for learning does not need Ubuntu's certificates. Clear both options:
+A kernel you build for learning does not need Ubuntu's certificates. Clear both options. With only one of them cleared, the build still stops:
 
 ```bash
 scripts/config --disable SYSTEM_TRUSTED_KEYS
@@ -281,6 +379,13 @@ gawk --version
 
 ## 5. `.config: No such file or directory`
 
+You can skip this one if you build in place. It happens only with a separate build folder, which you get with `O=`:
+
+```bash
+make O=build defconfig
+make O=build -j$(nproc)
+```
+
 ### What you see
 
 ```text title="scripts/config --disable SYSTEM_REVOCATION_KEYS"
@@ -289,18 +394,11 @@ grep: .config: No such file or directory
 
 ### Why it happens
 
-By default, the kernel puts everything it builds next to the source files. With `O=` you can send it to another folder:
-
-```bash
-make O=build defconfig
-make O=build -j$(nproc)
-```
-
-This keeps the source clean, and one source folder can serve several builds with different options. But the config now lives in that folder too, as `build/.config`. `scripts/config` looks for `.config` in the folder you are in, and there is none.
+The config is now `build/.config`, but `scripts/config` looks in the folder you are in.
 
 ### How to fix it
 
-Tell `scripts/config` where the file is, and use the same `O=` in every `make` command:
+Tell it where the file is, and use the same `O=` in every `make` command:
 
 ```bash
 scripts/config --file build/.config --disable SYSTEM_REVOCATION_KEYS
@@ -313,26 +411,15 @@ make O=build olddefconfig
 grep SYSTEM_REVOCATION_KEYS build/.config
 ```
 
-### If the source tree is "not clean"
+A separate folder is a choice, not a rule. It is useful when you want several builds from one source folder. My notes once said that the kernel forbids building in place. That is wrong.
 
-You may meet this message when you start to use `O=`:
-
-```text title="make O=build"
-*** The source tree is not clean, please run 'make mrproper'
-```
-
-It means that you built in the source folder before, and the old files would mix with the new build. Clean the source folder once. This deletes its `.config`, so keep a copy if you need it:
-
-```bash
-cp .config ~/my-kernel-config
-make mrproper
-```
-
-A separate folder is a choice, not a rule. Building in the source folder works too. Just do not mix the two.
+Just do not mix the two. If you built in place first, `make O=build` stops with `The source tree is not clean, please run 'make mrproper'`. That command also deletes your `.config`, so copy it somewhere first.
 
 ## Before you build next time
 
 - **Clone inside Linux, on a Linux disk.** That avoids errors 1 and 2 completely.
+- **Start from Ubuntu's config?** Run `make localmodconfig`, then switch off both keys.
+- **Build as yourself,** without `sudo`.
 - **Save the output** with `tee build.log`.
 - **Read the first `***` line,** not the last.
 - **"No rule to make target"** means a file is missing. Ask why it is missing.

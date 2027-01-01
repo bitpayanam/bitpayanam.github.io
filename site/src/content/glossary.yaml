@@ -117,3 +117,7 @@
 - term: GNU awk
   abbr: gawk
   definition: The GNU version of awk, a small language for processing text line by line; the kernel build uses it in some scripts.
+- term: defconfig
+  definition: The default kernel configuration for a processor type; `make defconfig` writes it to the file .config.
+- term: bzImage
+  definition: The compressed Linux kernel file that an x86 computer loads when it boots.
