@@ -112,3 +112,8 @@
   see: [kernel test robot]
 - term: diff
   definition: A listing of the differences between two versions of a file, with removed lines marked by a minus sign and added lines by a plus sign.
+- term: CRLF
+  definition: The two characters, carriage return and line feed, that end a line in Windows text files; Linux uses line feed alone.
+- term: GNU awk
+  abbr: gawk
+  definition: The GNU version of awk, a small language for processing text line by line; the kernel build uses it in some scripts.
