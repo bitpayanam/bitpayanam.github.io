@@ -2,22 +2,26 @@
 // SPDX-License-Identifier: MIT
 // Home page, left column: what I am doing now, the learning path I am on, and the projects on the bench.
 // Options `homeRails.now`, `.path` and `.lab`.
-import type { NowFocus, BenchItem } from '../home.ts';
+import type { NowFocus, BenchItem, Term } from '../home.ts';
 import type { PathInfo } from '../utils.ts';
 import { href } from '../utils.ts';
 import { t } from '../i18n.ts';
 import RailMark from './RailMark.astro';
 import RailBench from './RailBench.astro';
+import RailTerm from './RailTerm.astro';
 
 interface Props {
   now?: NowFocus;
+  /** Set when `homeRails.term.side` is 'left'; wide screens only. */
+  term?: Term;
+  termTitle: string;
   nowTitle: string;
   path?: PathInfo;
   pathTitle: string;
   bench: BenchItem[];
   benchTitle: string;
 }
-const { now, nowTitle, path, pathTitle, bench, benchTitle } = Astro.props;
+const { now, nowTitle, term, termTitle, path, pathTitle, bench, benchTitle } = Astro.props;
 
 
 const updated = now?.updated?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -70,5 +74,6 @@ const next = stops.find((s) => !s.post);
       </p>
     </section>
   )}
+  {term && <RailTerm term={term} title={termTitle} class="rail-wide-only" />}
   {bench.length > 0 && <RailBench bench={bench} title={benchTitle} class="rail-wide-only" />}
 </aside>

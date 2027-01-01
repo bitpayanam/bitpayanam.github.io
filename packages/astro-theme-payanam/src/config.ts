@@ -60,9 +60,10 @@ export interface PayanamConfig {
     /**
      * Right: one glossary term, a new one each week the site is built. Needs `glossary`. `from: 'posts'` takes only the
      * terms your posts use, the newest post's first and its most used term before the others, and links to that post.
-     * Default 'glossary': every term in the order of glossary.yaml.
+     * Default 'glossary': every term in the order of glossary.yaml. `side: 'left'` puts it in the left margin on wide
+     * screens, under `now`; on narrower screens it stays after the log. Default 'right'.
      */
-    term?: boolean | { title?: string; from?: 'glossary' | 'posts' };
+    term?: boolean | { title?: string; from?: 'glossary' | 'posts'; side?: 'left' | 'right' };
   };
   /**
    * The home page's stream as a journey log: posts, "today I learned" entries and notes (when those options are on),
@@ -88,9 +89,14 @@ export interface PayanamConfig {
   /** A post's `check` questions at its end, each answer folded until opened (no script). Off when left out. */
   checkYourself?: boolean | { title?: string };
   /**
+   * A post's `inShort` list as a small box before the text: two to four lines for a long guide, so a reader knows
+   * what it holds and the author can recall it later. Posts without the list show nothing. Off when left out.
+   */
+  inShort?: boolean | { title?: string };
+  /**
    * The left margin of a post on wide screens: where the post sits on its path or in its series ("you are here"),
-   * then what to read next (the path's next post, then posts sharing the most tags). On narrower screens "Read next"
-   * follows the post. Off when left out.
+   * then what to read next (the path's next post, then posts sharing the most tags). It stands level with the contents list.
+   * "Read next" also follows every post as cards. Off when left out.
    */
   postRail?: boolean | { readNext?: number; readNextTitle?: string };
   /** Shape of the marks on the home page and posts (written stops, weeks, log entries): "circle" (default) or "diamond", a rounded square on its point. */
@@ -164,7 +170,8 @@ export interface PayanamConfig {
   share?: boolean;
   /**
    * A round "Back to top" button at the bottom right, shown once the reader has scrolled about a screen.
-   * CSS only, no script: browsers without scroll-driven animations leave it out. Default false.
+   * Where it would float over the text (narrower screens) it hides while the reader scrolls down and returns on
+   * scrolling up and in the footer. CSS, plus a few lines of script for that; browsers without scroll-driven animations leave it out. Default false.
    */
   toTop?: boolean;
   /**
@@ -197,7 +204,8 @@ export interface PayanamConfig {
   /**
    * How far through a post's text the reader is (from its first line at the top of the screen to its last line at the
    * bottom): a thin line at the top of the screen; where the contents list sits beside the post, its rule fills instead
-   * (see `wide`). CSS only, like toTop. Default false.
+   * (see `wide`). It leaves when the footer comes into view.
+   * CSS only. Default false.
    */
   readingProgress?: boolean | {
     /** Where the contents list sits beside the post: fill its rule ('contents', default), the top line ('top'), or both. */
@@ -284,6 +292,10 @@ export interface PayanamConfig {
     source?: string;
     /** Where a skill's files can be read online; "{name}" stands for the skill. */
     sourceUrl?: string;
+    /** How many of the latest changes a skill's page lists. Default 3; 0 leaves the list out. */
+    changes?: number;
+    /** Where all changes can be read, linked below the list when there are more; "{name}" stands for the skill. */
+    historyUrl?: string;
     /** Ways to install, in order: `all` installs every skill (shown on the index), `one` a single skill ("{name}"). */
     install?: { label: string; all?: string; one?: string; note?: string }[];
     /** Stages of work, in order, for `metadata.stage`; once skills sit in two or more, the index can be filtered by them. */

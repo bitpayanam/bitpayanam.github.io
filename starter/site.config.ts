@@ -48,6 +48,7 @@ const config: PayanamConfig = {
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,
   checkYourself: true,
+  inShort: true,
   // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
   postRail: true,
   // /slashes/: every page in one list, linked from the footer.

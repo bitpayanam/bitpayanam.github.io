@@ -60,9 +60,12 @@ const confNote = conf && (confOpt.notes?.[conf] ?? t(`${conf}Note`, lang));
 // Questions to check yourself with (option `checkYourself`); `code` in them becomes code.
 const checks = config.checkYourself ? post.data.check : [];
 const checkTitle = (typeof config.checkYourself === 'object' && config.checkYourself.title) || t('checkYourself', lang);
+// The post in a few lines, before the text (option `inShort`).
+const inShort = (config.inShort && post.data.inShort) || []; // a content cache from before this field has no list
+const inShortTitle = (typeof config.inShort === 'object' && config.inShort.title) || t('inShort', lang);
 const inline = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>');
-// The left margin on wide screens (option `postRail`), and "Read next" at the end on narrower ones: the next stop
+// The left margin on wide screens (option `postRail`), and "Read next" at the end on every screen: the next stop
 // on the post's path, then posts that share the most tags with it, newest first.
 const paths = await getPaths();
 const myPath = paths.find((p) => p.stops.some((s) => s.post?.id === post.id));
@@ -182,6 +185,15 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </p>
         ))}
 
+        {inShort.length > 0 && (
+          <section class="in-short" aria-labelledby="in-short">
+            <h2 id="in-short">{inShortTitle}</h2>
+            <ul>
+              {inShort.map((line) => <li set:html={inline(line)} />)}
+            </ul>
+          </section>
+        )}
+
         {toc.length > 2 && (
           <details class="toc-mobile" data-pagefind-ignore>
             <summary>{t('onThisPage', lang)}</summary>
@@ -228,15 +240,6 @@ const onPaths = (await getPaths()).flatMap((p) => {
           </nav>
         )}
 
-        {readNext.length > 0 && (
-          <nav class="read-next related" aria-label={readNextTitle} data-pagefind-ignore>
-            <h2 class="rail-title">{readNextTitle}</h2>
-            <ul>
-              {readNext.map((p) => <li><a href={postUrl(p)}>{p.data.title}</a></li>)}
-            </ul>
-          </nav>
-        )}
-
         {config.share && (
           <div class="share-end" data-pagefind-ignore>
             <ShareButton title={post.data.title} url={pageUrl} lang={lang} variant="wide" />
@@ -269,6 +272,23 @@ const onPaths = (await getPaths()).flatMap((p) => {
             />
           )}
         </div>
+
+        {/* What to read next once more as cards, for the reader who has finished. */}
+        {readNext.length > 0 && (
+          <nav class="read-next" aria-label={readNextTitle} data-pagefind-ignore>
+            <h2 class="rail-title">{readNextTitle}</h2>
+            <ul>
+              {readNext.map((p) => (
+                <li>
+                  <a class="card" href={postUrl(p)}>
+                    <span class="card-title">{p.data.title}</span>
+                    <span class="meta">{t('minRead', lang, { n: readingMinutes(p.body) })}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </article>
 
       {(trail || readNext.length > 0) && <PostRail trail={trail} next={readNext} nextTitle={readNextTitle} lang={lang} />}
@@ -351,7 +371,8 @@ const onPaths = (await getPaths()).flatMap((p) => {
                     tallest = Math.max(tallest, toc.scrollHeight);
                   }
                   links.forEach((a, k) => a.classList.toggle('open', was[k]));
-                  toc.style.setProperty('--toc-h', `${tallest}px`);
+                  // On the layout, so the left margin's lists can line up with this one.
+                  (toc.closest<HTMLElement>('.post-layout') ?? toc).style.setProperty('--toc-h', `${tallest}px`);
                 };
                 measure();
                 addEventListener('resize', measure, { passive: true });

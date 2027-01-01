@@ -6,6 +6,9 @@ tags: [embedded, python]
 series: first-steps
 seriesOrder: 2
 confidence: tested
+inShort:
+  - 'Open the serial port with a timeout, so the loop never waits forever.'
+  - 'Decode with `errors="replace"`: noise then shows as odd characters instead of stopping the reader.'
 check:
   - q: 'Why does the reader pass `errors="replace"` to `decode`?'
     a: 'A byte that is not valid UTF-8, from noise on the line or a wrong baud rate, becomes a replacement character instead of stopping the reader with an error.'

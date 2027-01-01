@@ -9,6 +9,7 @@ metadata:
   input: "An article, paper or chapter; Why you are reading it"
   output: "Notes in plain words; Terms with one-line meanings; Three questions to check yourself"
   example: "/reading-notes Make notes from this chapter on caching, for a talk I am giving next month"
+  notice: "Notes repeat ideas from the text: name the source, and check its terms before you share them."
 ---
 
 # Reading notes

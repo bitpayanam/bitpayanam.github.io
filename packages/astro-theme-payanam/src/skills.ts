@@ -38,6 +38,8 @@ export interface SkillInfo {
   input: string[];
   output: string[];
   example?: string;
+  /** Trademarks, terms of use: shown at the end of the skill's page. */
+  notice?: string;
 }
 
 export function skillInfo(skill: Skill): SkillInfo {
@@ -51,6 +53,7 @@ export function skillInfo(skill: Skill): SkillInfo {
     input: list(m.input),
     output: list(m.output),
     example: m.example,
+    notice: m.notice,
   };
 }
 
@@ -87,14 +90,14 @@ export function skillHistory(name: string): Change[] {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       });
-      const own = new RegExp(`^(?:(?:update|change|edit|improve)\\s+)?${name}(?:\\s+skill)?:\\s*`, 'i');
+      const own = new RegExp(`^(?:(?:update|change|edit|improve)\\s+)?${name}(?:\\s+skill)?(?::\\s*|\\s+(?=v\\d+:))`, 'i');
       changes = out
         .split('\n')
         .filter(Boolean)
         .map((line) => {
           const [date, ...rest] = line.split('\t');
           const subject = rest.join('\t').replace(own, '');
-          return { date: new Date(`${date}T00:00:00Z`), text: subject.charAt(0).toUpperCase() + subject.slice(1), skill: name };
+          return { date: new Date(`${date}T00:00:00Z`), text: /^v\d/.test(subject) ? subject : subject.charAt(0).toUpperCase() + subject.slice(1), skill: name };
         })
         .filter((c) => !/^chore\b/i.test(c.text) && !Number.isNaN(c.date.getTime()));
     } catch {

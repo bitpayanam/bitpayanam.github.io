@@ -1,13 +1,12 @@
 ---
 title: 'Linux Kernel Build Errors I Hit, and What Fixed Them'
 description: 'Five errors from building the Linux kernel on Ubuntu: what you see, why it happens, how to fix it and how to check the fix. Checked again on Linux 7.4.'
-date: 2027-01-03
+date: 2027-01-01
 tags: [linux, kernel, build-errors]
 author: true
 cover:
   src: ./images/kernel-build-two-names.png
   alt: 'Two files, xt_DSCP.c and xt_dscp.c, are stuck together in one narrow door marked Windows disk, one door for both names. Next to it, on the Linux disk, each file stands happily in a door of its own.'
-draft: true
 ---
 
 In July 2025 I was building the Linux kernel in an Ubuntu virtual machine on a Windows laptop. I wrote down each error I met and what fixed it. This post is that list, explained so that I can still follow it a year from now, and so can you.

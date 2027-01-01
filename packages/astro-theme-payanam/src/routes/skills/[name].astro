@@ -21,6 +21,8 @@ const info = skillInfo(skill);
 const history = skillHistory(skill.id);
 const install = (opts.install ?? []).filter((m) => m.one);
 const zip = opts.zip !== false && !skill.data.demo;
+const shown = opts.changes ?? 3;
+const historyUrl = opts.historyUrl ? forSkill(opts.historyUrl, skill.id) : undefined;
 const source = opts.sourceUrl ? forSkill(opts.sourceUrl, skill.id) : undefined;
 const posts = (await getAllPosts()).filter((p) => p.data.skills.includes(name));
 const facts = [
@@ -93,14 +95,15 @@ const facts = [
       </section>
     )}
 
-    {history.length > 0 && (
+    {history.length > 0 && shown > 0 && (
       <section class="skill-section" aria-labelledby="skill-changes" data-pagefind-ignore>
         <h2 id="skill-changes">What changed</h2>
         <ul class="skill-log" role="list">
-          {history.slice(0, 8).map((c) => (
+          {history.slice(0, shown).map((c) => (
             <li><time datetime={c.date.toISOString().slice(0, 10)}>{formatDate(c.date)}</time><span>{c.text}</span></li>
           ))}
         </ul>
+        {historyUrl && history.length > shown && <p class="meta"><a href={historyUrl}>All {history.length} changes</a></p>}
       </section>
     )}
 
@@ -120,5 +123,6 @@ const facts = [
         {source && <div><dt>Source</dt><dd><a href={source}>SKILL.md and its files</a></dd></div>}
       </dl>
     )}
+    {info.notice && <p class="meta skill-notice" data-pagefind-ignore>{info.notice}</p>}
   </article>
 </Base>

@@ -68,6 +68,7 @@ Each one is a line in `site.config.ts`; delete the line to switch it off. Sectio
 | Home page stream as a journey log: posts, today I learned and notes by month | `homeLog` | your posts, `src/content/til/`, `src/content/notes/` |
 | How sure a post is: exploring, tested or settled, above the title | `confidence` | `confidence:` in a post, e.g. `uart-line-by-line.md` |
 | Questions to check yourself at the end of a post, answers folded | `checkYourself` | `check:` in a post, e.g. `uart-line-by-line.md` |
+| A long post in two to four lines, before its text | `inShort` | `inShort:` in a post, e.g. `uart-line-by-line.md` |
 | A post's left margin: its path or series with "you are here", and Read next | `postRail` | `src/content/paths/`, tags |
 | Every page in one list at /slashes/, linked from the footer | `slashes` | `src/content/pages/` |
 | A fuller footer: one line about the site, columns of links, the build date | `footer` | menu and `social` in `site.config.ts` |

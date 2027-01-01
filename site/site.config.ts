@@ -60,7 +60,7 @@ const config: PayanamConfig = {
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' },
   ],
   licenseNote: 'Code MIT · Words CC BY 4.0 · Views are my own',
-  footerNote: 'Independent personal site. Names mentioned belong to their owners.',
+  footerNote: 'Independent personal site. Trademarks belong to their owners.',
   // The fuller footer: one line about the site, three columns of links, when it was last built.
   footer: {
     columns: [
@@ -69,6 +69,7 @@ const config: PayanamConfig = {
       { title: 'Follow', links: [{ label: 'RSS feed', href: '/rss.xml' }, { label: 'GitHub', href: 'https://github.com/bitpayanam' }, { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rakuram' }, { label: 'YouTube', href: 'https://www.youtube.com/@bitpayanam' }] },
     ],
     updated: true,
+    colophon: '/colophon/',
     dots: true,
   },
   // Google Search Console ownership check (public value, safe to commit).
@@ -85,6 +86,8 @@ const config: PayanamConfig = {
   // How sure a post is (its `confidence`), above the title, and its `check` questions at the end.
   confidence: true,
   checkYourself: true,
+  // Two to four lines before a long guide, from its `inShort` list; posts without the list show nothing.
+  inShort: true,
   // A post's left margin on wide screens: its path or series with "you are here", then what to read next.
   postRail: true,
   // /skills/: the agent skills in bitpayanam/SKILLS (cloned into .skills by `npm run skills`), a card and a page each.
@@ -93,6 +96,8 @@ const config: PayanamConfig = {
     intro: 'Reusable AI-agent skills, kept in one place and installable into the major AI coding tools.',
     source: './.skills/skills',
     sourceUrl: 'https://github.com/bitpayanam/SKILLS/tree/main/skills/{name}',
+    // The page lists the latest three changes; the rest are on GitHub.
+    historyUrl: 'https://github.com/bitpayanam/SKILLS/commits/main/skills/{name}',
     stages: ['Learn', 'Build', 'Check', 'Share'],
     install: [
       { label: 'Claude Code', all: '/plugin install bitpayanam-skills --marketplace bitpayanam/skills', one: '/plugin install bitpayanam-skills --marketplace bitpayanam/skills', note: 'Every skill as one plugin; this one then runs as /bitpayanam-skills:{name}.' },
@@ -105,7 +110,7 @@ const config: PayanamConfig = {
   tocRail: 'centre',
   // Side columns on the home page: Now (first list on pages/now.md), the path I am on, a year of writing, and a
   // glossary word used in my posts, the newest post's first.
-  homeRails: { now: { warnAfter: 45 }, path: true, year: true, questions: true, lab: true, term: { title: 'Word of the week', from: 'posts' } },
+  homeRails: { now: { warnAfter: 45 }, path: true, year: true, questions: true, lab: true, term: { title: 'Word of the week', from: 'posts', side: 'left' } },
   // The home page's stream as a journey log: posts, today-I-learned entries and notes, by month; demo entries folded.
   homeLog: { count: { one: 'stop', other: 'stops' }, demo: 'folded' },
   // Marks on the home page and posts: the logo's rounded loop set on its point.
@@ -143,7 +148,7 @@ const config: PayanamConfig = {
   // and wikilinks: true under markdown):
   // Tamil pages under /ta/, once the first post with lang: ta is written (put it in src/content/posts/ta/):
   // locales: { ta: { label: 'தமிழ்', title: '…', description: '…' } },
-  // Page slots: Uses and Colophon are pages (src/content/pages/, draft until written); these three are collections:
+  // Page slots: Uses and Colophon are pages (src/content/pages/; Uses is a draft until written); these three are collections:
   // til: { title: 'Today I learned' },
   // journey: { title: 'Journey' },
   glossary: { title: 'Glossary' },

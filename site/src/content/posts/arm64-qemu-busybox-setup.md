@@ -2,6 +2,7 @@
 title: 'Building an ARM64 Linux System with BusyBox and QEMU'
 description: 'Build a Linux kernel and a static BusyBox userland for ARM64, pack them into an initramfs and boot them in QEMU, with GDB alongside.'
 date: 2026-03-06
+updated: 2026-12-10
 tags: [linux, arm64, kernel, qemu, embedded, busybox]
 series: 'arm64-linux-lab'
 seriesTitle: 'ARM64 Linux Lab'

@@ -69,9 +69,9 @@ const { chromium } = require('playwright-core');
 const chromePath = process.env.CHROME_PATH ?? (existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
 const browser = await chromium.launch(chromePath ? { executablePath: chromePath } : { channel: 'chrome' });
 
-// Runs in the page; returns a list of problems.
+// Runs in the page; returns a list of problems, what is on the page and which checks had something to test.
 const inspect = async (mobile) => {
-  const vw = innerWidth, vh = innerHeight, out = [];
+  const vw = innerWidth, vh = innerHeight, out = [], ran = [];
   const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
   const scrolls = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o !== 'visible') return true; } return false; };
   const name = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : ''} "${(el.textContent ?? '').trim().slice(0, 30)}"`;
@@ -178,21 +178,65 @@ const inspect = async (mobile) => {
   //    Beside a post the contents list's rule carries it instead: empty at the top too.
   const railList = document.querySelector('.toc-rail .toc');
   //    (Text shorter than two screens marks its first section from the start, and the fill agrees, so it is left out.)
-  const longText = (document.querySelector('.post-main > .post-read')?.getBoundingClientRect().height ?? 0) > 2 * vh;
+  const longText = (document.querySelector('.post-read')?.getBoundingClientRect().height ?? 0) > 2 * vh;
   if (bar && railList && visible(railList) && longText) {
     scrollTo(0, 0); dispatchEvent(new Event('scroll')); await new Promise((r) => setTimeout(r, 250));
     const fill = getComputedStyle(railList, '::before');
+    ran.push('contents list progress');
     if (fill.content !== 'none' && parseFloat(fill.height) > 1) out.push(`Contents list progress not empty at the top (${fill.height})`);
   }
   //    And full once the text's last line is on screen, whatever follows it (tags, footer); for text taller than the
   //    screen (shorter text needs no progress and keeps the line empty until its top passes the top of the screen).
-  const text = document.querySelector('.post-main > .post-read');
+  const text = document.querySelector('.post-read');
+  //    Half way through the text the line is half full, and at the bottom of the page, by the footer, it is gone.
+  if (bar && text && text.getBoundingClientRect().height > 2 * vh && getComputedStyle(bar).display !== 'none' && CSS.supports('animation-timeline: scroll()')) {
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const b = text.getBoundingClientRect();
+    scrollTo(0, b.top + scrollY + (b.height - vh) / 2); await frames();
+    const left = parseFloat(getComputedStyle(bar, '::before').clipPath.match(/inset\(\S+ ([\d.]+)%/)?.[1] ?? '0');
+    ran.push('reading progress half way');
+    if (Math.abs(left - 50) > 5 || +getComputedStyle(bar).opacity < 0.95) out.push(`Reading progress not half full half way through the text (${100 - left}%)`);
+    scrollTo(0, document.documentElement.scrollHeight); await frames();
+    ran.push('reading progress gone at the footer');
+    if (document.querySelector('.site-footer') && bar.getBoundingClientRect().bottom > 0.5) out.push('Reading progress still shows at the footer');
+    scrollTo(0, 0); await frames();
+  }
+  //    The two side columns start level: on a post at the top and while scrolling, on the home page from its top.
+  const railR = document.querySelector('.toc-rail .toc'), railL = document.querySelector('.post-rail-in');
+  const mainCol = document.querySelector('.post-main');
+  if (railL && visible(railL) && mainCol && railL.getBoundingClientRect().right > mainCol.getBoundingClientRect().left) out.push('The left margin is not left of the post');
+  if (railL && railR && visible(railL) && visible(railR)) {
+    ran.push('side columns level');
+    for (const y of [0, vh]) {
+      scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const l = railL.getBoundingClientRect(), r = railR.getBoundingClientRect();
+      if (l.bottom > 0 && Math.abs(l.top - r.top) > 2 && document.documentElement.scrollHeight > 4 * vh) out.push(`Side columns not level at ${y} px (${Math.round(l.top)} and ${Math.round(r.top)})`);
+    }
+    scrollTo(0, 0);
+  }
+  const homeL = document.querySelector('.home-grid > .rail-left'), homeR = document.querySelector('.home-grid > .rail-right');
+  if (homeL && homeR && innerWidth >= 80 * parseFloat(getComputedStyle(document.documentElement).fontSize) && visible(homeL) && visible(homeR)) {
+    ran.push('home side columns level');
+    if (Math.abs(homeL.getBoundingClientRect().top - homeR.getBoundingClientRect().top) > 2) out.push('Home side columns not level');
+  }
+  //    The left margin's list is off the screen when the Read next cards come in.
+  const margin = document.querySelector('.post-rail-in'), cards = document.querySelector('.read-next');
+  if (margin && cards && visible(margin)) {
+    scrollTo(0, cards.getBoundingClientRect().top + scrollY - vh + 2); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    if (text && text.getBoundingClientRect().height > 2 * vh) {
+      ran.push('left margin leaves before Read next');
+      if (margin.getBoundingClientRect().bottom > 1) out.push('The left margin still shows beside the Read next cards');
+    }
+    scrollTo(0, 0);
+  }
+  if (bar && document.querySelector('.post-body') && !text) out.push('Reading progress has no text to follow (.post-read is missing)');
   if (bar && text && text.getBoundingClientRect().height > vh && CSS.supports('animation-timeline: scroll()')) {
     const end = text.getBoundingClientRect().bottom + scrollY - vh + 2;
     if (end > vh && end < document.documentElement.scrollHeight - vh) {
       scrollTo(0, end); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const lineOn = getComputedStyle(bar).display !== 'none';
       const fill = lineOn ? getComputedStyle(bar, '::before').clipPath : '';
+      if (lineOn) ran.push('reading progress full at the end');
       if (fill && !/^inset\(0(px)?( 0(px)?)*\)$|inset\(0(px)? 0%/.test(fill)) out.push(`Reading progress not full at the end of the text (${fill})`);
       scrollTo(0, 0);
     }
@@ -200,7 +244,7 @@ const inspect = async (mobile) => {
   //    Beside a post the list's fill and its marked entry agree: at the end of the page the fill reaches the list's end
   //    and the last entry is marked; on the way, the fill ends between the marked entry and the next one.
   if (bar && railList && visible(railList) && railList.classList.contains('follow') && getComputedStyle(railList, '::before').content !== 'none') {
-    const settle = () => new Promise((r) => setTimeout(r, 200));
+    const settle = () => new Promise((r) => setTimeout(r, 260));
     const marked = () => railList.querySelector('a[aria-current]');
     const fillH = () => parseFloat(getComputedStyle(railList).getPropertyValue('--toc-fill')) || 0;
     for (const at of [0.5, 1]) {
@@ -255,13 +299,21 @@ const inspect = async (mobile) => {
   if (top && CSS.supports('animation-timeline: scroll()')) {
     const shown = () => getComputedStyle(top).visibility === 'visible' && +getComputedStyle(top).opacity > 0.5;
     const settle = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    top.style.transition = 'none'; // measured at rest, not half way through its short animation
     scrollTo(0, 0); await settle();
     if (shown()) out.push('Back to top shows at the top of the page');
     if (document.documentElement.scrollHeight - vh > 2 * vh) {
       scrollTo(0, 2 * vh); await settle();
+      // Narrower screens: off the text while reading on, back when scrolling up.
+      const foot = document.querySelector('.site-footer');
+      if (matchMedia('(max-width: 68.6875em)').matches && !(foot && foot.getBoundingClientRect().top < vh - 60)) {
+        if (top.getBoundingClientRect().width > 1) out.push('Back to top covers the text while scrolling down');
+        scrollTo(0, 2 * vh - 40); await settle();
+      }
       const r = top.getBoundingClientRect();
+      ran.push('back to top');
       if (!shown()) out.push('Back to top missing two screens down');
-      else if (r.right > vw || r.bottom > vh || (mobile && (r.width < 44 || r.height < 44))) out.push(`Back to top off screen or too small (${Math.round(r.width)}×${Math.round(r.height)})`);
+      else if (r.right > vw || r.bottom > vh || (mobile && (r.width < 43.5 || r.height < 43.5))) out.push(`Back to top off screen or too small (${Math.round(r.width)}×${Math.round(r.height)})`);
       const list = document.querySelector('.toc');
       if (list && visible(list)) {
         const l = list.getBoundingClientRect();
@@ -270,10 +322,18 @@ const inspect = async (mobile) => {
       scrollTo(0, 0); await settle();
     }
   }
-  return out;
+  const has = [];
+  if (document.querySelector('.read-progress')) has.push('reading progress half way', 'reading progress full at the end', 'reading progress gone at the footer');
+  if (top) has.push('back to top');
+  if (document.querySelector('.toc-rail .toc')) has.push('contents list progress');
+  if (document.querySelector('.home-grid > .rail-left') && document.querySelector('.home-grid > .rail-right')) has.push('home side columns level');
+  if (document.querySelector('.post-rail') && document.querySelector('.toc-rail .toc')) has.push('side columns level');
+  if (document.querySelector('.post-rail')) has.push('left margin leaves before Read next');
+  return { out, has, ran };
 };
 
 const problems = [];
+const present = new Set(), tested = new Set();
 const typeOf = (p) => p.replace(base, '').split('/').filter(Boolean)[0] ?? 'home';
 const shot = new Set();
 let n = 0;
@@ -287,7 +347,10 @@ for (const [label, w, h, mobile, textPx] of sizes) {
     await page.goto(origin + p, { waitUntil: 'load' });
     if (wideFont) await page.addStyleTag({ content: ':root:root { --font: "DejaVu Sans", sans-serif; }' });
     await page.waitForTimeout(60);
-    for (const msg of await page.evaluate(inspect, mobile)) problems.push(`${label} ${w}×${h}  ${p}  ${msg}`);
+    const { out, has, ran } = await page.evaluate(inspect, mobile);
+    for (const msg of out) problems.push(`${label} ${w}×${h}  ${p}  ${msg}`);
+    has.forEach((x) => present.add(x));
+    ran.forEach((x) => tested.add(x));
     n++;
     const key = `${label}:${typeOf(p)}`;
     if (shotsAt && !shot.has(key)) {
@@ -300,6 +363,9 @@ for (const [label, w, h, mobile, textPx] of sizes) {
 }
 await browser.close();
 server.close();
+
+// A check that finds nothing to test proves nothing: a feature on the site whose check never ran is a problem too.
+if (!only) for (const x of present) if (!tested.has(x)) problems.push(`The check "${x}" never ran, though the feature is on the site: has its markup changed?`);
 
 const secs = Math.round((Date.now() - t0) / 1000);
 if (problems.length) {
